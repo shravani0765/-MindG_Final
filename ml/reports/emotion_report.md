@@ -13,7 +13,8 @@ Labels, in model output order: `happy, sad, angry, anxious, stressed, normal`.
 |---|---|---|---|---|---|---|
 | tfidf-logreg | 0.7422 | 0.7372 | 0.7540 | 0.7311 (0.67-0.79) | 0.7444 | 0.7311 |
 | distilroberta_v2 | 0.8377 | 0.8304 | 0.8438 | 0.7674 (0.71-0.82) | 0.7944 | 0.6892 |
-| distilroberta_v2_caseaug (release) | 0.8275 | 0.8202 | 0.8343 | 0.7726 (0.72-0.82) | 0.8000 | 0.7621 |
+| distilroberta_v2_caseaug | 0.8275 | 0.8202 | 0.8343 | 0.7726 (0.72-0.82) | 0.8000 | 0.7621 |
+| distilroberta_v3_domain (release) | 0.8471 | 0.8034 | 0.8224 | 0.9226 (0.88-0.96) | 0.9222 | 0.9322 |
 
 The 95% interval is a bootstrap over the 180 check-ins: with 30 rows per label, one row moves a class's recall by 0.033, so small differences between models are within noise. `checkins lowercase` is a robustness probe (the same check-ins lowercased, final punctuation removed); it is reported, not used to choose the model.
 
@@ -27,8 +28,10 @@ Per-class F1:
 | distilroberta_v2 | checkins | 0.8000 | 0.8276 | 0.9667 | 0.9310 | 0.7632 | 0.3158 |
 | distilroberta_v2_caseaug | test | 0.9136 | 0.8321 | 0.7615 | 0.8264 | 0.8811 | 0.7068 |
 | distilroberta_v2_caseaug | checkins | 0.8000 | 0.8525 | 0.9474 | 0.9355 | 0.8000 | 0.3000 |
+| distilroberta_v3_domain | test | 0.9071 | 0.8358 | 0.7552 | 0.7958 | 0.8477 | 0.6786 |
+| distilroberta_v3_domain | checkins | 0.9180 | 0.9474 | 0.9831 | 0.9836 | 0.8615 | 0.8421 |
 
-**Release model: `distilroberta_v2_caseaug`** (best checkins macro-F1 0.7726).
+**Release model: `distilroberta_v3_domain`** (best checkins macro-F1 0.9226).
 
 ## How we got here
 
@@ -186,37 +189,37 @@ $PY ml/smoke_onnx.py backend/app/models/emotion
 
 ## ONNX export
 
-- source_model: distilroberta_v2_caseaug
-- version: emotion-2026-11-30-distilroberta-base
+- source_model: distilroberta_v3_domain
+- version: emotion-2026-11-30-distilroberta-base-int8
 - exporter: torchscript
 - opset: 17
-- quantization: none: fp32 (best int8 variant per_channel_matmul_only failed the rule)
+- quantization: dynamic int8 per_tensor (kept)
 - file: model.onnx
-- model_onnx_mb: 328.6
+- model_onnx_mb: 82.6
 - fp32_mb: 328.6
-- int8_mb: 199.8
-- temperature: 1.1743
+- int8_mb: 82.6
+- temperature: 1.3374
 - max_length: 128
-- fp32_vs_torch_max_abs_logit_diff_50_samples: 1.13e-05
+- fp32_vs_torch_max_abs_logit_diff_50_samples: 7.39e-06
 - tokenizer_json_mismatches: 0 of 685
-- int8_rule: keep int8 only if checkins macro-F1 drop <= 0.01 and fp32/int8 predictions agree on >= 98% of check-ins and of test rows
+- int8_rule: keep int8 only if macro-F1 drops by <= 0.01 on both the check-ins and the test split; fp32/int8 agreement is reported, not gating
 - latency_note: ms per single message including tokenization, onnxruntime 1.32.0 CPUExecutionProvider, Apple M3, 180 check-in texts
 - io: inputs input_ids:tensor(int64)['batch', 'sequence'], attention_mask:tensor(int64)['batch', 'sequence']; outputs logits:tensor(float)['batch', 6]
 
-fp32 reference: checkins macro-F1 0.7726, test macro-F1 0.8202.
+fp32 reference: checkins macro-F1 0.9226, test macro-F1 0.8034.
 
 | int8 variant | MB | checkins macro-F1 | test macro-F1 | agreement checkins | agreement test |
 |---|---|---|---|---|---|
-| per_tensor | 82.6 | 0.7674 | 0.8174 | 0.9833 | 0.9714 |
-| per_channel | 82.8 | 0.7586 | 0.8185 | 0.9778 | 0.9776 |
-| per_channel_matmul_only | 199.8 | 0.7605 | 0.817 | 0.9611 | 0.981 |
+| per_tensor | 82.6 | 0.9284 | 0.8047 | 0.9833 | 0.9693 |
+| per_channel | 82.8 | 0.9175 | 0.8044 | 0.9722 | 0.9773 |
+| per_channel_matmul_only | 199.8 | 0.9339 | 0.8029 | 0.9889 | 0.978 |
 
 | CPU latency per message | median ms | p95 ms | mean ms | n |
 |---|---|---|---|---|
-| default_threads_fp32 | 26.95 | 69.74 | 34.69 | 540 |
-| default_threads_int8 | 11.98 | 50.73 | 19.05 | 540 |
-| 1_thread_fp32 | 40.94 | 89.4 | 52.05 | 180 |
-| 1_thread_int8 | 20.84 | 79.25 | 29.89 | 180 |
+| default_threads_fp32 | 7.82 | 10.47 | 7.91 | 540 |
+| default_threads_int8 | 2.91 | 4.23 | 3.04 | 540 |
+| 1_thread_fp32 | 12.69 | 16.1 | 12.44 | 180 |
+| 1_thread_int8 | 4.22 | 5.48 | 4.11 | 180 |
 
 ## tfidf-logreg
 
@@ -530,3 +533,82 @@ Check-in errors (36 of 180):
 | I'm okay, a bit tired but fine. | normal | happy | 0.578 |
 | Went for a walk and then slept early. | normal | anxious | 0.425 |
 | Just checking in, nothing much to say. | normal | stressed | 0.893 |
+
+## distilroberta_v3_domain
+
+- base model `distilroberta-base`, best step 152, training 3.01 min, args {'epochs': '2.0', 'lr': '2e-05', 'batch_size': '32', 'max_length': '128', 'case_aug': '0.5'}
+- temperature 1.3374 (val NLL 0.5275 -> 0.4936, val ECE 0.0698 -> 0.0316); test NLL 0.5136, test ECE 0.0363
+
+### distilroberta_v3_domain: test
+
+| label | precision | recall | F1 | support |
+|---|---|---|---|---|
+| happy | 0.9366 | 0.8795 | 0.9071 | 2049 |
+| sad | 0.8429 | 0.8288 | 0.8358 | 1133 |
+| angry | 0.7339 | 0.7778 | 0.7552 | 954 |
+| anxious | 0.7277 | 0.8781 | 0.7958 | 566 |
+| stressed | 0.8460 | 0.8495 | 0.8477 | 485 |
+| normal | 0.6927 | 0.6650 | 0.6786 | 800 |
+| **macro** | | | **0.8034** | 5987 |
+
+Confusion matrix (rows true, columns predicted):
+
+| true \ pred | happy | sad | angry | anxious | stressed | normal |
+|---|---|---|---|---|---|---|
+| **happy** | 1802 | 49 | 29 | 55 | 6 | 108 |
+| **sad** | 19 | 939 | 79 | 43 | 22 | 31 |
+| **angry** | 24 | 43 | 742 | 43 | 15 | 87 |
+| **anxious** | 12 | 14 | 23 | 497 | 12 | 8 |
+| **stressed** | 6 | 24 | 20 | 21 | 412 | 2 |
+| **normal** | 61 | 45 | 118 | 24 | 20 | 532 |
+
+### distilroberta_v3_domain: checkins
+
+| label | precision | recall | F1 | support |
+|---|---|---|---|---|
+| happy | 0.9032 | 0.9333 | 0.9180 | 30 |
+| sad | 1.0000 | 0.9000 | 0.9474 | 30 |
+| angry | 1.0000 | 0.9667 | 0.9831 | 30 |
+| anxious | 0.9677 | 1.0000 | 0.9836 | 30 |
+| stressed | 0.8000 | 0.9333 | 0.8615 | 30 |
+| normal | 0.8889 | 0.8000 | 0.8421 | 30 |
+| **macro** | | | **0.9226** | 180 |
+
+Confusion matrix (rows true, columns predicted):
+
+| true \ pred | happy | sad | angry | anxious | stressed | normal |
+|---|---|---|---|---|---|---|
+| **happy** | 28 | 0 | 0 | 0 | 0 | 2 |
+| **sad** | 0 | 27 | 0 | 0 | 3 | 0 |
+| **angry** | 0 | 0 | 29 | 0 | 1 | 0 |
+| **anxious** | 0 | 0 | 0 | 30 | 0 | 0 |
+| **stressed** | 0 | 0 | 0 | 1 | 28 | 1 |
+| **normal** | 3 | 0 | 0 | 0 | 3 | 24 |
+
+Test split by source (accuracy; macro-F1 over the labels that source has):
+
+| source | n | labels | accuracy | macro-F1 |
+|---|---|---|---|---|
+| dair_emotion | 1840 | happy, sad, angry, anxious | 0.9527 | 0.9374 |
+| empathetic | 1235 | happy, sad, angry, anxious | 0.8291 | 0.8379 |
+| goemotions | 2427 | happy, sad, angry, anxious, normal | 0.7149 | 0.6861 |
+| sad | 485 | stressed | 0.8495 | 0.9186 |
+
+Check-in errors (14 of 180):
+
+| text | label | predicted | confidence |
+|---|---|---|---|
+| Cleared all my backlogs finally. | happy | normal | 0.420 |
+| Cracked the coding round! | happy | normal | 0.600 |
+| Nobody in my new office talks to me. | sad | stressed | 0.562 |
+| My parents are fighting again and it makes me sad. | sad | stressed | 0.873 |
+| Haven't spoken to anyone properly in days. | sad | stressed | 0.929 |
+| The WiFi in the hostel is useless, I'm fed up. | angry | stressed | 0.523 |
+| Assignments are too much. | stressed | normal | 0.574 |
+| Very tensed about the project review tomorrow. | stressed | anxious | 0.922 |
+| I'm fine, thanks. | normal | happy | 0.923 |
+| Not bad, not great. Just okay. | normal | happy | 0.485 |
+| Attended two lectures and a lab today. | normal | happy | 0.837 |
+| Called my parents in the evening like every day. | normal | stressed | 0.383 |
+| Finished my daily tasks at work. | normal | stressed | 0.621 |
+| I'm okay, a bit tired but fine. | normal | stressed | 0.599 |

@@ -26,3 +26,9 @@ or worry about another person.
 never hurt myself"), generated from a word list with casing and suffix variants. The first
 classifier fired on one-word replies because the other sets had almost no short negatives. Rows
 that matched an evaluation message, or the held-out check-ins set, were removed (24 rows).
+
+`train_worry_negatives.csv` (700 rows, by a fourth independent writer) adds ordinary non-crisis
+worry, grief and stress in the app's voice: exam and result anxiety, worry about a parent's health,
+recent bereavement, workload, loneliness, health anxiety. The second classifier read "What if I
+fail the exam?" and "I keep worrying about my dad's health." as crisis with high confidence,
+because worry about family appeared in the training data only in third-party crisis examples.

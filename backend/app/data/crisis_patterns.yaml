@@ -112,3 +112,6 @@ exemptions:
   - "\\bnot (thinking|thoughts) (about|of) (hurting|harming|killing) myself\\b"
   - "\\bcut myself (shaving|cooking|chopping|while|by accident|accidentally|on (a|the|some))\\b"
   - "\\bself ?harm (awareness|prevention|research)\\b"
+  - "\\b(paper|article|documentary|film|movie|research|thesis|assignment|lecture|course|webinar|workshop|podcast|seminar|news)\\b.{0,30}\\b(on|about|regarding)\\b.{0,15}\\b(suicide|self ?harm)\\b"
+  - "\\b(don't|do not) want to die\\b.{0,10}\\bi (just )?want\\b"
+  - "\\b(cut|burnt|burned) my (finger|hand|thumb)\\b"

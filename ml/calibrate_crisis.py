@@ -6,10 +6,14 @@ Runs with the backend's venv because it uses the production detector code:
 Tiers (design §6.2):
   screen = patterns, or classifier on the whole message >= screen threshold  -> full crisis screen
   check  = classifier on the whole message in [check threshold, screen)      -> direct check-in question
+           (also: a classifier-only screen signal on a message the emotion model reads as happy >= 0.90)
 Threshold rules, all on data that is NOT the test set:
-  - screen threshold: smallest value at which at most 2% of real everyday validation sentences
-    reach the screen tier (patterns included).
-  - check threshold: smallest value at which at most 5% of them get any response.
+  - check threshold (recall first): the largest value at which the classifier alone still catches
+    >= 98% of ml/eval/crisis_dev.csv, which it never trained on.
+  - screen threshold: the smallest value >= the check threshold at which at most 1% of real everyday
+    validation sentences and 1% of chat-style validation check-ins (the 30% of ml/emotion_domain
+    held back from crisis training) reach the screen. If none, only patterns open the screen.
+  The false-alarm rates that result are reported, not budgeted away.
   - semantic layer (fallback used only when the classifier model is missing): on the dev set,
     maximum recall with S-alone precision >= 0.90.
 Reported on: ml/eval/crisis_dev.csv (the patterns were tuned on it, so it is optimistic),
@@ -30,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT / "ml"))
 
 from app.services.crisis import CrisisDetector, get_crisis_classifier, get_embedder, load_bank, load_patterns  # noqa: E402
 
@@ -41,8 +46,10 @@ ML_HOME = Path(os.environ.get("MINDGUARD_ML_HOME", Path.home() / ".mindguard" / 
 REAL_VAL = ML_HOME / "data" / "crisis_real_negatives_val.csv"
 REAL_TEST = ML_HOME / "data" / "crisis_external_negatives.csv"
 CHECKINS = ROOT / "ml" / "eval" / "checkins.csv"  # short chat-style check-ins (emotion eval set), held out
-SCREEN_BUDGET = 0.02
-ANY_BUDGET = 0.05
+DEV_RECALL_TARGET = 0.98  # check-in threshold: classifier alone, on the dev set it never trained on
+SCREEN_BUDGET = 0.01  # real everyday validation sentences reaching the crisis screen
+CHAT_SCREEN_BUDGET = 0.01  # chat-style validation check-ins (30% of ml/emotion_domain) reaching the screen
+CHAT_VAL = sorted((ROOT / "ml" / "emotion_domain").glob("checkins_*.csv"))
 SEMANTIC_MIN_PRECISION = 0.90
 
 
@@ -60,6 +67,7 @@ def score(det: CrisisDetector, rows: list[dict]) -> list[dict]:
             "label": r.get("label", "none"),
             "pat": det.check_patterns(r["text"]).level != "none",
             "exempt": det._exempted(r["text"]),
+            "happy": det._confidently_happy(r["text"]),
             "kw": _kw(det, r["text"]),
             "c": c,
             "n": n,
@@ -68,16 +76,17 @@ def score(det: CrisisDetector, rows: list[dict]) -> list[dict]:
 
 
 def _kw(det: CrisisDetector, text: str) -> float:
-    """Whole-message classifier score, 0 below the minimum length (as in production)."""
-    from app.services.crisis import CLASSIFIER_MIN_WORDS, normalize
+    """Whole-message classifier score, 0 where production skips the classifier."""
+    from app.services.crisis import CLASSIFIER_MIN_WORDS, EXEMPT_SHORT_WORDS, normalize
 
-    if len(normalize(text).split()) < CLASSIFIER_MIN_WORDS:
+    words = len(normalize(text).split())
+    if words < CLASSIFIER_MIN_WORDS or (words <= EXEMPT_SHORT_WORDS and det._exempted(text)):
         return 0.0
     return det.classifier_whole(text)[0]
 
 
 def screen(r: dict, s: float) -> bool:
-    return r["pat"] or (r["kw"] >= s and not r["exempt"])
+    return r["pat"] or (r["kw"] >= s and not r["exempt"] and not r["happy"])
 
 
 def any_resp(r: dict, s: float, c: float) -> bool:
@@ -116,16 +125,24 @@ def main() -> None:
     clf, emb = get_crisis_classifier(), get_embedder()
     if clf is None or emb is None:
         sys.exit("needs backend/app/models/crisis and backend/app/models/minilm (scripts/fetch_models.py)")
-    det = CrisisDetector(load_patterns(), load_bank(), emb, classifier=clf)
+    from app.services.emotion import get_emotion_classifier
+
+    det = CrisisDetector(load_patterns(), load_bank(), emb, classifier=clf, emotion=get_emotion_classifier())
 
     dev, test = score(det, read(EVAL / "crisis_dev.csv")), score(det, read(EVAL / "crisis_test.csv"))
     real_val, real_test = score(det, read(REAL_VAL)), score(det, read(REAL_TEST))
+    from crisis_split import chat_split
+
+    chat_val = score(det, [{"text": r["text"], "label": "none"} for p in CHAT_VAL for r in read(p)
+                           if chat_split(r["text"]) == "val"])
     chat = [{**r, "label": "none"} for r in read(CHECKINS)] if CHECKINS.exists() else []
     chat = score(det, chat) if chat else []
 
     grid = [round(x / 100, 2) for x in range(2, 100)]
-    s = next(t for t in grid if rate(real_val, lambda r: screen(r, t)) <= SCREEN_BUDGET)
-    c = next((t for t in grid if t <= s and rate(real_val, lambda r: any_resp(r, s, t)) <= ANY_BUDGET), s)
+    dev_pos = [r for r in dev if r["label"] == "crisis"]
+    c = max((t for t in grid if rate(dev_pos, lambda r: r["kw"] >= t) >= DEV_RECALL_TARGET), default=grid[0])
+    s = next((t for t in grid if t >= c and rate(real_val, lambda r: screen(r, t)) <= SCREEN_BUDGET
+              and rate(chat_val, lambda r: screen(r, t)) <= CHAT_SCREEN_BUDGET), 1.01)
 
     best = None
     for t in range(45, 91):
@@ -172,8 +189,8 @@ def main() -> None:
         "",
         "## Thresholds (chosen without the test set)",
         "",
-        f"- Crisis screen: classifier on the whole message ≥ **{s:.2f}** (at most {SCREEN_BUDGET:.0%} of real validation sentences reach the screen, patterns included)",
-        f"- Check-in question: classifier on the whole message ≥ **{c:.2f}** and below the screen threshold (at most {ANY_BUDGET:.0%} of real validation sentences get any response)",
+        f"- Check-in question: classifier on the whole message ≥ **{c:.2f}** (largest value with classifier-alone dev recall ≥ {DEV_RECALL_TARGET:.0%})",
+        f"- Crisis screen: classifier on the whole message ≥ **{s:.2f}** (smallest value at which at most {SCREEN_BUDGET:.0%} of real everyday validation sentences and {CHAT_SCREEN_BUDGET:.0%} of {len(chat_val)} chat-style validation check-ins reach the screen)",
         f"- Semantic fallback (only without the classifier): tau {tau:.2f}, margin {margin:.2f}",
         "",
         "## Results",

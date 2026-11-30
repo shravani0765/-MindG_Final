@@ -68,7 +68,9 @@ _WORD_FIXES: list[tuple[re.Pattern[str], str]] = [
     ]
 ]
 
-CLASSIFIER_MIN_WORDS = 3  # one- and two-word replies carry too little to judge; patterns still apply
+HAPPY_GATE = 0.90  # classifier-only screen -> check-in when the emotion model is this sure it's happy
+CLASSIFIER_MIN_WORDS = 3
+EXEMPT_SHORT_WORDS = 12  # one- and two-word replies carry too little to judge; patterns still apply
 NEGATORS = {"don't", "do", "not", "never", "no", "doesn't", "wouldn't", "won't", "isn't", "didn't"}
 NEGATION_WINDOW = 4  # words before a match
 
@@ -163,7 +165,7 @@ class OnnxCrisisClassifier:
 
 class CrisisDetector:
     def __init__(self, patterns: dict, bank: dict | None = None, embedder=None, tau: float = 0.62, margin: float = 0.05,
-                 classifier: "OnnxCrisisClassifier | None" = None):
+                 classifier: "OnnxCrisisClassifier | None" = None, emotion=None):
         self._rules: list[tuple[str, str, re.Pattern[str], bool]] = []
         for level in ("urgent", "concern"):
             for item in patterns.get(level, []):
@@ -171,6 +173,7 @@ class CrisisDetector:
         self._exemptions = [re.compile(p) for p in patterns.get("exemptions", [])]
         self.tau, self.margin = tau, margin
         self.classifier = classifier
+        self.emotion = emotion  # optional EmotionClassifier, used only for the happy gate
         self.embedder = embedder
         self._crisis_vecs = self._neg_vecs = None
         self._crisis_meta: list[tuple[str, str]] = []
@@ -183,6 +186,15 @@ class CrisisDetector:
     @property
     def semantic_enabled(self) -> bool:
         return self._crisis_vecs is not None
+
+    def _confidently_happy(self, text: str) -> bool:
+        """Cross-check: a classifier-only signal on a message the emotion model reads as clearly happy
+        ("Cleared all my backlogs finally.") gets the check-in question, not the full screen. Not
+        dropped: sudden calm after distress is a known warning sign."""
+        if self.emotion is None:
+            return False
+        e = self.emotion.predict(text)
+        return e.label == "happy" and e.confidence >= HAPPY_GATE
 
     def _exempted(self, text: str) -> bool:
         """An explicit reassurance ("I would never hurt myself") matched. The classifier may then ask the
@@ -250,10 +262,13 @@ class CrisisDetector:
     def check_classifier(self, text: str) -> CrisisResult:
         """Whole-message score: at or above the screen threshold opens the crisis screen; the band
         between the two thresholds asks the check-in question (ml/reports/crisis_report.md)."""
-        if self.classifier is None or len(normalize(text).split()) < CLASSIFIER_MIN_WORDS:
+        words = len(normalize(text).split())
+        if self.classifier is None or words < CLASSIFIER_MIN_WORDS:
             return CrisisResult()
+        if words <= EXEMPT_SHORT_WORDS and self._exempted(text):
+            return CrisisResult()  # a short message that is mainly a reassurance or a benign use
         p, level = self.classifier_whole(text)
-        if p >= self.classifier.screen_threshold and not self._exempted(text):
+        if p >= self.classifier.screen_threshold and not self._exempted(text) and not self._confidently_happy(text):
             return CrisisResult(level=level, layer="classifier", score=round(p, 3), tier="screen")
         if p >= self.classifier.threshold:
             return CrisisResult(level=level, layer="classifier", score=round(p, 3), tier="check")
@@ -304,7 +319,10 @@ def get_crisis_classifier() -> OnnxCrisisClassifier | None:
 def get_crisis_detector() -> CrisisDetector:
     """Patterns + trained classifier. The semantic layer adds no recall on top of the classifier
     (ml/reports/crisis_report.md), so it is loaded only as a fallback when the classifier is missing."""
+    from app.services.emotion import get_emotion_classifier
+
     cfg = load_config()
     clf = get_crisis_classifier()
     emb = None if clf is not None else get_embedder()
-    return CrisisDetector(load_patterns(), load_bank(), emb, tau=cfg["tau"], margin=cfg["margin"], classifier=clf)
+    return CrisisDetector(load_patterns(), load_bank(), emb, tau=cfg["tau"], margin=cfg["margin"], classifier=clf,
+                          emotion=get_emotion_classifier() if clf is not None else None)

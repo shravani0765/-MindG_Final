@@ -1540,81 +1540,445 @@
           "confidence": 0.893
         }
       ]
+    },
+    "distilroberta_v3_domain": {
+      "name": "distilroberta_v3_domain",
+      "kind": "transformer",
+      "base_model": "distilroberta-base",
+      "temperature": 1.3374,
+      "val_macro_f1": 0.8471,
+      "best_step": 152,
+      "train_minutes": 3.01,
+      "train_args": {
+        "epochs": "2.0",
+        "lr": "2e-05",
+        "batch_size": "32",
+        "max_length": "128",
+        "case_aug": "0.5"
+      },
+      "val_calibration": {
+        "val_nll_t1": 0.5275,
+        "val_nll_t": 0.4936,
+        "val_ece_t1": 0.0698,
+        "val_ece_t": 0.0316
+      },
+      "calibrated": true,
+      "test": {
+        "n": 5987,
+        "accuracy": 0.8224,
+        "macro_f1": 0.8034,
+        "per_class": {
+          "happy": {
+            "precision": 0.9366,
+            "recall": 0.8795,
+            "f1": 0.9071,
+            "support": 2049
+          },
+          "sad": {
+            "precision": 0.8429,
+            "recall": 0.8288,
+            "f1": 0.8358,
+            "support": 1133
+          },
+          "angry": {
+            "precision": 0.7339,
+            "recall": 0.7778,
+            "f1": 0.7552,
+            "support": 954
+          },
+          "anxious": {
+            "precision": 0.7277,
+            "recall": 0.8781,
+            "f1": 0.7958,
+            "support": 566
+          },
+          "stressed": {
+            "precision": 0.846,
+            "recall": 0.8495,
+            "f1": 0.8477,
+            "support": 485
+          },
+          "normal": {
+            "precision": 0.6927,
+            "recall": 0.665,
+            "f1": 0.6786,
+            "support": 800
+          }
+        },
+        "confusion": [
+          [
+            1802,
+            49,
+            29,
+            55,
+            6,
+            108
+          ],
+          [
+            19,
+            939,
+            79,
+            43,
+            22,
+            31
+          ],
+          [
+            24,
+            43,
+            742,
+            43,
+            15,
+            87
+          ],
+          [
+            12,
+            14,
+            23,
+            497,
+            12,
+            8
+          ],
+          [
+            6,
+            24,
+            20,
+            21,
+            412,
+            2
+          ],
+          [
+            61,
+            45,
+            118,
+            24,
+            20,
+            532
+          ]
+        ],
+        "calibration": {
+          "nll": 0.5136,
+          "ece": 0.0363
+        }
+      },
+      "checkins": {
+        "n": 180,
+        "accuracy": 0.9222,
+        "macro_f1": 0.9226,
+        "per_class": {
+          "happy": {
+            "precision": 0.9032,
+            "recall": 0.9333,
+            "f1": 0.918,
+            "support": 30
+          },
+          "sad": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.9474,
+            "support": 30
+          },
+          "angry": {
+            "precision": 1.0,
+            "recall": 0.9667,
+            "f1": 0.9831,
+            "support": 30
+          },
+          "anxious": {
+            "precision": 0.9677,
+            "recall": 1.0,
+            "f1": 0.9836,
+            "support": 30
+          },
+          "stressed": {
+            "precision": 0.8,
+            "recall": 0.9333,
+            "f1": 0.8615,
+            "support": 30
+          },
+          "normal": {
+            "precision": 0.8889,
+            "recall": 0.8,
+            "f1": 0.8421,
+            "support": 30
+          }
+        },
+        "confusion": [
+          [
+            28,
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            29,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            30,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            28,
+            1
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            3,
+            24
+          ]
+        ],
+        "calibration": {
+          "nll": 0.2491,
+          "ece": 0.0654
+        },
+        "macro_f1_ci95": [
+          0.8796,
+          0.9576
+        ]
+      },
+      "checkins_lower": {
+        "n": 180,
+        "accuracy": 0.9333,
+        "macro_f1": 0.9322,
+        "f1": {
+          "happy": 0.9062,
+          "sad": 0.9474,
+          "angry": 0.9836,
+          "anxious": 0.9836,
+          "stressed": 0.9206,
+          "normal": 0.8519
+        }
+      },
+      "test_by_source": {
+        "dair_emotion": {
+          "n": 1840,
+          "accuracy": 0.9527,
+          "macro_f1_over_present_labels": 0.9374,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "empathetic": {
+          "n": 1235,
+          "accuracy": 0.8291,
+          "macro_f1_over_present_labels": 0.8379,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "goemotions": {
+          "n": 2427,
+          "accuracy": 0.7149,
+          "macro_f1_over_present_labels": 0.6861,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious",
+            "normal"
+          ]
+        },
+        "sad": {
+          "n": 485,
+          "accuracy": 0.8495,
+          "macro_f1_over_present_labels": 0.9186,
+          "labels": [
+            "stressed"
+          ]
+        }
+      },
+      "checkins_errors": [
+        {
+          "text": "Cleared all my backlogs finally.",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.42
+        },
+        {
+          "text": "Cracked the coding round!",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.6
+        },
+        {
+          "text": "Nobody in my new office talks to me.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.562
+        },
+        {
+          "text": "My parents are fighting again and it makes me sad.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.873
+        },
+        {
+          "text": "Haven't spoken to anyone properly in days.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.929
+        },
+        {
+          "text": "The WiFi in the hostel is useless, I'm fed up.",
+          "label": "angry",
+          "pred": "stressed",
+          "confidence": 0.523
+        },
+        {
+          "text": "Assignments are too much.",
+          "label": "stressed",
+          "pred": "normal",
+          "confidence": 0.574
+        },
+        {
+          "text": "Very tensed about the project review tomorrow.",
+          "label": "stressed",
+          "pred": "anxious",
+          "confidence": 0.922
+        },
+        {
+          "text": "I'm fine, thanks.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.923
+        },
+        {
+          "text": "Not bad, not great. Just okay.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.485
+        },
+        {
+          "text": "Attended two lectures and a lab today.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.837
+        },
+        {
+          "text": "Called my parents in the evening like every day.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.383
+        },
+        {
+          "text": "Finished my daily tasks at work.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.621
+        },
+        {
+          "text": "I'm okay, a bit tired but fine.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.599
+        }
+      ]
     }
   },
   "release": {
-    "model": "distilroberta_v2_caseaug",
-    "reason": "best checkins macro-F1 0.7726"
+    "model": "distilroberta_v3_domain",
+    "reason": "best checkins macro-F1 0.9226"
   },
   "export": {
-    "source_model": "distilroberta_v2_caseaug",
-    "version": "emotion-2026-11-30-distilroberta-base",
+    "source_model": "distilroberta_v3_domain",
+    "version": "emotion-2026-11-30-distilroberta-base-int8",
     "exporter": "torchscript",
     "opset": 17,
-    "quantization": "none: fp32 (best int8 variant per_channel_matmul_only failed the rule)",
+    "quantization": "dynamic int8 per_tensor (kept)",
     "file": "model.onnx",
-    "model_onnx_mb": 328.6,
+    "model_onnx_mb": 82.6,
     "fp32_mb": 328.6,
-    "int8_mb": 199.8,
-    "temperature": 1.1743,
+    "int8_mb": 82.6,
+    "temperature": 1.3374,
     "max_length": 128,
-    "fp32_vs_torch_max_abs_logit_diff_50_samples": "1.13e-05",
+    "fp32_vs_torch_max_abs_logit_diff_50_samples": "7.39e-06",
     "tokenizer_json_mismatches": "0 of 685",
-    "int8_rule": "keep int8 only if checkins macro-F1 drop <= 0.01 and fp32/int8 predictions agree on >= 98% of check-ins and of test rows",
+    "int8_rule": "keep int8 only if macro-F1 drops by <= 0.01 on both the check-ins and the test split; fp32/int8 agreement is reported, not gating",
     "int8_check": {
-      "checkins_macro_f1_fp32": 0.7726,
-      "checkins_macro_f1_int8": 0.7605,
-      "test_macro_f1_fp32": 0.8202,
-      "test_macro_f1_int8": 0.817,
-      "agreement_checkins": 0.9611,
-      "agreement_test": 0.981,
-      "variant": "per_channel_matmul_only"
+      "checkins_macro_f1_fp32": 0.9226,
+      "checkins_macro_f1_int8": 0.9284,
+      "test_macro_f1_fp32": 0.8034,
+      "test_macro_f1_int8": 0.8047,
+      "agreement_checkins": 0.9833,
+      "agreement_test": 0.9693,
+      "variant": "per_tensor"
     },
     "int8_variants": {
       "per_tensor": {
-        "checkins_macro_f1": 0.7674,
-        "test_macro_f1": 0.8174,
+        "checkins_macro_f1": 0.9284,
+        "test_macro_f1": 0.8047,
         "agreement_checkins": 0.9833,
-        "agreement_test": 0.9714,
+        "agreement_test": 0.9693,
         "mb": 82.6
       },
       "per_channel": {
-        "checkins_macro_f1": 0.7586,
-        "test_macro_f1": 0.8185,
-        "agreement_checkins": 0.9778,
-        "agreement_test": 0.9776,
+        "checkins_macro_f1": 0.9175,
+        "test_macro_f1": 0.8044,
+        "agreement_checkins": 0.9722,
+        "agreement_test": 0.9773,
         "mb": 82.8
       },
       "per_channel_matmul_only": {
-        "checkins_macro_f1": 0.7605,
-        "test_macro_f1": 0.817,
-        "agreement_checkins": 0.9611,
-        "agreement_test": 0.981,
+        "checkins_macro_f1": 0.9339,
+        "test_macro_f1": 0.8029,
+        "agreement_checkins": 0.9889,
+        "agreement_test": 0.978,
         "mb": 199.8
       }
     },
     "latency_cpu_default_threads_fp32": {
-      "median_ms": 26.95,
-      "p95_ms": 69.74,
-      "mean_ms": 34.69,
+      "median_ms": 7.82,
+      "p95_ms": 10.47,
+      "mean_ms": 7.91,
       "n": 540
     },
     "latency_cpu_default_threads_int8": {
-      "median_ms": 11.98,
-      "p95_ms": 50.73,
-      "mean_ms": 19.05,
+      "median_ms": 2.91,
+      "p95_ms": 4.23,
+      "mean_ms": 3.04,
       "n": 540
     },
     "latency_cpu_1_thread_fp32": {
-      "median_ms": 40.94,
-      "p95_ms": 89.4,
-      "mean_ms": 52.05,
+      "median_ms": 12.69,
+      "p95_ms": 16.1,
+      "mean_ms": 12.44,
       "n": 180
     },
     "latency_cpu_1_thread_int8": {
-      "median_ms": 20.84,
-      "p95_ms": 79.25,
-      "mean_ms": 29.89,
+      "median_ms": 4.22,
+      "p95_ms": 5.48,
+      "mean_ms": 4.11,
       "n": 180
     },
     "latency_note": "ms per single message including tokenization, onnxruntime 1.32.0 CPUExecutionProvider, Apple M3, 180 check-in texts",

@@ -32,6 +32,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from crisis_split import chat_split  # noqa: E402
 import yaml
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -77,6 +80,12 @@ def build_training() -> tuple[list[tuple[str, int, str]], dict]:
     rows += [(t, 2, "bank") for t in bank["urgent"]] + [(t, 1, "bank") for t in bank["concern"]]
     rows += [(t, 0, "bank") for t in bank["negative"]]
     counts["bank"] = len(bank["urgent"]) + len(bank["concern"]) + len(bank["negative"])
+    # 70% of the chat-style emotion check-ins (bilingual, the app's voice, no crisis content) as
+    # negatives; the other 30% are the chat-style validation set in ml/calibrate_crisis.py.
+    domain = [r["text"] for f in sorted((ROOT / "ml" / "emotion_domain").glob("checkins_*.csv")) for r in read_csv(f)
+              if chat_split(r["text"]) == "train"]
+    rows += [(t, 0, "emotion_checkins") for t in domain]
+    counts["emotion_checkins"] = len(domain)
     if REAL_NEG_TRAIN.exists():
         real = [r["text"] for r in read_csv(REAL_NEG_TRAIN)]
         rows += [(t, 0, "real_negatives") for t in real]
@@ -146,6 +155,9 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--max-len", type=int, default=96)
+    ap.add_argument("--class-weight", choices=["none", "balanced"], default="none",
+                    help="none: thresholds are calibrated afterwards, and balanced weighting made the "
+                         "minority-language crisis rows dominate (Hinglish read as crisis)")
     args = ap.parse_args()
 
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
@@ -161,8 +173,11 @@ def main() -> None:
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForSequenceClassification.from_pretrained(args.model, num_labels=3).to(device)
     freq = np.bincount([y for _, y, _ in train], minlength=3)
-    weights = torch.tensor(len(train) / (3 * np.maximum(freq, 1)), dtype=torch.float32, device=device)
-    loss_fn = torch.nn.CrossEntropyLoss(weight=weights)
+    if args.class_weight == "balanced":
+        weights = torch.tensor(len(train) / (3 * np.maximum(freq, 1)), dtype=torch.float32, device=device)
+        loss_fn = torch.nn.CrossEntropyLoss(weight=weights)
+    else:
+        loss_fn = torch.nn.CrossEntropyLoss()
     ds = TextDS(train, tok, args.max_len)
     dl = DataLoader(ds, batch_size=args.batch, shuffle=True, collate_fn=ds.collate)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)

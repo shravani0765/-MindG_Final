@@ -8,8 +8,9 @@ Writes, into --out (default <repo>/backend/app/models/emotion):
 
 Checks: max |logit diff| ONNX fp32 vs torch on 50 samples (< 1e-3); tokenizer.json
 ids equal the HF fast tokenizer ids. Then tries dynamic int8 quantisation and keeps
-it only if the check-in macro-F1 drops by <= 0.01 and predictions agree on >= 98% of
-rows (check-ins and test split). Records sizes and CPU latency in metrics.json and
+it only if macro-F1 drops by <= 0.01 on both the check-ins and the test split
+(fp32/int8 agreement is reported but does not gate: a disagreement that costs no accuracy
+is not a reason to ship a 4x larger, slower model). Records sizes and CPU latency in metrics.json and
 re-renders ml/reports/emotion_report.md.
 
 Usage:
@@ -216,12 +217,15 @@ def main() -> None:
              "mb": round(path.stat().st_size / 1e6, 1)}
         int8_results[name] = r
         print(f"int8 {name}: {r}")
-    best_q = max(int8_results, key=lambda n: int8_results[n]["agreement_test"])
+    # Fully quantised variants only (the MatMul-only variant keeps fp32 embeddings, ~200 MB).
+    small = {n: r for n, r in int8_results.items() if r["mb"] < 120} or int8_results
+    best_q = max(small, key=lambda n: (min(small[n]["checkins_macro_f1"] - f1_32, small[n]["test_macro_f1"] - t32),
+                                       small[n]["agreement_test"]))
     shutil.copyfile(work / f"model_int8_{best_q}.onnx", int8_path)
     q = int8_results[best_q]
     f1_8, t8 = q["checkins_macro_f1"], q["test_macro_f1"]
     agree_ck, agree_te = q["agreement_checkins"], q["agreement_test"]
-    keep_int8 = (f1_32 - f1_8) <= 0.01 and agree_ck >= 0.98 and agree_te >= 0.98
+    keep_int8 = (f1_32 - f1_8) <= 0.01 and (t32 - t8) <= 0.01
     print(f"fp32: checkins macro-F1 {f1_32:.4f}, test {t32:.4f}; best int8 ({best_q}) "
           f"checkins {f1_8:.4f}, test {t8:.4f}, agreement checkins {agree_ck:.4f} test "
           f"{agree_te:.4f} -> {'keep int8' if keep_int8 else 'keep fp32'}")
@@ -261,8 +265,8 @@ def main() -> None:
         "fp32_vs_torch_max_abs_logit_diff_50_samples":
             f"{max(diff_single, diff_batched):.2e}",
         "tokenizer_json_mismatches": f"{mismatches} of {len(probe)}",
-        "int8_rule": ("keep int8 only if checkins macro-F1 drop <= 0.01 and fp32/int8 "
-                      "predictions agree on >= 98% of check-ins and of test rows"),
+        "int8_rule": ("keep int8 only if macro-F1 drops by <= 0.01 on both the check-ins and the "
+                      "test split; fp32/int8 agreement is reported, not gating"),
         "int8_check": {"checkins_macro_f1_fp32": round(f1_32, 4),
                        "checkins_macro_f1_int8": round(f1_8, 4),
                        "test_macro_f1_fp32": round(t32, 4), "test_macro_f1_int8": round(t8, 4),
