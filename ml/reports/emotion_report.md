@@ -1,6 +1,6 @@
 # Emotion classifier report
 
-Generated 2026-11-30 by `ml/evaluate.py`.
+Generated 2026-11-30 by `ml/evaluate.py` and `ml/export_onnx.py`.
 
 Labels, in model output order: `happy, sad, angry, anxious, stressed, normal`.
 
@@ -136,6 +136,40 @@ a temperature fitted on validation NLL.
 5. Licences: the model is trained on dair-ai/emotion ("educational and research
    purposes only") and EmpatheticDialogues (CC BY-NC 4.0). See `ml/DATA.md`.
 
+### 5. ONNX export decisions
+
+- **fp32 is shipped; int8 was rejected.** The rule as implemented: keep int8 only if
+  check-in macro-F1 drops by at most 0.01 and int8 agrees with fp32 on at least 98% of
+  the check-ins *and* of the test split (the test-split condition is a stricter
+  reading of the brief, fixed before the results were seen). Three standard dynamic
+  configurations were tried and the one with the best test-split agreement was held to
+  the rule: `per_channel_matmul_only` (test agreement 0.9810) failed on the check-ins
+  (agreement 0.9611, macro-F1 drop 0.0121). `per_tensor` would pass a check-ins-only
+  reading (drop 0.0052, agreement 0.9833) but disagrees with fp32 on 2.86% of test
+  rows. It is 82.6 MB instead of 328.6 MB (in the `distilroberta_v2` dry run it ran at
+  5.24 ms median against 14.32 ms for fp32), so if the team reads the rule as
+  check-ins only, switching is a small change in `export_onnx.py`. The `int8_mb` and
+  int8 latency rows below are for the `per_channel_matmul_only` variant.
+- **Latency** in the table below was measured while another training job was running
+  on the same machine. An earlier export of the same architecture and graph
+  (`distilroberta_v2`, same script) on a quieter machine measured fp32 at 14.32 ms
+  median, 25.06 ms p95 per message with default threads. Either way it is far inside
+  the 1.5 s p95 budget for a chat turn.
+- Smoke test (`ml/smoke_onnx.py`, onnxruntime + tokenizers + numpy only, temperature
+  applied) on the exported directory:
+
+  ```
+  "I'm okay."                   -> happy    0.955
+  "Assignments are too much."   -> normal   0.792
+  "I can't sleep."              -> stressed 0.854
+  "I don't feel like studying." -> stressed 0.966
+  "I feel lonely."              -> sad      0.984
+  ```
+- The TorchScript exporter warns that it traces two Python conditions in the
+  attention-mask code as constants. The parity check covers this: single messages of
+  different lengths, a padded batch and a truncated 128-token input all match torch
+  to within 1.2e-05.
+
 ### Reproduce
 
 ```bash
@@ -149,6 +183,40 @@ $PY ml/evaluate.py --runs distilroberta_v2 distilroberta_v2_caseaug
 $PY ml/export_onnx.py --out backend/app/models/emotion
 $PY ml/smoke_onnx.py backend/app/models/emotion
 ```
+
+## ONNX export
+
+- source_model: distilroberta_v2_caseaug
+- version: emotion-2026-11-30-distilroberta-base
+- exporter: torchscript
+- opset: 17
+- quantization: none: fp32 (best int8 variant per_channel_matmul_only failed the rule)
+- file: model.onnx
+- model_onnx_mb: 328.6
+- fp32_mb: 328.6
+- int8_mb: 199.8
+- temperature: 1.1743
+- max_length: 128
+- fp32_vs_torch_max_abs_logit_diff_50_samples: 1.13e-05
+- tokenizer_json_mismatches: 0 of 685
+- int8_rule: keep int8 only if checkins macro-F1 drop <= 0.01 and fp32/int8 predictions agree on >= 98% of check-ins and of test rows
+- latency_note: ms per single message including tokenization, onnxruntime 1.32.0 CPUExecutionProvider, Apple M3, 180 check-in texts
+- io: inputs input_ids:tensor(int64)['batch', 'sequence'], attention_mask:tensor(int64)['batch', 'sequence']; outputs logits:tensor(float)['batch', 6]
+
+fp32 reference: checkins macro-F1 0.7726, test macro-F1 0.8202.
+
+| int8 variant | MB | checkins macro-F1 | test macro-F1 | agreement checkins | agreement test |
+|---|---|---|---|---|---|
+| per_tensor | 82.6 | 0.7674 | 0.8174 | 0.9833 | 0.9714 |
+| per_channel | 82.8 | 0.7586 | 0.8185 | 0.9778 | 0.9776 |
+| per_channel_matmul_only | 199.8 | 0.7605 | 0.817 | 0.9611 | 0.981 |
+
+| CPU latency per message | median ms | p95 ms | mean ms | n |
+|---|---|---|---|---|
+| default_threads_fp32 | 26.95 | 69.74 | 34.69 | 540 |
+| default_threads_int8 | 11.98 | 50.73 | 19.05 | 540 |
+| 1_thread_fp32 | 40.94 | 89.4 | 52.05 | 180 |
+| 1_thread_int8 | 20.84 | 79.25 | 29.89 | 180 |
 
 ## tfidf-logreg
 
