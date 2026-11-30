@@ -1,0 +1,198 @@
+{
+  "settings": {
+    "sources": [
+      "goemotions",
+      "dair_emotion",
+      "sad",
+      "empathetic"
+    ],
+    "cap_per_source_label": 8000,
+    "sad_min_conf": 0.8,
+    "sad_drop_other_emotions": true,
+    "seed": 13
+  },
+  "filters": {
+    "goemotions": {
+      "total": 54263,
+      "multi_class": 1943,
+      "unmapped_only": 10061,
+      "stress_vocab_dropped": 99
+    },
+    "dair_emotion": {
+      "total": 20000,
+      "surprise_dropped": 719,
+      "stress_vocab_dropped": 536
+    },
+    "sad": {
+      "total": 6850,
+      "not_stressor": 374,
+      "low_agreement": 396,
+      "emotional_turmoil_dropped": 654,
+      "other_emotion_word_dropped": 560
+    },
+    "empathetic": {
+      "conversations": 23149,
+      "unmapped_emotion": 10527,
+      "stress_vocab_dropped": 66
+    }
+  },
+  "dedupe": {
+    "before": 78324,
+    "conflicting_label_rows_dropped": 179,
+    "checkins_overlap_dropped": 0,
+    "checkins_overlap_texts": [],
+    "after": 77413
+  },
+  "per_source_label": {
+    "dair_emotion/angry": {
+      "train": 2095,
+      "val": 262,
+      "test": 262,
+      "total": 2619,
+      "pre_cap": 2619,
+      "median_words": 17.0
+    },
+    "dair_emotion/anxious": {
+      "train": 1767,
+      "val": 220,
+      "test": 221,
+      "total": 2208,
+      "pre_cap": 2208,
+      "median_words": 16.0
+    },
+    "dair_emotion/happy": {
+      "train": 6400,
+      "val": 800,
+      "test": 800,
+      "total": 8000,
+      "pre_cap": 8296,
+      "median_words": 18.0
+    },
+    "dair_emotion/sad": {
+      "train": 4458,
+      "val": 558,
+      "test": 557,
+      "total": 5573,
+      "pre_cap": 5573,
+      "median_words": 16.0
+    },
+    "empathetic/angry": {
+      "train": 1813,
+      "val": 226,
+      "test": 227,
+      "total": 2266,
+      "pre_cap": 2266,
+      "median_words": 17.0
+    },
+    "empathetic/anxious": {
+      "train": 2168,
+      "val": 271,
+      "test": 271,
+      "total": 2710,
+      "pre_cap": 2710,
+      "median_words": 17.0
+    },
+    "empathetic/happy": {
+      "train": 3588,
+      "val": 449,
+      "test": 449,
+      "total": 4486,
+      "pre_cap": 4486,
+      "median_words": 15.0
+    },
+    "empathetic/sad": {
+      "train": 2305,
+      "val": 288,
+      "test": 288,
+      "total": 2881,
+      "pre_cap": 2881,
+      "median_words": 16.0
+    },
+    "goemotions/angry": {
+      "train": 3717,
+      "val": 464,
+      "test": 465,
+      "total": 4646,
+      "pre_cap": 4646,
+      "median_words": 13.0
+    },
+    "goemotions/anxious": {
+      "train": 595,
+      "val": 75,
+      "test": 74,
+      "total": 744,
+      "pre_cap": 744,
+      "median_words": 13.0
+    },
+    "goemotions/happy": {
+      "train": 6400,
+      "val": 800,
+      "test": 800,
+      "total": 8000,
+      "pre_cap": 16621,
+      "median_words": 12.0
+    },
+    "goemotions/normal": {
+      "train": 6400,
+      "val": 800,
+      "test": 800,
+      "total": 8000,
+      "pre_cap": 16636,
+      "median_words": 12.0
+    },
+    "goemotions/sad": {
+      "train": 2304,
+      "val": 288,
+      "test": 288,
+      "total": 2880,
+      "pre_cap": 2880,
+      "median_words": 13.0
+    },
+    "sad/stressed": {
+      "train": 3877,
+      "val": 485,
+      "test": 485,
+      "total": 4847,
+      "pre_cap": 4847,
+      "median_words": 11.0
+    }
+  },
+  "per_label": {
+    "happy": {
+      "train": 16388,
+      "val": 2049,
+      "test": 2049,
+      "total": 20486
+    },
+    "sad": {
+      "train": 9067,
+      "val": 1134,
+      "test": 1133,
+      "total": 11334
+    },
+    "angry": {
+      "train": 7625,
+      "val": 952,
+      "test": 954,
+      "total": 9531
+    },
+    "anxious": {
+      "train": 4530,
+      "val": 566,
+      "test": 566,
+      "total": 5662
+    },
+    "stressed": {
+      "train": 3877,
+      "val": 485,
+      "test": 485,
+      "total": 4847
+    },
+    "normal": {
+      "train": 6400,
+      "val": 800,
+      "test": 800,
+      "total": 8000
+    }
+  }
+}

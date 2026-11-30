@@ -1,0 +1,15 @@
+# MindGuard ML pipeline (training, evaluation, ONNX export). Python 3.13.
+# Versions as used for the committed reports (Apple M3, MPS).
+torch==2.15.0
+transformers==5.24.1
+tokenizers==0.23.3
+datasets==5.2.0
+scikit-learn==1.9.1
+pandas==3.1.1
+numpy==2.5.5
+joblib==1.6.0
+openpyxl==3.1.5
+tabulate==0.10.0
+onnx==1.23.2
+onnxscript==0.7.2
+onnxruntime==1.32.0
