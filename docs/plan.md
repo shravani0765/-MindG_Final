@@ -1,7 +1,5 @@
 # MindGuard MVP Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Build the MindGuard MVP described in `docs/design.md`: a web app with chat, a trained emotion classifier, crisis detection, mood and risk tracking, recommendations, a content library and privacy controls. Acceptance is AC1-AC10 plus the design's §13.
 
 **Architecture:** A FastAPI backend holds all logic (crisis → emotion → signals → stress → risk → recommendation → reply) behind a JSON API under `/api`. A React SPA consumes it, and in production the backend serves the SPA from one origin. The ML pipeline in `ml/` trains and evaluates models and exports ONNX files into `backend/app/models/`, which the backend loads with onnxruntime.

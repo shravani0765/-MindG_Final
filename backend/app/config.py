@@ -29,7 +29,7 @@ class Settings(BaseSettings):
 
     # Optional Claude provider. Users must still opt in individually.
     anthropic_api_key: str | None = None
-    mindguard_llm_model: str = "claude-haiku-5-5"
+    mindguard_llm_model: str = "claude-opus-5-5"
     llm_timeout_seconds: float = 6.0
 
     models_dir: Path = BACKEND_DIR / "app" / "models"
