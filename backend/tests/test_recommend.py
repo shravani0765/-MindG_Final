@@ -36,6 +36,11 @@ def test_happy_and_normal_get_no_intervention():
     assert rec("normal").primary is None
 
 
+def test_high_risk_with_sleep_trouble_gets_sleep_first():
+    plan = rec("stressed", ["sleep"], "High")
+    assert plan.primary.type == "sleep" and plan.counsellor is True
+
+
 def test_high_risk_shows_counsellor():
     plan = rec("stressed", ["overload"], "High")
     assert plan.counsellor is True and plan.primary.type == "rest"

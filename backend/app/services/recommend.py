@@ -52,10 +52,12 @@ class RecPlan:
 
 def _candidates(emotion: str, signals: list[str], risk: RiskResult) -> list[str]:
     out: list[str] = []
-    if risk.level == "High":
-        out.append("rest")
+    # Specific help beats generic: someone who can't sleep gets the wind-down first, even at High risk
+    # (the counsellor card is shown at High risk regardless).
     if "sleep" in signals:
         out.append("sleep")
+    if risk.level == "High":
+        out.append("rest")
     if emotion == "stressed":
         out.append("breathing")
     if emotion == "anxious":

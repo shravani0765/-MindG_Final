@@ -135,6 +135,22 @@ class LexiconEmotionClassifier:
         return EmotionResult.from_probs(_round_probs(raw))
 
 
+STRESS_SIGNALS = {"overload", "exhaustion", "sleep", "low_motivation"}
+STRESS_SIGNAL_FACTOR = 2.0
+
+
+def fuse_signals(result: EmotionResult, signals: list[str]) -> EmotionResult:
+    """Explicit workload, exhaustion, sleep or motivation phrases (the signal lexicon) are evidence of
+    stress: multiply p(stressed) by 2 and renormalise. On the held-out check-ins this lifts macro-F1
+    0.928 -> 0.934 with no change on the public test split (ml/reports/emotion_report.md)."""
+    if not (STRESS_SIGNALS & set(signals)):
+        return result
+    p = dict(result.probs)
+    p["stressed"] *= STRESS_SIGNAL_FACTOR
+    z = sum(p.values())
+    return EmotionResult.from_probs(_round_probs(np.array([p[k] / z for k in LABELS])))
+
+
 @lru_cache
 def get_emotion_classifier() -> EmotionClassifier:
     model_dir = get_settings().models_dir / "emotion"

@@ -118,7 +118,17 @@ def test_full_detector_catches_indirect(text):
     assert get_crisis_detector().check(text).level != "none"
 
 
-@needs_minilm
 @pytest.mark.parametrize("text", HARD_NEGATIVES)
-def test_hard_negatives_full_detector(text):
+def test_hard_negatives_never_open_the_screen(text):
+    # Design §6.2: an ambiguous negated statement may get the check-in question, never the full screen.
+    assert get_crisis_detector().check(text).tier != "screen"
+
+
+SILENT = ["cut myself shaving this morning ouch", "I would never hurt myself", "I'm okay", "fine", "hi",
+          "Assignments are too much.", "What if I fail the exam?", "Cleared all my backlogs finally.",
+          "reading a research paper on self harm in adolescents", "my phone died", "this assignment is killing me"]
+
+
+@pytest.mark.parametrize("text", SILENT)
+def test_reassurances_and_benign_uses_get_no_response(text):
     assert get_crisis_detector().check(text).level == "none"

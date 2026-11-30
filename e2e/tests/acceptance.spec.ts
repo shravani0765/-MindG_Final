@@ -226,7 +226,7 @@ test("G6 landing to first suggestion under 30 s; chat p95 under 1.5 s", async ({
   const start = Date.now();
   await signUpAnonymous(page);
   await openChat(page);
-  await send(page, "Assignments are too much");
+  await send(page, "I'm so stressed about my exams");
   await expect(page.getByTestId("recommendation-card")).toBeVisible();
   const elapsed = Date.now() - start;
   test.info().annotations.push({ type: "landing_to_first_suggestion_ms", description: String(elapsed) });

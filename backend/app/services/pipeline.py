@@ -13,7 +13,7 @@ from app.orm import ChatMessage, CrisisEvent, Recommendation, User
 from app.services import mood as moodsvc
 from app.services.catalog import load_content, load_resources, primary_helpline
 from app.services.crisis import CrisisResult, escalate, get_crisis_detector
-from app.services.emotion import get_emotion_classifier
+from app.services.emotion import fuse_signals, get_emotion_classifier
 from app.services.recommend import RecItem, recommend
 from app.services.reply import ReplyContext, claude, generate_reply, llm_enabled
 from app.services.reply.builtin import CHECK_REPLY, CRISIS_REPLY, support_reply
@@ -112,8 +112,8 @@ async def run_turn(db: Session, user: User, text: str, now: datetime) -> dict:
     crisis: CrisisResult = get_crisis_detector().check(text)
 
     # 2-4. Emotion, signals, stress (cheap and local; discarded if the turn turns out to be a crisis).
-    emotion = get_emotion_classifier().predict(text)
     signals = detect_signals(text)
+    emotion = fuse_signals(get_emotion_classifier().predict(text), signals)
     stress = message_stress(emotion.probs, signals)
     support_mode = _recent_crisis(db, user, now, SUPPORT_MODE_HOURS, screen_only=True)
 
