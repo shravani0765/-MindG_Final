@@ -6,7 +6,7 @@ The release model is the one with the best check-in macro-F1 (ties: test macro-F
 An "export" block written by ml/export_onnx.py is kept across re-runs.
 
 Usage:
-    python ml/evaluate.py --runs distilroberta [other_run ...] [--no-baseline]
+    python ml/evaluate.py [--runs RUN ...] [--no-baseline]
 """
 
 from __future__ import annotations
@@ -270,7 +270,8 @@ def write_outputs(metrics: dict) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--runs", nargs="*", default=["distilroberta"])
+    ap.add_argument("--runs", nargs="*",
+                    default=["distilroberta_v2", "distilroberta_v2_caseaug"])
     ap.add_argument("--no-baseline", action="store_true")
     args = ap.parse_args()
 
