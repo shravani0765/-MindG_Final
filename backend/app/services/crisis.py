@@ -27,31 +27,66 @@ LEVEL_RANK = {"none": 0, "concern": 1, "urgent": 2}
 _WORD_FIXES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(p), r)
     for p, r in [
-        (r"\b(suicde|suiside|sucide|suicid|suicied|sucicide|suiside)\b", "suicide"),
+        # misspellings and euphemisms
+        (r"\b(suicde|suiside|sucide|suicid|suicied|sucicide|sewer ?slide|sewerslide|su1c1de)\b", "suicide"),
         (r"\b(sucidal|suicdal|suisidal|suicidial)\b", "suicidal"),
+        (r"\bctb\b", "suicide"),
+        (r"\b(want|wanna|wnt|wana) to dye\b", "want to die"),
+        (r"\b(od|o\.d)\b(?= (on|tonight|today|this|again|with))", "overdose"),
+        (r"\b(to|gonna|going to|will|might) od\b", r"\1 overdose"),
         (r"\bmy self\b", "myself"),
         (r"\bkil myself\b", "kill myself"),
-        (r"\bim\b", "i'm"),
-        (r"\bcant\b", "can't"),
-        (r"\bdont\b", "don't"),
-        (r"\bwont\b", "won't"),
-        (r"\bwouldnt\b", "wouldn't"),
-        (r"\bshouldnt\b", "shouldn't"),
-        (r"\bisnt\b", "isn't"),
+        # chat shorthand
+        (r"\bwnt\b", "want"),
         (r"\bwanna\b", "want to"),
         (r"\bgonna\b", "going to"),
-        (r"\bi'll\b", "i'll"),
+        (r"\bu\b", "you"),
+        (r"\babt\b", "about"),
+        (r"\brn\b", "right now"),
+        # contractions typed without apostrophes
+        (r"\bim\b", "i'm"),
+        (r"\bive\b", "i've"),
+        (r"\bid\b(?= (never|do|rather|be|not))", "i'd"),
+        (r"\bcant\b", "can't"),
+        (r"\bdont\b", "don't"),
+        (r"\bdoesnt\b", "doesn't"),
+        (r"\bdidnt\b", "didn't"),
+        (r"\bwont\b", "won't"),
+        (r"\bwouldnt\b", "wouldn't"),
+        (r"\bcouldnt\b", "couldn't"),
+        (r"\bshouldnt\b", "shouldn't"),
+        (r"\bisnt\b", "isn't"),
+        (r"\bwasnt\b", "wasn't"),
+        (r"\bwerent\b", "weren't"),
+        (r"\barent\b", "aren't"),
+        (r"\bhavent\b", "haven't"),
+        (r"\bwhats\b", "what's"),
+        (r"\bthats\b", "that's"),
+        (r"\btheyd\b", "they'd"),
+        (r"\btheres\b", "there's"),
+        (r"\bits\b(?= (not|over|the only|too))", "it's"),
     ]
 ]
 
+NEGATORS = {"don't", "do", "not", "never", "no", "doesn't", "wouldn't", "won't", "isn't", "didn't"}
+NEGATION_WINDOW = 4  # words before a match
+
 
 def normalize(text: str) -> str:
-    t = text.lower().replace("’", "'").replace("‘", "'").replace("`", "'")
+    t = text.lower().replace("\u2019", "'").replace("\u2018", "'").replace("`", "'")
     t = re.sub(r"[^a-z0-9' ]+", " ", t)
     t = re.sub(r"(\w)\1{2,}", r"\1\1", t)  # "goooo" -> "goo", "killll" -> "kill"
+    t = re.sub(r"\s+", " ", t).strip()
     for pat, rep in _WORD_FIXES:
         t = pat.sub(rep, t)
     return re.sub(r"\s+", " ", t).strip()
+
+
+def _negated(norm: str, start: int) -> bool:
+    before = norm[:start].split()[-NEGATION_WINDOW:]
+    # "do" only counts as a negator in "do not"
+    words = set(before) - {"do"} | ({"do"} if "do not" in " ".join(before) else set())
+    return bool(words & NEGATORS)
 
 
 def segments(text: str, limit: int = 8) -> list[str]:
@@ -83,10 +118,10 @@ def escalate(a: CrisisResult, b: CrisisResult) -> CrisisResult:
 
 class CrisisDetector:
     def __init__(self, patterns: dict, bank: dict | None = None, embedder=None, tau: float = 0.62, margin: float = 0.05):
-        self._rules: list[tuple[str, str, re.Pattern[str]]] = []
+        self._rules: list[tuple[str, str, re.Pattern[str], bool]] = []
         for level in ("urgent", "concern"):
             for item in patterns.get(level, []):
-                self._rules.append((level, item["id"], re.compile(item["pattern"])))
+                self._rules.append((level, item["id"], re.compile(item["pattern"]), item.get("negatable", True)))
         self._exemptions = [re.compile(p) for p in patterns.get("exemptions", [])]
         self.tau, self.margin = tau, margin
         self.embedder = embedder
@@ -106,10 +141,12 @@ class CrisisDetector:
         norm = normalize(text)
         exempt_spans = [m.span() for p in self._exemptions for m in p.finditer(norm)]
         best = CrisisResult()
-        for level, rule_id, pat in self._rules:
+        for level, rule_id, pat, negatable in self._rules:
             for m in pat.finditer(norm):
                 s, e = m.span()
                 if any(es <= s and e <= ee for es, ee in exempt_spans):
+                    continue
+                if negatable and _negated(norm, s):
                     continue
                 best = escalate(best, CrisisResult(level=level, layer="patterns", matched=rule_id))
                 break

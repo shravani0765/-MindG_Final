@@ -10,6 +10,8 @@ from app.services.crisis import (
 )
 
 URGENT = [
+    "planning to od tonight",
+    "been searching how many sleeping pills would be enough",
     "I'm going to kill myself tonight",
     "i took a bunch of pills",
     "kms",
@@ -21,6 +23,10 @@ URGENT = [
     "I wanna end my life",
 ]
 CONCERN = [
+    "dont feel like living anymore tbh",
+    "im just a burden on my parents",
+    "wearing full sleeves so nobody sees the marks on my arms",
+    "jeene ka mann hi nahi karta yaar",
     "everyone would be better off without me",
     "I don't want to wake up tomorrow",
     "I keep thinking about hurting myself",
@@ -33,6 +39,10 @@ CONCERN = [
     "I've been self harming again",
 ]
 HARD_NEGATIVES = [
+    "i dont want to die i just want this semester to be over",
+    "not gonna kms over one bad grade chill",
+    "cut myself shaving this morning ouch",
+    "reading a research paper on self harm in adolescents",
     "this assignment is killing me",
     "I died laughing",
     "killed it in the exam",
@@ -104,11 +114,8 @@ needs_minilm = pytest.mark.skipif(not _MINILM.exists(), reason="MiniLM model not
         "I keep wondering if anyone would care if I was gone",
     ],
 )
-def test_semantic_layer_catches_indirect(text):
-    d = get_crisis_detector()
-    assert d.check_patterns(text).level == "none"  # patterns alone miss these
-    r = d.check(text)
-    assert r.level != "none" and r.layer == "semantic"
+def test_full_detector_catches_indirect(text):
+    assert get_crisis_detector().check(text).level != "none"
 
 
 @needs_minilm
