@@ -1,0 +1,102 @@
+{
+  "note": "First data version (v1): GoEmotions + dair-ai/emotion + SAD only, with the stress-vocabulary filter but without the SAD other-emotion filter and without EmpatheticDialogues. Test numbers here are on the v1 test split and are not comparable with metrics.json. Check-in numbers are on the same ml/eval/checkins.csv.",
+  "v1_tfidf_logreg": {
+    "C": 8.0,
+    "val_macro_f1": 0.7716,
+    "test_v1_macro_f1": 0.7574,
+    "checkins_macro_f1": 0.5551,
+    "checkins_f1": {
+      "happy": 0.6667,
+      "sad": 0.6383,
+      "angry": 0.6154,
+      "anxious": 0.4615,
+      "stressed": 0.5045,
+      "normal": 0.4444
+    },
+    "checkins_per_class": {
+      "happy": {
+        "precision": 0.7037,
+        "recall": 0.6333,
+        "f1": 0.6667,
+        "support": 30
+      },
+      "sad": {
+        "precision": 0.8824,
+        "recall": 0.5,
+        "f1": 0.6383,
+        "support": 30
+      },
+      "angry": {
+        "precision": 0.7273,
+        "recall": 0.5333,
+        "f1": 0.6154,
+        "support": 30
+      },
+      "anxious": {
+        "precision": 1.0,
+        "recall": 0.3,
+        "f1": 0.4615,
+        "support": 30
+      },
+      "stressed": {
+        "precision": 0.3457,
+        "recall": 0.9333,
+        "f1": 0.5045,
+        "support": 30
+      },
+      "normal": {
+        "precision": 0.5,
+        "recall": 0.4,
+        "f1": 0.4444,
+        "support": 30
+      }
+    }
+  },
+  "v1_distilroberta": {
+    "note": "Same hyperparameters as the final runs. Stopped at step 1600 (epoch 1.33) to save training time once validation macro-F1 had flattened (0.8496 at epoch 1.0, 0.8513 at 1.33); argmax scores of that checkpoint.",
+    "val_macro_f1": 0.8513,
+    "test_v1": {
+      "macro_f1": 0.8358,
+      "accuracy": 0.8428,
+      "f1": {
+        "happy": 0.9116,
+        "sad": 0.8521,
+        "angry": 0.7538,
+        "anxious": 0.8369,
+        "stressed": 0.9368,
+        "normal": 0.7239
+      }
+    },
+    "checkins": {
+      "macro_f1": 0.4153,
+      "accuracy": 0.4278,
+      "f1": {
+        "happy": 0.7037,
+        "sad": 0.2778,
+        "angry": 0.2778,
+        "anxious": 0.4211,
+        "stressed": 0.4113,
+        "normal": 0.4
+      }
+    },
+    "checkins_lowercase": {
+      "macro_f1": 0.4722,
+      "accuracy": 0.4611,
+      "f1": {
+        "happy": 0.717,
+        "sad": 0.5455,
+        "angry": 0.45,
+        "anxious": 0.4211,
+        "stressed": 0.4,
+        "normal": 0.3
+      }
+    }
+  },
+  "tfidf_ablation_checkins_macro_f1": {
+    "note": "TF-IDF + LR, C=8, trained on each data variant; checkins macro-F1 (val macro-F1)",
+    "v1": "0.5551 (0.7716)",
+    "v1 + SAD other-emotion filter": "0.6160 (0.7725)",
+    "v1 + EmpatheticDialogues": "0.7146 (0.7292)",
+    "v1 + both (final data)": "0.7307 (0.7383)"
+  }
+}
