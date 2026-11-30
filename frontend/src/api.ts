@@ -2,6 +2,7 @@
 import type {
   ChatTurn,
   ContentItem,
+  CrisisPayload,
   EmotionLabel,
   Me,
   Message,
@@ -97,6 +98,7 @@ export const api = {
   meta: () => request<Meta>("/api/meta"),
   notice: () => request<PrivacyNotice>("/api/privacy/notice"),
   me: () => request<Me>("/api/me", { allow401: true }),
+  session: () => request<{ signed_in: boolean; user: Me | null }>("/api/session"),
 
   anonymous: (body: OnboardingBody) =>
     request<{ user: Me; recovery_code: string }>("/api/auth/anonymous", { method: "POST", body }),
@@ -137,6 +139,7 @@ export const api = {
   resources: (country: string) =>
     request<{ country: string; resources: Resource[] }>(`/api/crisis/resources?country=${encodeURIComponent(country)}`),
   crisisAck: () => request<{ ok: true }>("/api/crisis/ack", { method: "POST" }),
+  crisisStatus: () => request<{ active: boolean; crisis: CrisisPayload | null }>("/api/crisis/status"),
 
   /** Returns the export file as a Blob plus the server's suggested filename. */
   async exportData(): Promise<{ blob: Blob; filename: string }> {

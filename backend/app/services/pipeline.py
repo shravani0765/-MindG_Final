@@ -45,7 +45,8 @@ def message_dict(m: ChatMessage) -> dict:
 
 
 def rec_dict(r: Recommendation) -> dict:
-    return {"id": r.id, "type": r.type, "title": r.title, "body": r.body, "content_id": r.content_id, "status": r.status}
+    return {"id": r.id, "type": r.type, "title": r.title, "body": r.body, "content_id": r.content_id, "status": r.status,
+            "created_at": r.created_at.isoformat()}
 
 
 def crisis_payload(level: str, country: str) -> dict:

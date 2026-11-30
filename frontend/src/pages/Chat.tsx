@@ -63,6 +63,9 @@ export function Chat() {
       .then(async (res) => {
         if (cancelled) return;
         setMessages((prev) => mergeMessages(prev, res.messages));
+        // A crisis the user hasn't acknowledged yet (e.g. they reloaded) brings the crisis screen back.
+        const status = await api.crisisStatus().catch(() => null);
+        if (!cancelled && status?.active && status.crisis) setCrisis((cur) => cur ?? status.crisis);
         if (!handed && res.messages.length > 0) {
           const latest = await api.latestRecommendation().catch(() => ({ recommendation: null }));
           if (!cancelled) setRec((cur) => cur ?? latest.recommendation);

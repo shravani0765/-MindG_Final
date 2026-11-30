@@ -57,6 +57,22 @@ def crisis_resources(country: str | None = Query(default=None, min_length=2, max
     return {"country": code, "resources": res}
 
 
+@router.get("/crisis/status")
+def crisis_status(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """An unacknowledged crisis in the last 12 hours keeps the crisis screen up (e.g. after a reload)."""
+    from app.services.pipeline import SUPPORT_MODE_HOURS, crisis_payload
+
+    now = datetime.now(timezone.utc)
+    e = db.scalar(
+        select(CrisisEvent)
+        .where(CrisisEvent.user_id == user.id, CrisisEvent.acknowledged_at.is_(None),
+               CrisisEvent.created_at >= now - timedelta(hours=SUPPORT_MODE_HOURS))
+        .order_by(CrisisEvent.created_at.desc())
+        .limit(1)
+    )
+    return {"active": e is not None, "crisis": crisis_payload(e.level, user.country) if e else None}
+
+
 @router.post("/crisis/ack")
 def crisis_ack(user: User = Depends(current_user), db: Session = Depends(get_db)):
     now = datetime.now(timezone.utc)

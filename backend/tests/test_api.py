@@ -278,3 +278,28 @@ def test_content_filters(client):
     items = client.get("/api/content?tag=comedy").json()["items"]
     assert len(items) >= 10 and all("comedy" in i["tags"] for i in items)
     assert client.get("/api/content/ex-breathing").json()["duration_sec"] == 120
+
+
+def test_session_probe_never_401(client):
+    assert client.get("/api/session").json() == {"signed_in": False, "user": None}
+    client.post("/api/auth/anonymous", json=ONBOARD)
+    r = client.get("/api/session").json()
+    assert r["signed_in"] is True and r["user"]["anonymous"] is True
+
+
+def test_latest_recommendation_is_today_only(anon):
+    t = today_ist()
+    anon.post("/api/dev/checkin", json={"text": "I'm so stressed about exams", "date": (t - timedelta(days=2)).isoformat()})
+    assert anon.get("/api/recommendations/latest").json()["recommendation"] is None
+    anon.post("/api/chat", json={"text": "I'm so stressed about exams"})
+    rec = anon.get("/api/recommendations/latest").json()["recommendation"]
+    assert rec["type"] == "breathing" and "created_at" in rec
+
+
+def test_crisis_status_until_ack(anon):
+    assert anon.get("/api/crisis/status").json() == {"active": False, "crisis": None}
+    anon.post("/api/chat", json={"text": "I want to end my life"})
+    st = anon.get("/api/crisis/status").json()
+    assert st["active"] is True and st["crisis"]["level"] == "urgent"
+    anon.post("/api/crisis/ack")
+    assert anon.get("/api/crisis/status").json()["active"] is False

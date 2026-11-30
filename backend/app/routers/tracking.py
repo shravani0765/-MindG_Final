@@ -55,9 +55,20 @@ def risk(user: User = Depends(current_user), db: Session = Depends(get_db)):
 
 @router.get("/recommendations/latest")
 def latest_recommendation(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Today's most recent open suggestion (user's local day), or null."""
+    from datetime import time as dtime
+    from zoneinfo import ZoneInfo
+
+    today = moodsvc.user_today(user)
+    try:
+        tz = ZoneInfo(user.timezone)
+    except Exception:
+        tz = timezone.utc
+    start = datetime.combine(today, dtime.min, tzinfo=tz).astimezone(timezone.utc)
     r = db.scalar(
         select(Recommendation)
-        .where(Recommendation.user_id == user.id, Recommendation.type != "comedy", Recommendation.status == "shown")
+        .where(Recommendation.user_id == user.id, Recommendation.type != "comedy", Recommendation.status == "shown",
+               Recommendation.created_at >= start)
         .order_by(Recommendation.created_at.desc())
         .limit(1)
     )

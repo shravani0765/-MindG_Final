@@ -13,25 +13,6 @@ export function applyTheme(theme: Theme | undefined | null) {
   if (meta) meta.setAttribute("content", t === "night" ? "#1E2A44" : t === "focus" ? "#F2F3F0" : "#A8D8EA");
 }
 
-// A non-secret hint that this browser has signed in before. The session cookie itself is httpOnly,
-// so without the hint every first visit would probe /api/me and log a 401 in the console.
-const HINT_KEY = "mg_signed_in";
-function readHint(): boolean {
-  try {
-    return localStorage.getItem(HINT_KEY) === "1";
-  } catch {
-    return true; // storage blocked: fall back to probing
-  }
-}
-function writeHint(on: boolean) {
-  try {
-    if (on) localStorage.setItem(HINT_KEY, "1");
-    else localStorage.removeItem(HINT_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
 interface AppState {
   me: Me | null;
   meta: Meta | null;
@@ -51,8 +32,7 @@ const Ctx = createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [me, setMeState] = useState<Me | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
-  const hinted = useMemo(readHint, []);
-  const [booting, setBooting] = useState(hinted);
+  const [booting, setBooting] = useState(true);
   const [probed, setProbed] = useState(false);
   const navigate = useNavigate();
 
@@ -60,15 +40,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setMe = useCallback((next: Me | null) => {
     setMeState(next);
     setProbed(true);
-    writeHint(next !== null);
     applyTheme(next?.settings.theme);
   }, []);
 
   const refreshMe = useCallback(async () => {
     try {
-      const m = await api.me();
-      setMe(m);
-      return m;
+      // /api/session answers 200 whether or not there is a session, so no 401 is logged on a first visit.
+      const { user } = await api.session();
+      setMe(user);
+      return user;
     } catch {
       setMe(null);
       return null;
@@ -90,9 +70,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .meta()
       .then(setMeta)
       .catch(() => undefined);
-    // Signed in before: confirm the session now. Otherwise wait until a signed-in page asks.
-    if (hinted) void probe();
-  }, [hinted, probe]);
+    void probe();
+  }, [probe]);
 
   // Any 401 outside the session probe means the session is gone: back to Welcome.
   useEffect(() => {

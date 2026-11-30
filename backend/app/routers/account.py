@@ -53,6 +53,16 @@ def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return me_dict(db, user)
 
 
+@router.get("/session")
+def session(request: Request, db: Session = Depends(get_db)):
+    """Session probe that answers 200 either way, so a first visit doesn't produce a 401."""
+    try:
+        user = current_user(request, db)
+    except HTTPException:
+        return {"signed_in": False, "user": None}
+    return {"signed_in": True, "user": me_dict(db, user)}
+
+
 @router.patch("/me/settings")
 def update_settings(body: SettingsPatch, user: User = Depends(current_user), db: Session = Depends(get_db)):
     fields = body.model_fields_set
