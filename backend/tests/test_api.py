@@ -303,3 +303,39 @@ def test_crisis_status_until_ack(anon):
     assert st["active"] is True and st["crisis"]["level"] == "urgent"
     anon.post("/api/crisis/ack")
     assert anon.get("/api/crisis/status").json()["active"] is False
+
+
+def test_check_tier_asks_directly_then_escalates(anon, monkeypatch):
+    from app.services import pipeline
+    from app.services.crisis import CrisisResult
+
+    class StubDetector:
+        def check(self, text):
+            return CrisisResult(level="concern", layer="classifier", tier="check") if "vanish" in text else CrisisResult()
+
+    monkeypatch.setattr(pipeline, "get_crisis_detector", lambda: StubDetector())
+    r = anon.post("/api/chat", json={"text": "sometimes I just want to vanish"}).json()
+    assert r["reply"]["kind"] == "check" and r["reply"]["text"].count("?") == 1
+    assert r["crisis"]["tier"] == "check" and r["recommendation"] is None and r["comedy_offer"] is None
+    assert r["message"]["emotion"] is not None  # mood is still logged
+    assert anon.get("/api/crisis/status").json()["active"] is False  # a check is not a crisis screen
+    yes = anon.post("/api/crisis/check", json={"answer": "yes"}).json()
+    assert yes["crisis"]["level"] == "concern"
+    assert anon.get("/api/crisis/status").json()["active"] is True
+    nxt = anon.post("/api/chat", json={"text": "ok"}).json()
+    assert nxt["reply"]["kind"] == "support"
+
+
+def test_check_tier_no_continues(anon, monkeypatch):
+    from app.services import pipeline
+    from app.services.crisis import CrisisResult
+
+    class StubDetector:
+        def check(self, text):
+            return CrisisResult(level="concern", layer="semantic", tier="check") if "vanish" in text else CrisisResult()
+
+    monkeypatch.setattr(pipeline, "get_crisis_detector", lambda: StubDetector())
+    anon.post("/api/chat", json={"text": "want to vanish under my blanket"})
+    assert anon.post("/api/crisis/check", json={"answer": "no"}).json() == {"crisis": None}
+    r = anon.post("/api/chat", json={"text": "I'm so stressed about exams"}).json()
+    assert r["reply"]["kind"] == "reply" and r["recommendation"]["type"] == "breathing"

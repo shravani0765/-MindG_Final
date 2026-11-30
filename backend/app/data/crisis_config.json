@@ -1,5 +1,5 @@
 {
-  "tau": 0.62,
+  "tau": 0.45,
   "margin": 0.05,
-  "calibrated_on": "uncalibrated initial values"
+  "calibrated_on": "2026-11-30 ml/eval/crisis_dev.csv (fallback layer)"
 }

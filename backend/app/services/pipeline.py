@@ -16,7 +16,7 @@ from app.services.crisis import CrisisResult, escalate, get_crisis_detector
 from app.services.emotion import get_emotion_classifier
 from app.services.recommend import RecItem, recommend
 from app.services.reply import ReplyContext, claude, generate_reply, llm_enabled
-from app.services.reply.builtin import CRISIS_REPLY, support_reply
+from app.services.reply.builtin import CHECK_REPLY, CRISIS_REPLY, support_reply
 from app.services.risk import local_date
 from app.services.signals import detect_signals
 from app.services.stress import message_stress
@@ -49,9 +49,9 @@ def rec_dict(r: Recommendation) -> dict:
             "created_at": r.created_at.isoformat()}
 
 
-def crisis_payload(level: str, country: str) -> dict:
+def crisis_payload(level: str, country: str, tier: str = "screen") -> dict:
     code, resources = load_resources(country)
-    return {"level": level, "country": code, "resources": resources}
+    return {"level": level, "tier": tier, "country": code, "resources": resources}
 
 
 def _history(db: Session, user: User, limit: int = 10) -> list[ChatMessage]:
@@ -61,10 +61,11 @@ def _history(db: Session, user: User, limit: int = 10) -> list[ChatMessage]:
     return list(reversed(rows))
 
 
-def _recent_crisis(db: Session, user: User, now: datetime, hours: int) -> bool:
-    return db.scalar(
-        select(CrisisEvent.id).where(CrisisEvent.user_id == user.id, CrisisEvent.created_at >= now - timedelta(hours=hours)).limit(1)
-    ) is not None
+def _recent_crisis(db: Session, user: User, now: datetime, hours: int, screen_only: bool = False) -> bool:
+    q = select(CrisisEvent.id).where(CrisisEvent.user_id == user.id, CrisisEvent.created_at >= now - timedelta(hours=hours))
+    if screen_only:
+        q = q.where(CrisisEvent.tier == "screen")
+    return db.scalar(q.limit(1)) is not None
 
 
 def _dismissed_24h(db: Session, user: User, now: datetime) -> set[str]:
@@ -114,10 +115,10 @@ async def run_turn(db: Session, user: User, text: str, now: datetime) -> dict:
     emotion = get_emotion_classifier().predict(text)
     signals = detect_signals(text)
     stress = message_stress(emotion.probs, signals)
-    support_mode = _recent_crisis(db, user, now, SUPPORT_MODE_HOURS)
+    support_mode = _recent_crisis(db, user, now, SUPPORT_MODE_HOURS, screen_only=True)
 
     reply_task = None
-    if not crisis.flagged and use_llm:
+    if crisis.tier != "screen" and use_llm:
         # Layer 3 (escalate only) runs alongside the reply; a crisis verdict discards the reply.
         async def llm_crisis() -> str | None:
             try:
@@ -134,17 +135,18 @@ async def run_turn(db: Session, user: User, text: str, now: datetime) -> dict:
             reply_task = asyncio.ensure_future(generate_reply(ctx))
             llm_level = await llm_crisis()
         if llm_level in ("concern", "urgent"):
-            crisis = escalate(crisis, CrisisResult(level=llm_level, layer="llm"))
+            crisis = escalate(crisis, CrisisResult(level=llm_level, layer="llm", tier="screen"))
 
     user_msg = ChatMessage(user_id=user.id, role="user", text_enc=encrypt(text), created_at=now, local_date=day)
     db.add(user_msg)
 
-    if crisis.flagged:
+    if crisis.tier == "screen":
         if reply_task:
             reply_task.cancel()
         user_msg.crisis_level = crisis.level
         db.flush()
-        db.add(CrisisEvent(user_id=user.id, message_id=user_msg.id, level=crisis.level, layer=crisis.layer, created_at=now))
+        db.add(CrisisEvent(user_id=user.id, message_id=user_msg.id, level=crisis.level, layer=crisis.layer, tier="screen",
+                           created_at=now))
         reply = _assistant(db, user, CRISIS_REPLY, now, day, "builtin", "crisis", None)
         risk = moodsvc.recompute_risk(db, user, day)
         db.commit()
@@ -162,6 +164,21 @@ async def run_turn(db: Session, user: User, text: str, now: datetime) -> dict:
     db.flush()
     moodsvc.recompute_day(db, user, day)
     risk = moodsvc.recompute_risk(db, user, day)
+
+    if crisis.tier == "check":
+        # Not sure enough for the full screen: ask directly (design §6.2). Mood is still logged.
+        if reply_task:
+            reply_task.cancel()
+        user_msg.crisis_level = "check"
+        db.add(CrisisEvent(user_id=user.id, message_id=user_msg.id, level=crisis.level, layer=crisis.layer, tier="check",
+                           created_at=now))
+        reply = _assistant(db, user, CHECK_REPLY, now, day, "builtin", "check", None)
+        db.commit()
+        return {
+            "message": message_dict(user_msg), "reply": message_dict(reply),
+            "crisis": crisis_payload(crisis.level, user.country, tier="check"),
+            "recommendation": None, "comedy_offer": None, "counsellor": False, "risk": moodsvc.risk_dict(risk),
+        }
 
     if support_mode:
         if reply_task:

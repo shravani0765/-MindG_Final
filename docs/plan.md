@@ -14,7 +14,7 @@
 
 - Emotion labels, exact strings and order: `happy, sad, angry, anxious, stressed, normal`.
 - Risk levels are exactly `Low`, `Medium`, `High`. "Not enough data" is `Low` with `insufficient: true`.
-- Crisis levels are exactly `none`, `concern`, `urgent`. The crisis check runs before anything else, and a flagged turn produces no coaching reply.
+- Crisis levels are exactly `none`, `concern`, `urgent`, and tiers are `screen` or `check` (design §6.2). The crisis check runs before anything else, and a flagged turn produces no coaching reply.
 - Disclaimer text, verbatim: `MindGuard is for support, not medical diagnosis. If you feel unsafe, please seek immediate help.`
 - Palette: Sky Blue `#A8D8EA`, Sage Green `#B5C9A4`, Lavender `#C3B2E0`, Warm Cream `#FDF6EC`, Soft Peach `#FFD9B3`. Red only for the crisis action. WCAG AA text contrast.
 - Never diagnostic wording. Replies use "It sounds like" / "You seem" / "Your recent check-ins suggest". At most one question per reply.
@@ -49,8 +49,8 @@ Each line has its pinning test in the owning task (B3, B2, B4, B6, B5).
  "kind":"helpline"|"emergency","whatsapp":null,"url":"…","verified_on":"2026-11-30"}
 // Recommendation
 {"id":"uuid","type":"breathing","title":"…","body":"…","content_id":"ex-breathing"|null,"status":"shown"}
-// POST /api/chat → 200
-{"message":Message,"reply":Message,"crisis":null|{"level":"urgent","country":"IN","resources":[Resource]},
+// POST /api/chat → 200   (reply.kind "check" = the direct check-in question; crisis.tier "check")
+{"message":Message,"reply":Message,"crisis":null|{"level":"urgent","tier":"screen"|"check","country":"IN","resources":[Resource]},
  "recommendation":Recommendation|null,"comedy_offer":Recommendation|null,"counsellor":bool,"risk":Risk}
 // GET /api/me
 {"id","email":null,"display_name":null,"anonymous":true,"settings":{"theme":"calm","country":"IN","timezone":"Asia/Kolkata",
@@ -73,7 +73,7 @@ backend/
   app/config.py          Settings (env): DATABASE_URL, MINDGUARD_SECRET_KEY, MINDGUARD_ENC_KEY, MINDGUARD_DEMO_MODE,
                          ANTHROPIC_API_KEY, MINDGUARD_LLM_MODEL, MODELS_DIR, FRONTEND_DIST
   app/db.py              engine, SessionLocal, Base, get_db
-  app/models.py          ORM tables from design §9
+  app/orm.py             ORM tables from design §9 (app/models/ holds the ONNX model files)
   app/crypto.py          encrypt(str)->str, decrypt(str)->str
   app/auth.py            hash/verify password, create/revoke session, current_user dependency, rate limiter
   app/schemas.py         pydantic request/response models matching the contract above

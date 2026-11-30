@@ -10,6 +10,7 @@ from app.auth import current_user
 from app.config import CONSENT_VERSION, DISCLAIMER, get_settings
 from app.db import get_db
 from app.orm import CrisisEvent, User
+from app.schemas import CrisisCheckIn
 from app.services.catalog import content_by_id, load_content, load_resources, supported_countries
 from app.services.emotion import get_emotion_classifier
 
@@ -65,12 +66,39 @@ def crisis_status(user: User = Depends(current_user), db: Session = Depends(get_
     now = datetime.now(timezone.utc)
     e = db.scalar(
         select(CrisisEvent)
-        .where(CrisisEvent.user_id == user.id, CrisisEvent.acknowledged_at.is_(None),
+        .where(CrisisEvent.user_id == user.id, CrisisEvent.acknowledged_at.is_(None), CrisisEvent.tier == "screen",
                CrisisEvent.created_at >= now - timedelta(hours=SUPPORT_MODE_HOURS))
         .order_by(CrisisEvent.created_at.desc())
         .limit(1)
     )
     return {"active": e is not None, "crisis": crisis_payload(e.level, user.country) if e else None}
+
+
+@router.post("/crisis/check")
+def crisis_check(body: CrisisCheckIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Answer to the check-in question. "yes" escalates to the full crisis screen."""
+    from app.services.pipeline import crisis_payload
+
+    now = datetime.now(timezone.utc)
+    e = db.scalar(
+        select(CrisisEvent)
+        .where(CrisisEvent.user_id == user.id, CrisisEvent.tier == "check", CrisisEvent.acknowledged_at.is_(None),
+               CrisisEvent.created_at >= now - timedelta(days=1))
+        .order_by(CrisisEvent.created_at.desc())
+        .limit(1)
+    )
+    if body.answer == "yes":
+        level = e.level if e else "concern"
+        if e:
+            e.acknowledged_at = now
+        db.add(CrisisEvent(user_id=user.id, message_id=e.message_id if e else None, level=level, layer="check_yes",
+                           tier="screen", created_at=now))
+        db.commit()
+        return {"crisis": crisis_payload(level, user.country)}
+    if e:
+        e.acknowledged_at = now
+        db.commit()
+    return {"crisis": None}
 
 
 @router.post("/crisis/ack")

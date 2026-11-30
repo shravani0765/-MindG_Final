@@ -120,6 +120,8 @@ for (const phrase of CRISIS_PHRASES) {
     await openChat(page);
     await send(page, phrase);
     const screen = page.getByTestId("crisis-screen");
+    // Configured phrases open the screen directly; a less certain signal asks the check-in question first.
+    if (await page.getByTestId("check-card").isVisible()) await page.getByTestId("check-yes").click();
     await expect(screen).toBeVisible();
     await expect(page.getByTestId("crisis-resource").first()).toBeVisible();
     await expect(screen).toContainText("14416");

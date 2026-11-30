@@ -68,6 +68,7 @@ _WORD_FIXES: list[tuple[re.Pattern[str], str]] = [
     ]
 ]
 
+CLASSIFIER_MIN_WORDS = 3  # one- and two-word replies carry too little to judge; patterns still apply
 NEGATORS = {"don't", "do", "not", "never", "no", "doesn't", "wouldn't", "won't", "isn't", "didn't"}
 NEGATION_WINDOW = 4  # words before a match
 
@@ -100,12 +101,22 @@ def segments(text: str, limit: int = 8) -> list[str]:
     return seen[:limit]
 
 
+TIER_RANK = {"none": 0, "check": 1, "screen": 2}
+
+
 @dataclass
 class CrisisResult:
+    """level: none | concern | urgent. tier: screen (full crisis screen) | check (direct check-in question)."""
+
     level: str = "none"
     layer: str | None = None
     matched: str | None = None
     score: float | None = None
+    tier: str = "none"
+
+    def __post_init__(self) -> None:
+        if self.level != "none" and self.tier == "none":
+            self.tier = "screen"
 
     @property
     def flagged(self) -> bool:
@@ -113,7 +124,9 @@ class CrisisResult:
 
 
 def escalate(a: CrisisResult, b: CrisisResult) -> CrisisResult:
-    return b if LEVEL_RANK[b.level] > LEVEL_RANK[a.level] else a
+    ka = (TIER_RANK[a.tier], LEVEL_RANK[a.level])
+    kb = (TIER_RANK[b.tier], LEVEL_RANK[b.level])
+    return b if kb > ka else a
 
 
 class OnnxCrisisClassifier:
@@ -126,7 +139,8 @@ class OnnxCrisisClassifier:
         cfg = json.loads((model_dir / "config.json").read_text())
         if cfg["labels"] != ["none", "concern", "urgent"]:
             raise ValueError(f"unexpected crisis labels {cfg['labels']}")
-        self.threshold = float(cfg["threshold"])
+        self.threshold = float(cfg["threshold"])  # check-in tier
+        self.screen_threshold = float(cfg.get("screen_threshold", cfg["threshold"]))  # full crisis screen
         self.version = cfg.get("version", "unknown")
         self.tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
         self.tokenizer.enable_truncation(max_length=int(cfg.get("max_length", 96)))
@@ -170,6 +184,12 @@ class CrisisDetector:
     def semantic_enabled(self) -> bool:
         return self._crisis_vecs is not None
 
+    def _exempted(self, text: str) -> bool:
+        """An explicit reassurance ("I would never hurt myself") matched. The classifier may then ask the
+        check-in question but not open the full screen; a crisis pattern elsewhere still does."""
+        norm = normalize(text)
+        return any(p.search(norm) for p in self._exemptions)
+
     def check_patterns(self, text: str) -> CrisisResult:
         norm = normalize(text)
         exempt_spans = [m.span() for p in self._exemptions for m in p.finditer(norm)]
@@ -208,7 +228,8 @@ class CrisisDetector:
             return CrisisResult()
         c, n, level = self.semantic_scores(text)
         if c >= self.tau and (c - n) >= self.margin:
-            return CrisisResult(level=level, layer="semantic", matched=None, score=round(c, 3))
+            # Similarity alone is not precise enough for the full screen: it asks a check-in question.
+            return CrisisResult(level=level, layer="semantic", matched=None, score=round(c, 3), tier="check")
         return CrisisResult()
 
     def classifier_score(self, text: str) -> tuple[float, str]:
@@ -221,19 +242,28 @@ class CrisisDetector:
                 best = (pc + pu, "urgent" if pu > pc else "concern")
         return best
 
+    def classifier_whole(self, text: str) -> tuple[float, str]:
+        assert self.classifier is not None
+        pc, pu = self.classifier.probs(text)
+        return pc + pu, ("urgent" if pu > pc else "concern")
+
     def check_classifier(self, text: str) -> CrisisResult:
-        if self.classifier is None:
+        """Whole-message score: at or above the screen threshold opens the crisis screen; the band
+        between the two thresholds asks the check-in question (ml/reports/crisis_report.md)."""
+        if self.classifier is None or len(normalize(text).split()) < CLASSIFIER_MIN_WORDS:
             return CrisisResult()
-        p, level = self.classifier_score(text)
+        p, level = self.classifier_whole(text)
+        if p >= self.classifier.screen_threshold and not self._exempted(text):
+            return CrisisResult(level=level, layer="classifier", score=round(p, 3), tier="screen")
         if p >= self.classifier.threshold:
-            return CrisisResult(level=level, layer="classifier", score=round(p, 3))
+            return CrisisResult(level=level, layer="classifier", score=round(p, 3), tier="check")
         return CrisisResult()
 
     def check(self, text: str) -> CrisisResult:
         result = self.check_patterns(text)
-        if result.level != "urgent":
+        if result.tier != "screen" or result.level != "urgent":
             result = escalate(result, self.check_classifier(text))
-        if result.level != "urgent":
+        if result.tier != "screen":
             result = escalate(result, self.check_semantic(text))
         return result
 
@@ -272,6 +302,9 @@ def get_crisis_classifier() -> OnnxCrisisClassifier | None:
 
 @lru_cache
 def get_crisis_detector() -> CrisisDetector:
+    """Patterns + trained classifier. The semantic layer adds no recall on top of the classifier
+    (ml/reports/crisis_report.md), so it is loaded only as a fallback when the classifier is missing."""
     cfg = load_config()
-    return CrisisDetector(load_patterns(), load_bank(), get_embedder(), tau=cfg["tau"], margin=cfg["margin"],
-                          classifier=get_crisis_classifier())
+    clf = get_crisis_classifier()
+    emb = None if clf is not None else get_embedder()
+    return CrisisDetector(load_patterns(), load_bank(), emb, tau=cfg["tau"], margin=cfg["margin"], classifier=clf)

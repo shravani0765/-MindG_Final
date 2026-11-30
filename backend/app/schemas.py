@@ -132,3 +132,7 @@ class ConfirmIn(BaseModel):
 class DevCheckinIn(ChatIn):
     date: date
     stress_level: float | None = Field(default=None, ge=1, le=10)  # optional manual stress for that day
+
+
+class CrisisCheckIn(BaseModel):
+    answer: Literal["yes", "no"]

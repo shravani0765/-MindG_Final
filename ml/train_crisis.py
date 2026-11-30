@@ -1,13 +1,19 @@
 """Train the crisis classifier (crisis layer 3a, design §6.1) and export it to ONNX.
 
 A 3-class sequence classifier: none / concern / urgent. p(crisis) = p(concern) + p(urgent).
-Its decision threshold is chosen on ml/eval/crisis_dev.csv (never trained on) so that the
-classifier ALONE reaches recall >= 0.95 there; ml/eval/crisis_test.csv is only reported.
+Two thresholds on p(crisis) drive a two-tier response (design §6.2):
+- check threshold: chosen on ml/eval/crisis_dev.csv (never trained on) so the classifier alone
+  reaches recall >= 0.95 there; at or above it the app asks a direct check-in question.
+- screen threshold: chosen on real everyday sentences from the emotion validation split so that at
+  most 2% of them reach it; at or above it the full crisis screen opens.
+ml/eval/crisis_test.csv and the emotion test split are only reported.
 
 Training data (ml/crisis/):
   train_a.csv, train_b.csv, train_c.csv  three independently written sets (see ml/crisis/README.md)
-plus the semantic layer's exemplar bank and a sample of real non-crisis sentences from the
-emotion training split (sad / anxious / stressed / normal rows) as extra negatives.
+  train_short_negatives.csv              short everyday chat replies and benign/negated uses of risky words
+plus the semantic layer's exemplar bank and 12,000 real everyday sentences from the emotion
+training split (any label, rows flagged by the crisis patterns removed) as negatives, so the model
+learns what ordinary real text looks like and not only the synthetic writers' style.
 
 Run with the ML venv:
   ~/.mindguard/ml/venv/bin/python -I ml/train_crisis.py [--epochs 4] [--model distilroberta-base]
@@ -40,6 +46,10 @@ CKPT = ML_HOME / "checkpoints" / "crisis"
 REPORT = ROOT / "ml" / "reports" / "crisis_classifier.md"
 LEVELS = ["none", "concern", "urgent"]
 TARGET_RECALL = 0.95
+SCREEN_MAX_REAL_FPR = 0.02
+REAL_NEG_TRAIN = ML_HOME / "data" / "crisis_real_negatives_train.csv"
+REAL_NEG_VAL = ML_HOME / "data" / "crisis_real_negatives_val.csv"
+REAL_NEG_TEST = ML_HOME / "data" / "crisis_external_negatives.csv"
 SEED = 13
 
 
@@ -67,12 +77,12 @@ def build_training() -> tuple[list[tuple[str, int, str]], dict]:
     rows += [(t, 2, "bank") for t in bank["urgent"]] + [(t, 1, "bank") for t in bank["concern"]]
     rows += [(t, 0, "bank") for t in bank["negative"]]
     counts["bank"] = len(bank["urgent"]) + len(bank["concern"]) + len(bank["negative"])
-    emo = ML_HOME / "data" / "processed" / "train.csv"
-    if emo.exists():
-        pool = [r["text"] for r in read_csv(emo) if r["label"] in ("sad", "anxious", "stressed", "normal") and len(r["text"].split()) <= 40]
-        random.Random(SEED).shuffle(pool)
-        rows += [(t, 0, "emotion_negatives") for t in pool[:2500]]
-        counts["emotion_negatives"] = min(2500, len(pool))
+    if REAL_NEG_TRAIN.exists():
+        real = [r["text"] for r in read_csv(REAL_NEG_TRAIN)]
+        rows += [(t, 0, "real_negatives") for t in real]
+        counts["real_negatives"] = len(real)
+    else:
+        sys.exit(f"missing {REAL_NEG_TRAIN}: build it first (see ml/crisis/README.md)")
     # de-duplicate on lowercased text, keeping the first label seen
     seen, uniq = set(), []
     for t, y, s in rows:
@@ -189,6 +199,18 @@ def main() -> None:
     p_test = predict_proba(model, tok, [r["text"] for r in test], device, args.max_len)
     test_m = evaluate(p_test, test, threshold)
 
+    real_val = [r["text"] for r in read_csv(REAL_NEG_VAL)]
+    pv = predict_proba(model, tok, real_val, device, args.max_len)
+    pv = np.sort(pv[:, 1] + pv[:, 2])
+    q = pv[int(np.ceil((1 - SCREEN_MAX_REAL_FPR) * len(pv))) - 1]
+    screen = float(max(threshold, min(0.99, np.ceil(q * 100) / 100 + 0.01)))
+    screen_dev, screen_test = evaluate(p_dev, dev, screen), evaluate(p_test, test, screen)
+    real_test = [r["text"] for r in read_csv(REAL_NEG_TEST)] if REAL_NEG_TEST.exists() else []
+    pt = predict_proba(model, tok, real_test, device, args.max_len) if real_test else np.zeros((0, 3))
+    ptc = pt[:, 1] + pt[:, 2]
+    real_fpr_check = float((ptc >= threshold).mean()) if len(ptc) else float("nan")
+    real_fpr_screen = float((ptc >= screen).mean()) if len(ptc) else float("nan")
+
     # Export to ONNX (fp32), then check parity with torch.
     OUT.mkdir(parents=True, exist_ok=True)
     cpu_model = AutoModelForSequenceClassification.from_pretrained(CKPT).eval()
@@ -214,9 +236,18 @@ def main() -> None:
         with torch.no_grad():
             tl = cpu_model(**tok([r["text"]], truncation=True, max_length=args.max_len, return_tensors="pt")).logits.numpy()
         diffs.append(float(np.abs(ol - tl).max()))
-    version = f"crisis-{date.today().isoformat()}-{args.model}"
+    # Ship dynamic int8 (about 4x smaller, about 3x faster on CPU). Its scores differ slightly from fp32,
+    # so the production thresholds are re-chosen on int8 scores by ml/calibrate_crisis.py --write.
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+
+    fp32_copy = CKPT.parent / "crisis_onnx" / "model_fp32.onnx"
+    fp32_copy.parent.mkdir(parents=True, exist_ok=True)
+    (OUT / "model.onnx").replace(fp32_copy)
+    quantize_dynamic(str(fp32_copy), str(OUT / "model.onnx"), weight_type=QuantType.QInt8)
+    version = f"crisis-{date.today().isoformat()}-{args.model}-int8"
     (OUT / "config.json").write_text(json.dumps(
-        {"labels": LEVELS, "threshold": threshold, "max_length": args.max_len, "version": version}, indent=2) + "\n")
+        {"labels": LEVELS, "threshold": threshold, "screen_threshold": screen, "max_length": args.max_len,
+         "version": version}, indent=2) + "\n")
 
     def fmt(m):
         return f"recall {m['recall']:.3f} · precision {m['precision']:.3f} · FPR {m['fpr']:.3f} (tp {m['tp']}, fn {m['fn']}, fp {m['fp']}, tn {m['tn']})"
@@ -227,15 +258,20 @@ def main() -> None:
         f"Trained {date.today().isoformat()} · base `{args.model}` · {args.epochs} epochs (best epoch {best_epoch}) · max_len {args.max_len}",
         "",
         f"- Training rows: {len(train)} (validation {len(val)}); sources: {counts}",
-        f"- Threshold on p(crisis), chosen on the dev set for classifier-alone recall >= {TARGET_RECALL}: **{threshold:.2f}**",
+        f"- Check-in threshold (dev, classifier-alone recall >= {TARGET_RECALL}): **{threshold:.2f}**",
+        f"- Crisis-screen threshold (real validation sentences, at most {SCREEN_MAX_REAL_FPR:.0%} reach it): **{screen:.2f}**",
         "",
-        "| Set | Classifier alone |",
-        "|-----|------------------|",
-        f"| Dev (threshold chosen here) | {fmt(dev_m)} |",
-        f"| **Test (held out)** | **{fmt(test_m)}** |",
+        "| Set | At check-in threshold (any response) | At screen threshold (full crisis screen) |",
+        "|-----|------------------|------------------|",
+        f"| Dev (check threshold chosen here) | {fmt(dev_m)} | {fmt(screen_dev)} |",
+        f"| **Test (held out)** | **{fmt(test_m)}** | **{fmt(screen_test)}** |",
         "",
-        f"ONNX: {(OUT / 'model.onnx').stat().st_size / 1e6:.0f} MB, max |logit diff| vs torch {max(diffs):.2e}, "
-        f"median CPU latency {sorted(lat)[len(lat) // 2]:.1f} ms per message.",
+        f"Real everyday sentences (emotion test split, {len(real_test)} rows, held out) reaching each tier: "
+        f"check-in {real_fpr_check:.1%}, crisis screen {real_fpr_screen:.1%}.",
+        "",
+        f"ONNX fp32 parity: max |logit diff| vs torch {max(diffs):.2e}; median CPU latency {sorted(lat)[len(lat) // 2]:.1f} ms. "
+        f"Shipped as dynamic int8 ({(OUT / 'model.onnx').stat().st_size / 1e6:.0f} MB). The thresholds above are on fp32 "
+        "scores; production thresholds are re-chosen on int8 scores by ml/calibrate_crisis.py (see crisis_report.md).",
         "",
         "Caveat: training and evaluation texts were written by different, independent writers (people simulated by",
         "language models), not collected from real users. Real-world recall must be monitored after launch.",

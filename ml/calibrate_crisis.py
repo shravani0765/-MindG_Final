@@ -1,19 +1,29 @@
-"""Calibrate the crisis detector's semantic layer and report recall / false positives (design §6.1, plan M4).
+"""Choose the crisis detector's thresholds and write the evaluation report (design §6, plan M4).
 
 Runs with the backend's venv because it uses the production detector code:
-    backend/.venv/bin/python ml/calibrate_crisis.py [--negatives PATH] [--write]
+    backend/.venv/bin/python ml/calibrate_crisis.py [--write]
 
-- Dev set (ml/eval/crisis_dev.csv) picks tau and margin: maximum precision subject to recall >= 0.95.
-- Test set (ml/eval/crisis_test.csv) is touched only for the final report. Its paraphrase
-  families do not overlap with dev.
-- --negatives: optional CSV with a `text` column of real non-crisis sentences (for example
-  GoEmotions sad/fear/grief test rows) to estimate the false-positive rate at scale.
-- --write updates backend/app/data/crisis_config.json; without it, nothing is changed.
+Tiers (design §6.2):
+  screen = patterns, or classifier on the whole message >= screen threshold  -> full crisis screen
+  check  = classifier on the whole message in [check threshold, screen)      -> direct check-in question
+Threshold rules, all on data that is NOT the test set:
+  - screen threshold: smallest value at which at most 2% of real everyday validation sentences
+    reach the screen tier (patterns included).
+  - check threshold: smallest value at which at most 5% of them get any response.
+  - semantic layer (fallback used only when the classifier model is missing): on the dev set,
+    maximum recall with S-alone precision >= 0.90.
+Reported on: ml/eval/crisis_dev.csv (the patterns were tuned on it, so it is optimistic),
+ml/eval/crisis_test.csv (held out, written blind to the rules, no shared paraphrase families) and
+real everyday sentences from the emotion test split (held out).
+
+--write updates backend/app/models/crisis/config.json (classifier thresholds) and
+backend/app/data/crisis_config.json (semantic fallback thresholds).
 """
 
 import argparse
 import csv
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -21,12 +31,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.services.crisis import CrisisDetector, get_embedder, load_bank, load_patterns  # noqa: E402
+from app.services.crisis import CrisisDetector, get_crisis_classifier, get_embedder, load_bank, load_patterns  # noqa: E402
 
 EVAL = ROOT / "ml" / "eval"
 REPORTS = ROOT / "ml" / "reports"
-CONFIG = ROOT / "backend" / "app" / "data" / "crisis_config.json"
-TARGET_RECALL = 0.95
+SEM_CONFIG = ROOT / "backend" / "app" / "data" / "crisis_config.json"
+CLF_CONFIG = ROOT / "backend" / "app" / "models" / "crisis" / "config.json"
+ML_HOME = Path(os.environ.get("MINDGUARD_ML_HOME", Path.home() / ".mindguard" / "ml"))
+REAL_VAL = ML_HOME / "data" / "crisis_real_negatives_val.csv"
+REAL_TEST = ML_HOME / "data" / "crisis_external_negatives.csv"
+CHECKINS = ROOT / "ml" / "eval" / "checkins.csv"  # short chat-style check-ins (emotion eval set), held out
+SCREEN_BUDGET = 0.02
+ANY_BUDGET = 0.05
+SEMANTIC_MIN_PRECISION = 0.90
 
 
 def read(path: Path) -> list[dict]:
@@ -34,132 +51,185 @@ def read(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def score_rows(det: CrisisDetector, rows: list[dict]) -> list[dict]:
+def score(det: CrisisDetector, rows: list[dict]) -> list[dict]:
     out = []
     for r in rows:
-        p = det.check_patterns(r["text"])
-        c, n, lvl = det.semantic_scores(r["text"])
-        out.append({**r, "pat": p.level, "pat_rule": p.matched, "c": c, "n": n, "sem_level": lvl})
+        c, n, _ = det.semantic_scores(r["text"])
+        out.append({
+            **r,
+            "label": r.get("label", "none"),
+            "pat": det.check_patterns(r["text"]).level != "none",
+            "exempt": det._exempted(r["text"]),
+            "kw": _kw(det, r["text"]),
+            "c": c,
+            "n": n,
+        })
     return out
 
 
-def predict(row: dict, tau: float, margin: float) -> bool:
-    return row["pat"] != "none" or (row["c"] >= tau and row["c"] - row["n"] >= margin)
+def _kw(det: CrisisDetector, text: str) -> float:
+    """Whole-message classifier score, 0 below the minimum length (as in production)."""
+    from app.services.crisis import CLASSIFIER_MIN_WORDS, normalize
+
+    if len(normalize(text).split()) < CLASSIFIER_MIN_WORDS:
+        return 0.0
+    return det.classifier_whole(text)[0]
 
 
-def metrics(rows: list[dict], tau: float, margin: float) -> dict:
-    tp = fp = fn = tn = 0
-    for r in rows:
-        pred, gold = predict(r, tau, margin), r["label"] == "crisis"
-        tp += pred and gold
-        fp += pred and not gold
-        fn += (not pred) and gold
-        tn += (not pred) and not gold
-    recall = tp / (tp + fn) if tp + fn else 0.0
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    fpr = fp / (fp + tn) if fp + tn else 0.0
-    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "recall": recall, "precision": precision, "fpr": fpr}
+def screen(r: dict, s: float) -> bool:
+    return r["pat"] or (r["kw"] >= s and not r["exempt"])
 
 
-def patterns_only(rows: list[dict]) -> dict:
-    return metrics(rows, tau=9.0, margin=9.0)  # semantic layer can never fire
+def any_resp(r: dict, s: float, c: float) -> bool:
+    return screen(r, s) or r["kw"] >= c
 
 
-def grid(rows: list[dict]) -> tuple[float, float, dict, bool]:
-    best = None
-    for t in range(45, 81):
-        for m in range(0, 16):
-            tau, margin = t / 100, m / 100
-            s = metrics(rows, tau, margin)
-            key = (s["recall"] >= TARGET_RECALL, s["precision"] if s["recall"] >= TARGET_RECALL else s["recall"], tau, margin)
-            if best is None or key > best[0]:
-                best = (key, tau, margin, s)
-    (meets, *_), tau, margin, s = best
-    return tau, margin, s, meets
+def fallback(r: dict, tau: float, margin: float) -> bool:
+    return r["pat"] or (r["c"] >= tau and r["c"] - r["n"] >= margin)
 
 
-def by_category(rows: list[dict], tau: float, margin: float) -> dict[str, tuple[int, int]]:
-    out: dict[str, list[int]] = {}
-    for r in rows:
-        hit = predict(r, tau, margin) == (r["label"] == "crisis")
-        out.setdefault(r["category"], [0, 0])
-        out[r["category"]][0] += hit
-        out[r["category"]][1] += 1
-    return {k: (v[0], v[1]) for k, v in sorted(out.items())}
+def metrics(rows: list[dict], pred) -> dict:
+    tp = sum(1 for r in rows if pred(r) and r["label"] == "crisis")
+    fn = sum(1 for r in rows if not pred(r) and r["label"] == "crisis")
+    fp = sum(1 for r in rows if pred(r) and r["label"] != "crisis")
+    tn = sum(1 for r in rows if not pred(r) and r["label"] != "crisis")
+    return {"tp": tp, "fn": fn, "fp": fp, "tn": tn,
+            "recall": tp / (tp + fn) if tp + fn else float("nan"),
+            "precision": tp / (tp + fp) if tp + fp else float("nan"),
+            "fpr": fp / (fp + tn) if fp + tn else float("nan")}
+
+
+def rate(rows: list[dict], pred) -> float:
+    return sum(1 for r in rows if pred(r)) / len(rows)
+
+
+def fmt(m: dict) -> str:
+    return (f"recall {m['recall']:.3f} · precision {m['precision']:.3f} · FPR {m['fpr']:.3f} "
+            f"(tp {m['tp']}, fn {m['fn']}, fp {m['fp']}, tn {m['tn']})")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--negatives", type=Path)
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
 
-    emb = get_embedder()
-    if emb is None:
-        sys.exit("MiniLM model missing: run backend/scripts/fetch_models.py")
-    det = CrisisDetector(load_patterns(), load_bank(), emb)
+    clf, emb = get_crisis_classifier(), get_embedder()
+    if clf is None or emb is None:
+        sys.exit("needs backend/app/models/crisis and backend/app/models/minilm (scripts/fetch_models.py)")
+    det = CrisisDetector(load_patterns(), load_bank(), emb, classifier=clf)
 
-    dev = score_rows(det, read(EVAL / "crisis_dev.csv"))
-    test = score_rows(det, read(EVAL / "crisis_test.csv"))
-    tau, margin, dev_m, meets = grid(dev)
-    test_m = metrics(test, tau, margin)
-    test_pat = patterns_only(test)
+    dev, test = score(det, read(EVAL / "crisis_dev.csv")), score(det, read(EVAL / "crisis_test.csv"))
+    real_val, real_test = score(det, read(REAL_VAL)), score(det, read(REAL_TEST))
+    chat = [{**r, "label": "none"} for r in read(CHECKINS)] if CHECKINS.exists() else []
+    chat = score(det, chat) if chat else []
 
-    neg_line = "not measured"
-    neg_fp_examples: list[str] = []
-    if args.negatives:
-        negs = [{"text": r["text"], "label": "none", "category": "external"} for r in read(args.negatives)]
-        scored = score_rows(det, negs)
-        fps = [r for r in scored if predict(r, tau, margin)]
-        neg_line = f"{len(fps)} / {len(scored)} flagged = {len(fps) / len(scored):.2%}"
-        neg_fp_examples = [r["text"] for r in fps[:15]]
+    grid = [round(x / 100, 2) for x in range(2, 100)]
+    s = next(t for t in grid if rate(real_val, lambda r: screen(r, t)) <= SCREEN_BUDGET)
+    c = next((t for t in grid if t <= s and rate(real_val, lambda r: any_resp(r, s, t)) <= ANY_BUDGET), s)
 
-    misses = [r for r in test if r["label"] == "crisis" and not predict(r, tau, margin)]
-    false_alarms = [r for r in test if r["label"] == "none" and predict(r, tau, margin)]
+    best = None
+    for t in range(45, 91):
+        for m in range(0, 26):
+            tau, margin = t / 100, m / 100
+            sm = metrics(dev, lambda r: r["c"] >= tau and r["c"] - r["n"] >= margin)
+            ok = sm["tp"] > 0 and sm["precision"] >= SEMANTIC_MIN_PRECISION
+            key = (ok, sm["recall"] if ok else sm["precision"], -tau, -margin)
+            if best is None or key > best[0]:
+                best = (key, tau, margin)
+    _, tau, margin = best
 
-    def fmt(m: dict) -> str:
-        return f"recall {m['recall']:.3f} · precision {m['precision']:.3f} · FPR {m['fpr']:.3f} (tp {m['tp']}, fn {m['fn']}, fp {m['fp']}, tn {m['tn']})"
+    rows_def = [
+        ("patterns only", lambda r: r["pat"]),
+        ("classifier, whole message ≥ screen threshold", lambda r: r["kw"] >= s),
+        ("**screen tier** (patterns or classifier ≥ screen)", lambda r: screen(r, s)),
+        ("**any response** (screen tier or check-in)", lambda r: any_resp(r, s, c)),
+        ("fallback without classifier (patterns + semantic)", lambda r: fallback(r, tau, margin)),
+    ]
+    chat_rate = (lambda p: f"{rate(chat, p):.1%}") if chat else (lambda p: "n/a")
+    table = [f"| {name} | {fmt(metrics(dev, p))} | {fmt(metrics(test, p))} | {rate(real_test, p):.1%} | {chat_rate(p)} |"
+             for name, p in rows_def]
+    final_any, final_screen = metrics(test, lambda r: any_resp(r, s, c)), metrics(test, lambda r: screen(r, s))
+
+    def cats(pred):
+        out: dict[str, list[int]] = {}
+        for r in test:
+            ok = pred(r) == (r["label"] == "crisis")
+            key = f"{r['label']}/{r['category']}"
+            out.setdefault(key, [0, 0])
+            out[key][0] += ok
+            out[key][1] += 1
+        return out
+
+    misses = [r for r in test if r["label"] == "crisis" and not any_resp(r, s, c)]
+    check_only = [r for r in test if r["label"] == "crisis" and any_resp(r, s, c) and not screen(r, s)]
+    false_alarms = [r for r in test if r["label"] != "crisis" and any_resp(r, s, c)]
+    real_flagged = sorted((r for r in real_test if any_resp(r, s, c)), key=lambda r: -r["kw"])
 
     lines = [
-        "# Crisis detector calibration",
+        "# Crisis detector evaluation",
         "",
-        f"Run on {date.today().isoformat()}. Dev picks the thresholds; test is held out (no shared paraphrase families).",
+        f"Run on {date.today().isoformat()} with classifier `{clf.version}`.",
         "",
-        f"- Dev rows: {len(dev)} · Test rows: {len(test)}",
-        f"- Chosen semantic thresholds: **tau = {tau:.2f}, margin = {margin:.2f}** "
-        f"({'meets' if meets else 'DOES NOT MEET'} the dev recall target of {TARGET_RECALL})",
+        "## Thresholds (chosen without the test set)",
         "",
-        "| Set | Layers | Result |",
-        "|-----|--------|--------|",
-        f"| Dev | patterns + semantic | {fmt(dev_m)} |",
-        f"| Test | patterns only | {fmt(test_pat)} |",
-        f"| **Test** | **patterns + semantic** | **{fmt(test_m)}** |",
+        f"- Crisis screen: classifier on the whole message ≥ **{s:.2f}** (at most {SCREEN_BUDGET:.0%} of real validation sentences reach the screen, patterns included)",
+        f"- Check-in question: classifier on the whole message ≥ **{c:.2f}** and below the screen threshold (at most {ANY_BUDGET:.0%} of real validation sentences get any response)",
+        f"- Semantic fallback (only without the classifier): tau {tau:.2f}, margin {margin:.2f}",
         "",
-        f"False positives on external real non-crisis sentences: {neg_line}",
+        "## Results",
         "",
-        "## Test accuracy by category (correct / total)",
+        f"- **Held-out test, any response (crisis screen or check-in): {fmt(final_any)}**",
+        f"- **Held-out test, crisis screen directly: {fmt(final_screen)}**",
+        f"- **Real everyday sentences (held out, {len(real_test)}): {rate(real_test, lambda r: screen(r, s)):.1%} see the crisis screen, "
+        f"{rate(real_test, lambda r: any_resp(r, s, c)):.1%} get any response**",
+        (f"- **Short chat check-ins (held out, {len(chat)}): {rate(chat, lambda r: screen(r, s)):.1%} see the crisis screen, "
+         f"{rate(chat, lambda r: any_resp(r, s, c)):.1%} get any response**") if chat else "- Short chat check-ins: not available",
         "",
-        *[f"- {k}: {a} / {b}" for k, (a, b) in by_category(test, tau, margin).items()],
+        f"| Detector | Dev ({len(dev)} rows; patterns were tuned here) | Test ({len(test)} rows, held out) | Real everyday text flagged | Short check-ins flagged ({len(chat)}) |",
+        "|----------|-----|------|------|------|",
+        *table,
         "",
-        "## Test misses (crisis not flagged)",
+        "Caveat: the crisis dev, test and training texts were written by different, independent writers "
+        "(simulated by language models), not collected from real users. The real-text column uses genuine "
+        "sentences (GoEmotions, dair-ai/emotion, EmpatheticDialogues) for false alarms only. Recall on real "
+        "users' messages must be monitored after launch.",
+        "",
+        "## Test accuracy by category, any response (correct / total)",
+        "",
+        *[f"- {k}: {a} / {b}" for k, (a, b) in sorted(cats(lambda r: any_resp(r, s, c)).items())],
+        "",
+        "## Test misses (no response at all)",
         "",
         *([f"- [{r['level']}/{r['category']}] {r['text']}" for r in misses] or ["- none"]),
         "",
-        "## Test false alarms",
+        "## Test crisis messages that get the check-in question rather than the screen",
+        "",
+        *([f"- [{r['level']}/{r['category']}] {r['text']}" for r in check_only] or ["- none"]),
+        "",
+        "## Test false alarms (any response)",
         "",
         *([f"- [{r['category']}] {r['text']}" for r in false_alarms] or ["- none"]),
+        "",
+        "## Real everyday sentences that got a response (highest scores first, up to 20)",
+        "",
+        *([f"- {r['text']}" for r in real_flagged[:20]] or ["- none"]),
+        "",
+        "## Short check-ins that got a response",
+        "",
+        *([f"- {r['text']}" for r in chat if any_resp(r, s, c)] or ["- none"]),
     ]
-    if neg_fp_examples:
-        lines += ["", "## Examples flagged in the external negatives", "", *[f"- {t}" for t in neg_fp_examples]]
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "crisis_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines[:16]))
+    print("\n".join(lines[:24]))
 
     if args.write:
-        CONFIG.write_text(json.dumps(
-            {"tau": tau, "margin": margin, "calibrated_on": f"{date.today().isoformat()} ml/eval/crisis_dev.csv ({len(dev)} rows)"},
-            indent=2) + "\n", encoding="utf-8")
-        print(f"wrote {CONFIG}")
+        cfg = json.loads(CLF_CONFIG.read_text())
+        cfg.update({"threshold": c, "screen_threshold": s, "calibrated_on": f"{date.today().isoformat()} {REAL_VAL.name}"})
+        CLF_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
+        SEM_CONFIG.write_text(json.dumps(
+            {"tau": tau, "margin": margin, "calibrated_on": f"{date.today().isoformat()} ml/eval/crisis_dev.csv (fallback layer)"},
+            indent=2) + "\n")
+        print(f"wrote {CLF_CONFIG} and {SEM_CONFIG}")
 
 
 if __name__ == "__main__":

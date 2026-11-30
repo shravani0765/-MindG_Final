@@ -41,7 +41,7 @@ analysis, wearables, multi-language UI, offline mode. (v1 §10 and §4.2.)
 
 | # | Gap in v1 | Resolution in v2 | Where |
 |---|-----------|------------------|-------|
-| G1 | Crisis detection was keyword-only | Three layers: curated patterns, semantic similarity against a crisis phrase bank, and an LLM check when the LLM is enabled. Any layer can raise; none can lower. Recall is measured on a held-out set | §6 |
+| G1 | Crisis detection was keyword-only | Four layers: curated patterns, a trained crisis classifier, semantic similarity, and an LLM check when the LLM is enabled. Any layer can raise; none can lower. There are two tiers: certain signals open the crisis screen, uncertain ones ask a direct check-in question. Recall and false-alarm rates are measured on held-out data, including real everyday text | §6 |
 | G2 | Crisis resources unnamed | A list of resources per country with a source and a `verified_on` date for each. A test fails when an entry is over 180 days old | §6.4 |
 | G3 | Burnout thresholds undefined, demo conflicted with AC4 | Explicit rule table over daily strain, burnout signals and trend. The demo and AC4 both follow from the same rules | §5 |
 | G4 | No data-protection basis | Built for India's DPDP Act 2023: notice and consent, age gate, minimal data, encryption at rest, export, erasure, retention choice, no third-party processing without opt-in | §8 |
@@ -175,39 +175,51 @@ High rule.
 
 ### 6.1 Layers
 
-1. **Patterns** (`backend/app/data/crisis_patterns.yaml`). Curated regexes over
-   normalised text (lowercase, unified apostrophes, squeezed repeated letters, common
-   misspellings, slang such as "kms" and "unalive"). They cover direct statements,
-   indirect statements ("better off without me", "no reason to live", "don't want to
-   wake up"), self-harm, and plan, means or timing. Hard negatives are pinned by tests
-   ("this assignment is killing me", "died laughing", "killed it in the exam", "dead
-   tired"). Narrow exemptions ("I would never hurt myself") apply only when nothing
-   else matched.
-2. **Semantic similarity.** A sentence-embedding model (all-MiniLM-L6-v2, ONNX)
-   compares the message with a bank of crisis exemplars and a bank of hard
-   negatives. It flags when the best crisis similarity ≥ τ and beats the best negative
-   by margin m. τ and m are chosen on a dev set for recall ≥ 0.95. The test set is
-   separated by paraphrase family, and the false-positive rate is also measured on
-   thousands of real non-crisis sad and fearful sentences.
-3. **LLM** (only if the user opted in). A structured yes/no classification that can
-   only escalate.
+1. **Patterns** (`backend/app/data/crisis_patterns.yaml`). Curated regexes over normalised
+   text: chat contractions without apostrophes, slang ("kms", "unalive", "sewer slide", "od"),
+   misspellings, Hinglish phrasings. A match preceded by a negator ("i don't want to die, i just
+   want the sem to end") is skipped, and narrow exemptions cover their own span only. Precise on
+   real text (0.13% of real everyday sentences match), but they don't generalise: tuned on the dev
+   set, they catch only a quarter of the held-out test set.
+2. **Trained classifier** (`ml/train_crisis.py`, DistilRoBERTa, 3 classes none / concern /
+   urgent, ONNX, ~20 ms). Trained on three independently written sets of short Indian-English and
+   Hinglish messages (`ml/crisis/`), plus 12,000 real everyday sentences as negatives. Scored per
+   sentence and clause so a risk clause buried in small talk is not diluted.
+3. **Semantic similarity** (MiniLM) to a bank of crisis and hard-negative exemplars. It is not
+   precise enough on its own, so it only triggers the check-in tier.
+4. **LLM** (only if the user opted in). A structured classification that can only escalate.
 
-### 6.2 Levels
+**Evaluation** (`ml/reports/crisis_report.md`, `ml/reports/crisis_classifier.md`): a dev set and a
+held-out test set of about 217 messages each, written blind to the detector's rules, with no shared
+paraphrase families. Real everyday sentences from the emotion test split measure false alarms.
 
-- `urgent`: intent, plan, means or timing ("tonight", "took pills"). The crisis
-  screen leads with emergency 112 and Tele-MANAS.
-- `concern`: passive ideation or self-harm thoughts, or worry about someone else. The
-  crisis screen leads with Tele-MANAS and reaching a trusted person.
+### 6.2 Tiers and levels
+
+Asking directly about suicide does not increase risk, and an alarm that fires too often gets
+ignored. So the detector answers in two tiers:
+
+- **Screen** (patterns, classifier p ≥ screen threshold, LLM): the full crisis screen opens.
+- **Check** (classifier p between the two thresholds, or semantic only): the reply is a direct
+  question: "I want to check in, because of something in what you wrote. Are you having thoughts
+  of hurting yourself or ending your life?" There are "Yes, I am" and "No, I'm safe" buttons, and
+  support numbers are visible. "Yes" opens the crisis screen; "No" continues the chat. No coaching,
+  suggestion or comedy is shown on that turn, and comedy stays off for 72 hours.
+
+The check threshold is set on the dev set for classifier-alone recall ≥ 0.95. The screen threshold
+is set on real validation sentences so that at most 2% of everyday messages reach it.
+
+Levels (for the screen's ordering): `urgent` (intent, plan, means, timing, an act taken) leads
+with emergency 112 and Tele-MANAS; `concern` (passive ideation, self-harm, burden, worry about
+someone else) leads with Tele-MANAS and reaching a trusted person.
 
 ### 6.3 Behaviour
 
-The crisis screen opens immediately, full-screen, and ordinary chat stops. It has
-tap-to-call links, an encouragement to contact a trusted person now, and the
-statement that MindGuard cannot contact anyone or guarantee a response. The way out is
-"I'm safe right now". After that, for the rest of the session, replies are limited to
-supportive check-ins with resources: no coaching, no comedy, no LLM coaching. A
-`CrisisEvent` is stored (level, layer, time, acknowledged_at) so recommendations can
-avoid comedy for 72 h.
+The crisis screen opens immediately, full-screen, and ordinary chat stops. It has tap-to-call
+links, an encouragement to contact a trusted person now, and the statement that MindGuard cannot
+contact anyone or guarantee a response. The only way out is "I'm safe right now". An unacknowledged
+crisis brings the screen back after a reload (`GET /api/crisis/status`). For 12 hours after a
+screen-tier event, replies are limited to supportive check-ins with resources: no coaching, no
+comedy, no LLM coaching. A `CrisisEvent` (level, layer, tier, time, acknowledged_at) is stored.
 
 ### 6.4 Resources (`backend/app/data/crisis_resources.json`)
 
@@ -281,9 +293,10 @@ Extends v1 §8.
 - `BurnoutPrediction`: id, user_id, date, risk_level, reason, factors (json)
 - `Recommendation`: id, user_id, message_id, emotion, risk_level, type, content_id,
   status (shown/accepted/dismissed/completed), created_at
-- `Content`: id, type (quote/motivational_clip/comedy_clip/short_film/joke/exercise),
-  title, body, url, tags, duration_sec, license, source_url, attribution
-- `CrisisEvent`: id, user_id, message_id, level, layer, created_at, acknowledged_at
+- `Content`: id, type (quote/motivational_clip/comedy_clip/short_film/joke/exercise/story),
+  title, body, url, tags, duration_sec, license, source_url, attribution. Content is a versioned
+  JSON catalogue (`backend/app/data/content.json`, built by `scripts/build_content.py`), not a table.
+- `CrisisEvent`: id, user_id, message_id, level, layer, tier (screen/check), created_at, acknowledged_at
 
 ## 10. API (all JSON, under `/api`)
 
@@ -305,7 +318,10 @@ Extends v1 §8.
 | POST | /recommendations/{id}/status | accepted / dismissed / completed |
 | GET | /content?type=&tag= | library |
 | GET | /crisis/resources?country= | resources |
+| GET | /crisis/status | an unacknowledged crisis screen, if any (restores it after a reload) |
+| POST | /crisis/check | answer to the check-in question: `yes` opens the screen, `no` continues |
 | POST | /crisis/ack | "I'm safe right now" |
+| GET | /session | `{signed_in, user}`, 200 either way (no 401 on a first visit) |
 | GET | /privacy/export | JSON export |
 | DELETE | /privacy/history | needs `{"confirm":"DELETE"}` |
 | DELETE | /privacy/account | needs `{"confirm":"DELETE"}` |
@@ -350,8 +366,8 @@ Minimum: 30 quote cards, 10 motivational items, 10 comedy items, plus the built-
 v1 §11 (AC1-AC10) as automated Playwright tests, plus:
 
 - the demo scenario (§5.3) end to end;
-- crisis eval: recall ≥ 0.95 on the held-out crisis set, with the false-positive rate
-  reported;
+- crisis eval: recall ≥ 0.95 on the held-out crisis set (any tier), with the false-alarm rate on
+  real everyday text reported for each tier;
 - emotion eval report committed (`ml/reports/`), with in-domain macro-F1 stated;
 - G6 timing measured in e2e;
 - the resource freshness test passes;

@@ -138,5 +138,6 @@ class CrisisEvent(Base):
     message_id: Mapped[str | None] = mapped_column(String(36))
     level: Mapped[str] = mapped_column(String(10))
     layer: Mapped[str | None] = mapped_column(String(16))
+    tier: Mapped[str] = mapped_column(String(8), default="screen")  # screen | check
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     acknowledged_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

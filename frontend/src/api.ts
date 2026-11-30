@@ -139,6 +139,8 @@ export const api = {
   resources: (country: string) =>
     request<{ country: string; resources: Resource[] }>(`/api/crisis/resources?country=${encodeURIComponent(country)}`),
   crisisAck: () => request<{ ok: true }>("/api/crisis/ack", { method: "POST" }),
+  crisisCheck: (answer: "yes" | "no") =>
+    request<{ crisis: CrisisPayload | null }>("/api/crisis/check", { method: "POST", body: { answer } }),
   crisisStatus: () => request<{ active: boolean; crisis: CrisisPayload | null }>("/api/crisis/status"),
 
   /** Returns the export file as a Blob plus the server's suggested filename. */

@@ -86,6 +86,11 @@ def support_reply(helpline: str | None) -> str:
     )
 
 
+CHECK_REPLY = (
+    "I want to check in, because of something in what you wrote. "
+    "Are you having thoughts of hurting yourself or ending your life?"
+)
+
 CRISIS_REPLY = (
     "What you've shared sounds really serious, and you deserve support right now. "
     "I'm an app and can't contact anyone for you, but trained people can help immediately."

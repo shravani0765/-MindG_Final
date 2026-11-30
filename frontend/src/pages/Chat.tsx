@@ -33,6 +33,9 @@ export function Chat() {
   const [counsellor, setCounsellor] = useState(false);
   const [comedy, setComedy] = useState<Recommendation | null>(null);
   const [crisis, setCrisis] = useState<CrisisPayload | null>(null);
+  // Id of the assistant message that asked the check-in question, while it awaits an answer.
+  const [checkFor, setCheckFor] = useState<string | null>(null);
+  const [checkAnswered, setCheckAnswered] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,8 +49,25 @@ export function Chat() {
     setRec(turn.recommendation);
     setCounsellor(turn.counsellor && !turn.crisis);
     setComedy(turn.comedy_offer);
-    if (turn.crisis) setCrisis(turn.crisis);
+    if (turn.crisis?.tier === "check") {
+      setCheckFor(turn.reply.id);
+      setCheckAnswered(null);
+    } else if (turn.crisis) {
+      setCrisis(turn.crisis);
+    }
   }, []);
+
+  const answerCheck = useCallback(async (answer: "yes" | "no") => {
+    try {
+      const res = await api.crisisCheck(answer);
+      setCheckFor(null);
+      if (answer === "yes" && res.crisis) setCrisis(res.crisis);
+      else setCheckAnswered("Thank you for telling me. I'm here if that changes, and support numbers are always one tap away.");
+    } catch {
+      // Fail safe: if the answer can't be recorded, still show help for a "yes".
+      if (answer === "yes") navigate("/support");
+    }
+  }, [navigate]);
 
   // Today's conversation, plus a turn handed over from the Home check-in box.
   useEffect(() => {
@@ -158,6 +178,24 @@ export function Chat() {
                 <p className="sr-only">MindGuard said:</p>
                 <div className="mg-card max-w-[88%] whitespace-pre-wrap break-words rounded-bl-md px-4 py-2.5">
                   {m.text}
+                  {m.kind === "check" && checkFor === m.id && (
+                    <div data-testid="check-card" className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" data-testid="check-yes" className="btn btn-primary" onClick={() => void answerCheck("yes")}>
+                          Yes, I am
+                        </button>
+                        <button type="button" data-testid="check-no" className="btn btn-quiet" onClick={() => void answerCheck("no")}>
+                          No, I'm safe
+                        </button>
+                      </div>
+                      <Link to="/support" className="link text-sm">
+                        See support numbers
+                      </Link>
+                    </div>
+                  )}
+                  {m.kind === "check" && checkFor !== m.id && checkAnswered && (
+                    <p className="mt-2 border-t border-line pt-2 text-sm">{checkAnswered}</p>
+                  )}
                   {(m.kind === "support" || m.kind === "crisis") && (
                     <p className="mt-2 border-t border-line pt-2 text-sm">
                       <Link to="/support" className="link">

@@ -24,7 +24,7 @@ export interface Message {
   signals: string[];
   crisis_level: CrisisLevel | null;
   provider: "builtin" | "claude" | null;
-  kind: "reply" | "crisis" | "support" | null;
+  kind: "reply" | "crisis" | "support" | "check" | null;
 }
 
 export interface Risk {
@@ -61,6 +61,8 @@ export interface Recommendation {
 }
 
 export interface CrisisPayload {
+  /** "screen": open the full crisis screen; "check": ask the direct check-in question first. */
+  tier?: "screen" | "check";
   level: Exclude<CrisisLevel, "none">;
   country: string;
   resources: Resource[];
