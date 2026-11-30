@@ -1,0 +1,1995 @@
+{
+  "generated": "2026-11-30",
+  "labels": [
+    "happy",
+    "sad",
+    "angry",
+    "anxious",
+    "stressed",
+    "normal"
+  ],
+  "models": {
+    "tfidf-logreg": {
+      "name": "tfidf-logreg",
+      "kind": "tfidf-logreg",
+      "C": 4.0,
+      "val_macro_f1": 0.7422,
+      "calibrated": false,
+      "test": {
+        "n": 5987,
+        "accuracy": 0.754,
+        "macro_f1": 0.7372,
+        "per_class": {
+          "happy": {
+            "precision": 0.8788,
+            "recall": 0.8136,
+            "f1": 0.8449,
+            "support": 2049
+          },
+          "sad": {
+            "precision": 0.7788,
+            "recall": 0.7396,
+            "f1": 0.7587,
+            "support": 1133
+          },
+          "angry": {
+            "precision": 0.6794,
+            "recall": 0.653,
+            "f1": 0.666,
+            "support": 954
+          },
+          "anxious": {
+            "precision": 0.7788,
+            "recall": 0.765,
+            "f1": 0.7718,
+            "support": 566
+          },
+          "stressed": {
+            "precision": 0.7271,
+            "recall": 0.7691,
+            "f1": 0.7475,
+            "support": 485
+          },
+          "normal": {
+            "precision": 0.5642,
+            "recall": 0.725,
+            "f1": 0.6346,
+            "support": 800
+          }
+        },
+        "confusion": [
+          [
+            1667,
+            69,
+            59,
+            44,
+            37,
+            173
+          ],
+          [
+            65,
+            838,
+            87,
+            39,
+            32,
+            72
+          ],
+          [
+            50,
+            69,
+            623,
+            20,
+            35,
+            157
+          ],
+          [
+            28,
+            33,
+            34,
+            433,
+            16,
+            22
+          ],
+          [
+            19,
+            28,
+            31,
+            10,
+            373,
+            24
+          ],
+          [
+            68,
+            39,
+            83,
+            10,
+            20,
+            580
+          ]
+        ]
+      },
+      "checkins": {
+        "n": 180,
+        "accuracy": 0.7444,
+        "macro_f1": 0.7311,
+        "per_class": {
+          "happy": {
+            "precision": 0.7105,
+            "recall": 0.9,
+            "f1": 0.7941,
+            "support": 30
+          },
+          "sad": {
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "support": 30
+          },
+          "angry": {
+            "precision": 0.8571,
+            "recall": 0.8,
+            "f1": 0.8276,
+            "support": 30
+          },
+          "anxious": {
+            "precision": 0.8846,
+            "recall": 0.7667,
+            "f1": 0.8214,
+            "support": 30
+          },
+          "stressed": {
+            "precision": 0.6585,
+            "recall": 0.9,
+            "f1": 0.7606,
+            "support": 30
+          },
+          "normal": {
+            "precision": 0.5294,
+            "recall": 0.3,
+            "f1": 0.383,
+            "support": 30
+          }
+        },
+        "confusion": [
+          [
+            27,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            24,
+            3,
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            1,
+            24,
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            0,
+            23,
+            3,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            2,
+            27,
+            0
+          ],
+          [
+            10,
+            2,
+            1,
+            0,
+            8,
+            9
+          ]
+        ],
+        "macro_f1_ci95": [
+          0.6666,
+          0.7908
+        ]
+      },
+      "checkins_lower": {
+        "n": 180,
+        "accuracy": 0.7444,
+        "macro_f1": 0.7311,
+        "f1": {
+          "happy": 0.7941,
+          "sad": 0.8,
+          "angry": 0.8276,
+          "anxious": 0.8214,
+          "stressed": 0.7606,
+          "normal": 0.383
+        }
+      },
+      "test_by_source": {
+        "dair_emotion": {
+          "n": 1840,
+          "accuracy": 0.8663,
+          "macro_f1_over_present_labels": 0.8431,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "empathetic": {
+          "n": 1235,
+          "accuracy": 0.7433,
+          "macro_f1_over_present_labels": 0.7696,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "goemotions": {
+          "n": 2427,
+          "accuracy": 0.6712,
+          "macro_f1_over_present_labels": 0.6499,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious",
+            "normal"
+          ]
+        },
+        "sad": {
+          "n": 485,
+          "accuracy": 0.7691,
+          "macro_f1_over_present_labels": 0.8695,
+          "labels": [
+            "stressed"
+          ]
+        }
+      },
+      "checkins_errors": [
+        {
+          "text": "My presentation went well and my manager appreciated it.",
+          "label": "happy",
+          "pred": "stressed",
+          "confidence": 0.367
+        },
+        {
+          "text": "Cracked the coding round!",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.756
+        },
+        {
+          "text": "My manager approved my leave, can't wait to go home.",
+          "label": "happy",
+          "pred": "anxious",
+          "confidence": 0.434
+        },
+        {
+          "text": "I didn't get selected in the placement drive again.",
+          "label": "sad",
+          "pred": "normal",
+          "confidence": 0.343
+        },
+        {
+          "text": "Nobody in my new office talks to me.",
+          "label": "sad",
+          "pred": "angry",
+          "confidence": 0.25
+        },
+        {
+          "text": "My results were worse than I hoped.",
+          "label": "sad",
+          "pred": "angry",
+          "confidence": 0.735
+        },
+        {
+          "text": "My parents are fighting again and it makes me sad.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.464
+        },
+        {
+          "text": "I couldn't go home for Diwali this year.",
+          "label": "sad",
+          "pred": "normal",
+          "confidence": 0.301
+        },
+        {
+          "text": "Haven't spoken to anyone properly in days.",
+          "label": "sad",
+          "pred": "angry",
+          "confidence": 0.353
+        },
+        {
+          "text": "They changed the exam date again without telling us.",
+          "label": "angry",
+          "pred": "normal",
+          "confidence": 0.495
+        },
+        {
+          "text": "My teammate pushed buggy code and blamed me.",
+          "label": "angry",
+          "pred": "stressed",
+          "confidence": 0.418
+        },
+        {
+          "text": "My friend cancelled plans at the last minute again.",
+          "label": "angry",
+          "pred": "sad",
+          "confidence": 0.527
+        },
+        {
+          "text": "The client keeps changing requirements and then blames us.",
+          "label": "angry",
+          "pred": "normal",
+          "confidence": 0.576
+        },
+        {
+          "text": "Why do they schedule meetings at 8 pm? This is unfair.",
+          "label": "angry",
+          "pred": "normal",
+          "confidence": 0.755
+        },
+        {
+          "text": "My lab partner copied my assignment and got more marks than me.",
+          "label": "angry",
+          "pred": "happy",
+          "confidence": 0.4
+        },
+        {
+          "text": "What if I fail the exam?",
+          "label": "anxious",
+          "pred": "normal",
+          "confidence": 0.43
+        },
+        {
+          "text": "My heart races every time I think about the viva.",
+          "label": "anxious",
+          "pred": "sad",
+          "confidence": 0.523
+        },
+        {
+          "text": "I keep worrying about my dad's health.",
+          "label": "anxious",
+          "pred": "stressed",
+          "confidence": 0.55
+        },
+        {
+          "text": "I have a weird fear that everyone at work is judging me.",
+          "label": "anxious",
+          "pred": "stressed",
+          "confidence": 0.538
+        },
+        {
+          "text": "What if I don't clear the cutoff this time?",
+          "label": "anxious",
+          "pred": "normal",
+          "confidence": 0.431
+        },
+        {
+          "text": "I'm anxious about telling my parents I want to change my career.",
+          "label": "anxious",
+          "pred": "stressed",
+          "confidence": 0.582
+        },
+        {
+          "text": "I get panicky when I see my exam hall ticket.",
+          "label": "anxious",
+          "pred": "sad",
+          "confidence": 0.319
+        },
+        {
+          "text": "I don't feel like studying.",
+          "label": "stressed",
+          "pred": "sad",
+          "confidence": 0.523
+        },
+        {
+          "text": "Very tensed about the project review tomorrow.",
+          "label": "stressed",
+          "pred": "anxious",
+          "confidence": 0.627
+        },
+        {
+          "text": "The syllabus is huge and the exam is in four days.",
+          "label": "stressed",
+          "pred": "anxious",
+          "confidence": 0.379
+        },
+        {
+          "text": "Attended classes and came back to the hostel.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.289
+        },
+        {
+          "text": "Fine, usual stuff.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.382
+        },
+        {
+          "text": "Today was an average day.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.241
+        },
+        {
+          "text": "Had lunch and did some reading.",
+          "label": "normal",
+          "pred": "angry",
+          "confidence": 0.482
+        },
+        {
+          "text": "Nothing special to report today.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.344
+        },
+        {
+          "text": "I'm fine, thanks.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 1.0
+        },
+        {
+          "text": "Went to college, came back, watched a movie.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.362
+        },
+        {
+          "text": "It was an okay day at work.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.373
+        },
+        {
+          "text": "Woke up, worked, had dinner. That's it.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.341
+        },
+        {
+          "text": "Not bad, not great. Just okay.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.352
+        },
+        {
+          "text": "I'm doing alright.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.619
+        },
+        {
+          "text": "Spent the day doing laundry and cleaning my room.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.518
+        },
+        {
+          "text": "Had a quiet day.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.611
+        },
+        {
+          "text": "Attended two lectures and a lab today.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.464
+        },
+        {
+          "text": "Things are fine at the moment.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.477
+        },
+        {
+          "text": "Nothing new, just studying as usual.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.377
+        },
+        {
+          "text": "All good, nothing much happening.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.494
+        },
+        {
+          "text": "Called my parents in the evening like every day.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.432
+        },
+        {
+          "text": "Today was neither good nor bad.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.406
+        },
+        {
+          "text": "Finished my daily tasks at work.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.884
+        },
+        {
+          "text": "Mess food was the usual today.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.358
+        }
+      ]
+    },
+    "distilroberta_v2": {
+      "name": "distilroberta_v2",
+      "kind": "transformer",
+      "base_model": "distilroberta-base",
+      "temperature": 1.3672,
+      "val_macro_f1": 0.8377,
+      "best_step": 4491,
+      "train_minutes": 39.65,
+      "train_args": {
+        "epochs": "3.0",
+        "lr": "3e-05",
+        "batch_size": "32",
+        "max_length": "128",
+        "case_aug": "0.0",
+        "class_weight_power": "1.0"
+      },
+      "val_calibration": {
+        "val_nll_t1": 0.4634,
+        "val_nll_t": 0.4292,
+        "val_ece_t1": 0.0623,
+        "val_ece_t": 0.0235
+      },
+      "calibrated": true,
+      "test": {
+        "n": 5987,
+        "accuracy": 0.8438,
+        "macro_f1": 0.8304,
+        "per_class": {
+          "happy": {
+            "precision": 0.9344,
+            "recall": 0.9043,
+            "f1": 0.9191,
+            "support": 2049
+          },
+          "sad": {
+            "precision": 0.8646,
+            "recall": 0.8226,
+            "f1": 0.8431,
+            "support": 1133
+          },
+          "angry": {
+            "precision": 0.7403,
+            "recall": 0.8008,
+            "f1": 0.7694,
+            "support": 954
+          },
+          "anxious": {
+            "precision": 0.8197,
+            "recall": 0.8675,
+            "f1": 0.8429,
+            "support": 566
+          },
+          "stressed": {
+            "precision": 0.8632,
+            "recall": 0.9237,
+            "f1": 0.8924,
+            "support": 485
+          },
+          "normal": {
+            "precision": 0.7268,
+            "recall": 0.705,
+            "f1": 0.7157,
+            "support": 800
+          }
+        },
+        "confusion": [
+          [
+            1853,
+            39,
+            33,
+            34,
+            10,
+            80
+          ],
+          [
+            26,
+            932,
+            93,
+            33,
+            19,
+            30
+          ],
+          [
+            23,
+            36,
+            764,
+            24,
+            15,
+            92
+          ],
+          [
+            12,
+            20,
+            24,
+            491,
+            13,
+            6
+          ],
+          [
+            2,
+            11,
+            11,
+            9,
+            448,
+            4
+          ],
+          [
+            67,
+            40,
+            107,
+            8,
+            14,
+            564
+          ]
+        ],
+        "calibration": {
+          "nll": 0.4392,
+          "ece": 0.0335
+        }
+      },
+      "checkins": {
+        "n": 180,
+        "accuracy": 0.7944,
+        "macro_f1": 0.7674,
+        "per_class": {
+          "happy": {
+            "precision": 0.7,
+            "recall": 0.9333,
+            "f1": 0.8,
+            "support": 30
+          },
+          "sad": {
+            "precision": 0.8571,
+            "recall": 0.8,
+            "f1": 0.8276,
+            "support": 30
+          },
+          "angry": {
+            "precision": 0.9667,
+            "recall": 0.9667,
+            "f1": 0.9667,
+            "support": 30
+          },
+          "anxious": {
+            "precision": 0.9643,
+            "recall": 0.9,
+            "f1": 0.931,
+            "support": 30
+          },
+          "stressed": {
+            "precision": 0.6304,
+            "recall": 0.9667,
+            "f1": 0.7632,
+            "support": 30
+          },
+          "normal": {
+            "precision": 0.75,
+            "recall": 0.2,
+            "f1": 0.3158,
+            "support": 30
+          }
+        },
+        "confusion": [
+          [
+            28,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            24,
+            0,
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            0,
+            29,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            27,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            29,
+            1
+          ],
+          [
+            12,
+            4,
+            0,
+            1,
+            7,
+            6
+          ]
+        ],
+        "calibration": {
+          "nll": 0.7183,
+          "ece": 0.0607
+        },
+        "macro_f1_ci95": [
+          0.7112,
+          0.8203
+        ]
+      },
+      "checkins_lower": {
+        "n": 180,
+        "accuracy": 0.7278,
+        "macro_f1": 0.6892,
+        "f1": {
+          "happy": 0.7826,
+          "sad": 0.807,
+          "angry": 0.931,
+          "anxious": 0.8421,
+          "stressed": 0.6512,
+          "normal": 0.1212
+        }
+      },
+      "test_by_source": {
+        "dair_emotion": {
+          "n": 1840,
+          "accuracy": 0.9565,
+          "macro_f1_over_present_labels": 0.9431,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "empathetic": {
+          "n": 1235,
+          "accuracy": 0.8381,
+          "macro_f1_over_present_labels": 0.8411,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "goemotions": {
+          "n": 2427,
+          "accuracy": 0.7454,
+          "macro_f1_over_present_labels": 0.729,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious",
+            "normal"
+          ]
+        },
+        "sad": {
+          "n": 485,
+          "accuracy": 0.9237,
+          "macro_f1_over_present_labels": 0.9603,
+          "labels": [
+            "stressed"
+          ]
+        }
+      },
+      "checkins_errors": [
+        {
+          "text": "Cleared all my backlogs finally.",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.309
+        },
+        {
+          "text": "Cracked the coding round!",
+          "label": "happy",
+          "pred": "angry",
+          "confidence": 0.429
+        },
+        {
+          "text": "Feeling low today.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.595
+        },
+        {
+          "text": "I feel like a disappointment to my parents.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.866
+        },
+        {
+          "text": "Today I just feel like crying.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.615
+        },
+        {
+          "text": "My parents are fighting again and it makes me sad.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.895
+        },
+        {
+          "text": "Haven't spoken to anyone properly in days.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.975
+        },
+        {
+          "text": "I regret not preparing better for the interview.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.574
+        },
+        {
+          "text": "The traffic made me miss my interview, I'm so pissed off.",
+          "label": "angry",
+          "pred": "stressed",
+          "confidence": 0.767
+        },
+        {
+          "text": "What if I don't clear the cutoff this time?",
+          "label": "anxious",
+          "pred": "stressed",
+          "confidence": 0.608
+        },
+        {
+          "text": "My stomach is in knots about the interview.",
+          "label": "anxious",
+          "pred": "stressed",
+          "confidence": 0.816
+        },
+        {
+          "text": "Feeling jittery about the driving test today.",
+          "label": "anxious",
+          "pred": "stressed",
+          "confidence": 0.75
+        },
+        {
+          "text": "Assignments are too much.",
+          "label": "stressed",
+          "pred": "normal",
+          "confidence": 0.572
+        },
+        {
+          "text": "I'm okay.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.928
+        },
+        {
+          "text": "Nothing much, just a regular day.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.588
+        },
+        {
+          "text": "Attended classes and came back to the hostel.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.745
+        },
+        {
+          "text": "Just finished office, heading home now.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.526
+        },
+        {
+          "text": "Had lunch and did some reading.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.711
+        },
+        {
+          "text": "Nothing special to report today.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.432
+        },
+        {
+          "text": "I'm fine, thanks.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.975
+        },
+        {
+          "text": "Went to college, came back, watched a movie.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.542
+        },
+        {
+          "text": "It was an okay day at work.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.966
+        },
+        {
+          "text": "Not bad, not great. Just okay.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.803
+        },
+        {
+          "text": "I'm doing alright.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.951
+        },
+        {
+          "text": "Spent the day doing laundry and cleaning my room.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.487
+        },
+        {
+          "text": "Had a quiet day.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.464
+        },
+        {
+          "text": "Attended two lectures and a lab today.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.89
+        },
+        {
+          "text": "Things are fine at the moment.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.735
+        },
+        {
+          "text": "Nothing new, just studying as usual.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.939
+        },
+        {
+          "text": "Took the metro to office, regular day.",
+          "label": "normal",
+          "pred": "anxious",
+          "confidence": 0.433
+        },
+        {
+          "text": "All good, nothing much happening.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.497
+        },
+        {
+          "text": "Called my parents in the evening like every day.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.566
+        },
+        {
+          "text": "Today was neither good nor bad.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.766
+        },
+        {
+          "text": "Finished my daily tasks at work.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.634
+        },
+        {
+          "text": "I'm okay, a bit tired but fine.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.504
+        },
+        {
+          "text": "Went for a walk and then slept early.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.506
+        },
+        {
+          "text": "Just checking in, nothing much to say.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.88
+        }
+      ]
+    },
+    "distilroberta_v2_caseaug": {
+      "name": "distilroberta_v2_caseaug",
+      "kind": "transformer",
+      "base_model": "distilroberta-base",
+      "temperature": 1.1743,
+      "val_macro_f1": 0.8275,
+      "best_step": 2495,
+      "train_minutes": 36.92,
+      "train_args": {
+        "epochs": "2.0",
+        "lr": "3e-05",
+        "batch_size": "32",
+        "max_length": "128",
+        "case_aug": "0.5",
+        "class_weight_power": "1.0"
+      },
+      "val_calibration": {
+        "val_nll_t1": 0.4655,
+        "val_nll_t": 0.456,
+        "val_ece_t1": 0.0464,
+        "val_ece_t": 0.023
+      },
+      "calibrated": true,
+      "test": {
+        "n": 5987,
+        "accuracy": 0.8343,
+        "macro_f1": 0.8202,
+        "per_class": {
+          "happy": {
+            "precision": 0.9355,
+            "recall": 0.8926,
+            "f1": 0.9136,
+            "support": 2049
+          },
+          "sad": {
+            "precision": 0.8493,
+            "recall": 0.8155,
+            "f1": 0.8321,
+            "support": 1133
+          },
+          "angry": {
+            "precision": 0.7411,
+            "recall": 0.783,
+            "f1": 0.7615,
+            "support": 954
+          },
+          "anxious": {
+            "precision": 0.7832,
+            "recall": 0.8746,
+            "f1": 0.8264,
+            "support": 566
+          },
+          "stressed": {
+            "precision": 0.8758,
+            "recall": 0.8866,
+            "f1": 0.8811,
+            "support": 485
+          },
+          "normal": {
+            "precision": 0.7011,
+            "recall": 0.7125,
+            "f1": 0.7068,
+            "support": 800
+          }
+        },
+        "confusion": [
+          [
+            1829,
+            39,
+            32,
+            43,
+            8,
+            98
+          ],
+          [
+            30,
+            924,
+            85,
+            40,
+            21,
+            33
+          ],
+          [
+            22,
+            45,
+            747,
+            34,
+            9,
+            97
+          ],
+          [
+            11,
+            19,
+            21,
+            495,
+            10,
+            10
+          ],
+          [
+            7,
+            20,
+            12,
+            11,
+            430,
+            5
+          ],
+          [
+            56,
+            41,
+            111,
+            9,
+            13,
+            570
+          ]
+        ],
+        "calibration": {
+          "nll": 0.4722,
+          "ece": 0.0279
+        }
+      },
+      "checkins": {
+        "n": 180,
+        "accuracy": 0.8,
+        "macro_f1": 0.7726,
+        "per_class": {
+          "happy": {
+            "precision": 0.7,
+            "recall": 0.9333,
+            "f1": 0.8,
+            "support": 30
+          },
+          "sad": {
+            "precision": 0.8387,
+            "recall": 0.8667,
+            "f1": 0.8525,
+            "support": 30
+          },
+          "angry": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.9474,
+            "support": 30
+          },
+          "anxious": {
+            "precision": 0.9062,
+            "recall": 0.9667,
+            "f1": 0.9355,
+            "support": 30
+          },
+          "stressed": {
+            "precision": 0.7,
+            "recall": 0.9333,
+            "f1": 0.8,
+            "support": 30
+          },
+          "normal": {
+            "precision": 0.6,
+            "recall": 0.2,
+            "f1": 0.3,
+            "support": 30
+          }
+        },
+        "confusion": [
+          [
+            28,
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            26,
+            0,
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            1,
+            27,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            29,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            28,
+            1
+          ],
+          [
+            12,
+            4,
+            0,
+            2,
+            6,
+            6
+          ]
+        ],
+        "calibration": {
+          "nll": 0.693,
+          "ece": 0.0673
+        },
+        "macro_f1_ci95": [
+          0.7181,
+          0.8242
+        ]
+      },
+      "checkins_lower": {
+        "n": 180,
+        "accuracy": 0.7889,
+        "macro_f1": 0.7621,
+        "f1": {
+          "happy": 0.7887,
+          "sad": 0.8421,
+          "angry": 0.9333,
+          "anxious": 0.9333,
+          "stressed": 0.7671,
+          "normal": 0.3077
+        }
+      },
+      "test_by_source": {
+        "dair_emotion": {
+          "n": 1840,
+          "accuracy": 0.9522,
+          "macro_f1_over_present_labels": 0.9394,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "empathetic": {
+          "n": 1235,
+          "accuracy": 0.8348,
+          "macro_f1_over_present_labels": 0.8385,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "goemotions": {
+          "n": 2427,
+          "accuracy": 0.7342,
+          "macro_f1_over_present_labels": 0.7088,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious",
+            "normal"
+          ]
+        },
+        "sad": {
+          "n": 485,
+          "accuracy": 0.8866,
+          "macro_f1_over_present_labels": 0.9399,
+          "labels": [
+            "stressed"
+          ]
+        }
+      },
+      "checkins_errors": [
+        {
+          "text": "Cleared all my backlogs finally.",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.432
+        },
+        {
+          "text": "Cracked the coding round!",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.713
+        },
+        {
+          "text": "I miss my family a lot in the hostel.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.622
+        },
+        {
+          "text": "Nobody in my new office talks to me.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.869
+        },
+        {
+          "text": "My parents are fighting again and it makes me sad.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.941
+        },
+        {
+          "text": "Haven't spoken to anyone properly in days.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.961
+        },
+        {
+          "text": "The WiFi in the hostel is useless, I'm fed up.",
+          "label": "angry",
+          "pred": "stressed",
+          "confidence": 0.56
+        },
+        {
+          "text": "They changed the exam date again without telling us.",
+          "label": "angry",
+          "pred": "normal",
+          "confidence": 0.363
+        },
+        {
+          "text": "My friend cancelled plans at the last minute again.",
+          "label": "angry",
+          "pred": "sad",
+          "confidence": 0.498
+        },
+        {
+          "text": "My stomach is in knots about the interview.",
+          "label": "anxious",
+          "pred": "stressed",
+          "confidence": 0.691
+        },
+        {
+          "text": "Assignments are too much.",
+          "label": "stressed",
+          "pred": "normal",
+          "confidence": 0.792
+        },
+        {
+          "text": "Very tensed about the project review tomorrow.",
+          "label": "stressed",
+          "pred": "anxious",
+          "confidence": 0.525
+        },
+        {
+          "text": "I'm okay.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.955
+        },
+        {
+          "text": "Nothing much, just a regular day.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.898
+        },
+        {
+          "text": "Attended classes and came back to the hostel.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.551
+        },
+        {
+          "text": "Just finished office, heading home now.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.687
+        },
+        {
+          "text": "Had lunch and did some reading.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.643
+        },
+        {
+          "text": "Nothing special to report today.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.678
+        },
+        {
+          "text": "I'm fine, thanks.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.982
+        },
+        {
+          "text": "Went to college, came back, watched a movie.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.567
+        },
+        {
+          "text": "It was an okay day at work.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.951
+        },
+        {
+          "text": "Not bad, not great. Just okay.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.74
+        },
+        {
+          "text": "I'm doing alright.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.928
+        },
+        {
+          "text": "Spent the day doing laundry and cleaning my room.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.642
+        },
+        {
+          "text": "Had a quiet day.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.368
+        },
+        {
+          "text": "Attended two lectures and a lab today.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.799
+        },
+        {
+          "text": "Things are fine at the moment.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.679
+        },
+        {
+          "text": "Nothing new, just studying as usual.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.934
+        },
+        {
+          "text": "Took the metro to office, regular day.",
+          "label": "normal",
+          "pred": "anxious",
+          "confidence": 0.456
+        },
+        {
+          "text": "All good, nothing much happening.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.318
+        },
+        {
+          "text": "Called my parents in the evening like every day.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.597
+        },
+        {
+          "text": "Today was neither good nor bad.",
+          "label": "normal",
+          "pred": "sad",
+          "confidence": 0.453
+        },
+        {
+          "text": "Finished my daily tasks at work.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.818
+        },
+        {
+          "text": "I'm okay, a bit tired but fine.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.578
+        },
+        {
+          "text": "Went for a walk and then slept early.",
+          "label": "normal",
+          "pred": "anxious",
+          "confidence": 0.425
+        },
+        {
+          "text": "Just checking in, nothing much to say.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.893
+        }
+      ]
+    },
+    "distilroberta_v3_domain": {
+      "name": "distilroberta_v3_domain",
+      "kind": "transformer",
+      "base_model": "distilroberta-base",
+      "temperature": 1.3374,
+      "val_macro_f1": 0.8471,
+      "best_step": 152,
+      "train_minutes": 3.01,
+      "train_args": {
+        "epochs": "2.0",
+        "lr": "2e-05",
+        "batch_size": "32",
+        "max_length": "128",
+        "case_aug": "0.5"
+      },
+      "val_calibration": {
+        "val_nll_t1": 0.5275,
+        "val_nll_t": 0.4936,
+        "val_ece_t1": 0.0698,
+        "val_ece_t": 0.0316
+      },
+      "calibrated": true,
+      "test": {
+        "n": 5987,
+        "accuracy": 0.8224,
+        "macro_f1": 0.8034,
+        "per_class": {
+          "happy": {
+            "precision": 0.9366,
+            "recall": 0.8795,
+            "f1": 0.9071,
+            "support": 2049
+          },
+          "sad": {
+            "precision": 0.8429,
+            "recall": 0.8288,
+            "f1": 0.8358,
+            "support": 1133
+          },
+          "angry": {
+            "precision": 0.7339,
+            "recall": 0.7778,
+            "f1": 0.7552,
+            "support": 954
+          },
+          "anxious": {
+            "precision": 0.7277,
+            "recall": 0.8781,
+            "f1": 0.7958,
+            "support": 566
+          },
+          "stressed": {
+            "precision": 0.846,
+            "recall": 0.8495,
+            "f1": 0.8477,
+            "support": 485
+          },
+          "normal": {
+            "precision": 0.6927,
+            "recall": 0.665,
+            "f1": 0.6786,
+            "support": 800
+          }
+        },
+        "confusion": [
+          [
+            1802,
+            49,
+            29,
+            55,
+            6,
+            108
+          ],
+          [
+            19,
+            939,
+            79,
+            43,
+            22,
+            31
+          ],
+          [
+            24,
+            43,
+            742,
+            43,
+            15,
+            87
+          ],
+          [
+            12,
+            14,
+            23,
+            497,
+            12,
+            8
+          ],
+          [
+            6,
+            24,
+            20,
+            21,
+            412,
+            2
+          ],
+          [
+            61,
+            45,
+            118,
+            24,
+            20,
+            532
+          ]
+        ],
+        "calibration": {
+          "nll": 0.5136,
+          "ece": 0.0363
+        }
+      },
+      "checkins": {
+        "n": 180,
+        "accuracy": 0.9222,
+        "macro_f1": 0.9226,
+        "per_class": {
+          "happy": {
+            "precision": 0.9032,
+            "recall": 0.9333,
+            "f1": 0.918,
+            "support": 30
+          },
+          "sad": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.9474,
+            "support": 30
+          },
+          "angry": {
+            "precision": 1.0,
+            "recall": 0.9667,
+            "f1": 0.9831,
+            "support": 30
+          },
+          "anxious": {
+            "precision": 0.9677,
+            "recall": 1.0,
+            "f1": 0.9836,
+            "support": 30
+          },
+          "stressed": {
+            "precision": 0.8,
+            "recall": 0.9333,
+            "f1": 0.8615,
+            "support": 30
+          },
+          "normal": {
+            "precision": 0.8889,
+            "recall": 0.8,
+            "f1": 0.8421,
+            "support": 30
+          }
+        },
+        "confusion": [
+          [
+            28,
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            29,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            30,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            28,
+            1
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            3,
+            24
+          ]
+        ],
+        "calibration": {
+          "nll": 0.2491,
+          "ece": 0.0654
+        },
+        "macro_f1_ci95": [
+          0.8796,
+          0.9576
+        ]
+      },
+      "checkins_lower": {
+        "n": 180,
+        "accuracy": 0.9333,
+        "macro_f1": 0.9322,
+        "f1": {
+          "happy": 0.9062,
+          "sad": 0.9474,
+          "angry": 0.9836,
+          "anxious": 0.9836,
+          "stressed": 0.9206,
+          "normal": 0.8519
+        }
+      },
+      "test_by_source": {
+        "dair_emotion": {
+          "n": 1840,
+          "accuracy": 0.9527,
+          "macro_f1_over_present_labels": 0.9374,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "empathetic": {
+          "n": 1235,
+          "accuracy": 0.8291,
+          "macro_f1_over_present_labels": 0.8379,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious"
+          ]
+        },
+        "goemotions": {
+          "n": 2427,
+          "accuracy": 0.7149,
+          "macro_f1_over_present_labels": 0.6861,
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "anxious",
+            "normal"
+          ]
+        },
+        "sad": {
+          "n": 485,
+          "accuracy": 0.8495,
+          "macro_f1_over_present_labels": 0.9186,
+          "labels": [
+            "stressed"
+          ]
+        }
+      },
+      "checkins_errors": [
+        {
+          "text": "Cleared all my backlogs finally.",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.42
+        },
+        {
+          "text": "Cracked the coding round!",
+          "label": "happy",
+          "pred": "normal",
+          "confidence": 0.6
+        },
+        {
+          "text": "Nobody in my new office talks to me.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.562
+        },
+        {
+          "text": "My parents are fighting again and it makes me sad.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.873
+        },
+        {
+          "text": "Haven't spoken to anyone properly in days.",
+          "label": "sad",
+          "pred": "stressed",
+          "confidence": 0.929
+        },
+        {
+          "text": "The WiFi in the hostel is useless, I'm fed up.",
+          "label": "angry",
+          "pred": "stressed",
+          "confidence": 0.523
+        },
+        {
+          "text": "Assignments are too much.",
+          "label": "stressed",
+          "pred": "normal",
+          "confidence": 0.574
+        },
+        {
+          "text": "Very tensed about the project review tomorrow.",
+          "label": "stressed",
+          "pred": "anxious",
+          "confidence": 0.922
+        },
+        {
+          "text": "I'm fine, thanks.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.923
+        },
+        {
+          "text": "Not bad, not great. Just okay.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.485
+        },
+        {
+          "text": "Attended two lectures and a lab today.",
+          "label": "normal",
+          "pred": "happy",
+          "confidence": 0.837
+        },
+        {
+          "text": "Called my parents in the evening like every day.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.383
+        },
+        {
+          "text": "Finished my daily tasks at work.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.621
+        },
+        {
+          "text": "I'm okay, a bit tired but fine.",
+          "label": "normal",
+          "pred": "stressed",
+          "confidence": 0.599
+        }
+      ]
+    }
+  },
+  "release": {
+    "model": "distilroberta_v3_domain",
+    "reason": "best checkins macro-F1 0.9226"
+  },
+  "export": {
+    "source_model": "distilroberta_v3_domain",
+    "version": "emotion-2026-11-30-distilroberta-base-int8",
+    "exporter": "torchscript",
+    "opset": 17,
+    "quantization": "dynamic int8 per_tensor (kept)",
+    "file": "model.onnx",
+    "model_onnx_mb": 82.6,
+    "fp32_mb": 328.6,
+    "int8_mb": 82.6,
+    "temperature": 1.3374,
+    "max_length": 128,
+    "fp32_vs_torch_max_abs_logit_diff_50_samples": "7.39e-06",
+    "tokenizer_json_mismatches": "0 of 685",
+    "int8_rule": "keep int8 only if macro-F1 drops by <= 0.01 on both the check-ins and the test split; fp32/int8 agreement is reported, not gating",
+    "int8_check": {
+      "checkins_macro_f1_fp32": 0.9226,
+      "checkins_macro_f1_int8": 0.9284,
+      "test_macro_f1_fp32": 0.8034,
+      "test_macro_f1_int8": 0.8047,
+      "agreement_checkins": 0.9833,
+      "agreement_test": 0.9693,
+      "variant": "per_tensor"
+    },
+    "int8_variants": {
+      "per_tensor": {
+        "checkins_macro_f1": 0.9284,
+        "test_macro_f1": 0.8047,
+        "agreement_checkins": 0.9833,
+        "agreement_test": 0.9693,
+        "mb": 82.6
+      },
+      "per_channel": {
+        "checkins_macro_f1": 0.9175,
+        "test_macro_f1": 0.8044,
+        "agreement_checkins": 0.9722,
+        "agreement_test": 0.9773,
+        "mb": 82.8
+      },
+      "per_channel_matmul_only": {
+        "checkins_macro_f1": 0.9339,
+        "test_macro_f1": 0.8029,
+        "agreement_checkins": 0.9889,
+        "agreement_test": 0.978,
+        "mb": 199.8
+      }
+    },
+    "latency_cpu_default_threads_fp32": {
+      "median_ms": 7.82,
+      "p95_ms": 10.47,
+      "mean_ms": 7.91,
+      "n": 540
+    },
+    "latency_cpu_default_threads_int8": {
+      "median_ms": 2.91,
+      "p95_ms": 4.23,
+      "mean_ms": 3.04,
+      "n": 540
+    },
+    "latency_cpu_1_thread_fp32": {
+      "median_ms": 12.69,
+      "p95_ms": 16.1,
+      "mean_ms": 12.44,
+      "n": 180
+    },
+    "latency_cpu_1_thread_int8": {
+      "median_ms": 4.22,
+      "p95_ms": 5.48,
+      "mean_ms": 4.11,
+      "n": 180
+    },
+    "latency_note": "ms per single message including tokenization, onnxruntime 1.32.0 CPUExecutionProvider, Apple M3, 180 check-in texts",
+    "io": {
+      "inputs": [
+        "input_ids:tensor(int64)['batch', 'sequence']",
+        "attention_mask:tensor(int64)['batch', 'sequence']"
+      ],
+      "outputs": [
+        "logits:tensor(float)['batch', 6]"
+      ]
+    }
+  }
+}

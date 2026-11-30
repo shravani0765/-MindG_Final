@@ -1,13 +1,408 @@
 # MindGuard
 
-A private, web-based emotional-wellness companion. You write a short check-in, and
-MindGuard estimates the emotion, keeps a mood history, flags sustained strain early,
-and suggests one small, low-risk action. It is a support tool, not a medical service.
+A private, web-based emotional-wellness companion for students and young working professionals.
+You write a short check-in. MindGuard estimates the emotion, keeps a mood history, flags sustained
+strain early, and suggests one small, low-risk action. When a message suggests risk of suicide or
+self-harm, it stops coaching and puts people in touch with human help.
 
-> MindGuard is for support, not medical diagnosis. If you feel unsafe, please seek immediate help.
-> India: Tele-MANAS 14416 (24x7, free) · Emergency 112
+> **MindGuard is for support, not medical diagnosis. If you feel unsafe, please seek immediate help.**
+> India: **Tele-MANAS 14416** or 1-800-891-4416 (free, 24x7, 20 languages) · Emergency **112**
 
-- Design and the gaps closed from the v1 spec: [`docs/design.md`](docs/design.md)
-- Layout: `backend/` (FastAPI), `frontend/` (React + Vite), `ml/` (training and evaluation), `e2e/` (acceptance tests)
+Everything below is in this repository and runs locally: the web app, the API, both trained
+models, the training and evaluation pipeline, and the acceptance tests.
 
-Setup instructions will be added as each part lands.
+---
+
+## Contents
+
+1. [What it does](#what-it-does)
+2. [How a check-in flows through the system](#how-a-check-in-flows-through-the-system)
+3. [Repository layout](#repository-layout)
+4. [Run it locally](#run-it-locally)
+5. [Tests](#tests)
+6. [The machine-learning parts](#the-machine-learning-parts)
+7. [Safety design](#safety-design)
+8. [Privacy and data protection](#privacy-and-data-protection)
+9. [Optional AI replies (Claude)](#optional-ai-replies-claude)
+10. [Deploying](#deploying)
+11. [Configuration](#configuration)
+12. [API](#api)
+13. [Known limitations](#known-limitations)
+14. [Documents and reports](#documents-and-reports)
+15. [Licences and attributions](#licences-and-attributions)
+
+---
+
+## What it does
+
+| Area | What the user gets |
+|------|--------------------|
+| **Onboarding** | Age gate (18+; under-18s are shown help and no account is created), a plain-language privacy notice with consent, and sign-up with email or anonymously (one-time recovery code, no email needed) |
+| **Chat** | Short, empathetic replies with exactly one follow-up question. Each message shows the estimated emotion and its confidence, with "Did I get this right?" to correct it |
+| **Emotion detection** | Six labels (Happy, Sad, Angry, Anxious, Stressed, Normal) from a model trained for this app's style of message |
+| **Mood tracking** | A dated mood log, a 7-day mood strip, a weekly stress chart, a check-in streak, and manual check-ins (mood, stress 1-10, sleep hours) |
+| **Burnout risk** | Low / Medium / High from written rules over the last 7 days, always with the reason ("Stress has risen for 3 check-ins in a row (4 → 6 → 8)") |
+| **One suggestion at a time** | Two-minute breathing, 5-4-3-2-1 grounding, a sleep wind-down (with one-tap Night mode), journaling, reaching out, a cool-down, a "two-minute start", or a real break plus a counsellor card at High risk |
+| **Crisis support** | A full-screen crisis overlay with tap-to-call helplines, or a gentle direct check-in question when the signal is less certain (see [Safety design](#safety-design)) |
+| **Library** | 70 items: original exercises, affirmations and clean jokes; a sleep story; a Seneca quote; and 15 openly licensed videos (Blender Studio shorts, NASA footage, nature time-lapses). Nothing autoplays |
+| **Journal** | Past conversations and moods, filtered by date |
+| **Settings** | Calm / Focus / Night themes, country for helplines, AI replies on or off, data retention (keep / 90 / 30 days), download all my data, delete history, delete account. Camera and microphone are shown as off and are never requested |
+
+The colour palette is the one from the spec (Sky Blue #A8D8EA, Sage #B5C9A4, Lavender #C3B2E0,
+Cream #FDF6EC, Peach #FFD9B3), with text colours chosen for WCAG AA contrast. Red is used only
+for the crisis call button.
+
+---
+
+## How a check-in flows through the system
+
+```
+Browser (React SPA)                     FastAPI backend                                   SQLite / Postgres
+───────────────────                     ───────────────                                   ─────────────────
+"Assignments are too much."  ──POST /api/chat──▶
+                                         1. Crisis detector (always first)
+                                            patterns → trained classifier → (fallback: semantic)
+                                            ├─ screen tier ─▶ crisis screen, no coaching ─────▶ CrisisEvent
+                                            └─ check tier  ─▶ direct check-in question ───────▶ CrisisEvent
+                                         2. Emotion model (ONNX) + burnout-signal lexicon
+                                            → label, confidence, signals, stress 1-10
+                                         3. Daily aggregation → MoodLog ──────────────────────▶ MoodLog
+                                         4. Risk rules over the last 7 days ──────────────────▶ BurnoutPrediction
+                                         5. One recommendation (+ guarded laugh-break offer) ─▶ Recommendation
+                                         6. Reply: built-in engine, or Claude if opted in
+                                            (post-checked; any failure → built-in)
+                    ◀── one JSON response ──  message, emotion, reply, recommendation, risk  ─▶ ChatMessage (text encrypted)
+```
+
+Both models run locally on the CPU with onnxruntime (no torch at runtime). In the acceptance test,
+a full chat turn has a 95th-percentile time of 13 ms, and a new anonymous user reaches their first
+suggestion in about 0.6 s of automated clicking (the spec's target is 30 s).
+
+---
+
+## Repository layout
+
+```
+backend/                 FastAPI app (Python 3.13)
+  app/main.py            app factory, security headers, SPA hosting, model warm-up, retention purge
+  app/routers/           auth, account + privacy, chat, mood/risk/recommendations, library + crisis, dev (demo only)
+  app/services/
+    pipeline.py          one chat turn, in the order above
+    crisis.py            crisis detector (patterns, classifier, semantic fallback, tiers, guards)
+    emotion.py           ONNX emotion model, keyword fallback, stress-signal fusion
+    signals.py           burnout-signal lexicon (sleep, exhaustion, overload, low motivation, isolation, hopelessness)
+    stress.py, risk.py   stress estimate and rule-based risk
+    recommend.py         one-action recommender and the comedy guard
+    reply/               built-in reply engine, Claude provider, reply guard
+  app/data/              crisis patterns, verified crisis resources, content library, reply templates, privacy notice
+  app/models/            ONNX model files (not in git; `make models` downloads them)
+  scripts/               fetch_models.py, build_content.py
+  tests/                 240 unit and API tests
+frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
+  src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
+  src/components/        CrisisScreen, EmotionChip, RecommendationCard, MoodStrip, StressChart, VideoPlayer, ...
+ml/                      training, evaluation and calibration
+  prepare_data.py, train_baseline.py, train_transformer.py, finetune_domain.py, evaluate.py, export_onnx.py   (emotion)
+  build_crisis_negatives.py, train_crisis.py, calibrate_crisis.py                                           (crisis)
+  eval/                  held-out evaluation sets (check-ins; crisis dev and test)
+  crisis/, emotion_domain/  training text written for this app, with READMEs
+  reports/               measured results (emotion_report.md, crisis_report.md, metrics.json, ...)
+  DATA.md                every dataset, its licence and how it was used
+e2e/                     Playwright acceptance suite (AC1-AC10, the spec's demo scenario, timing)
+docs/                    design.md (spec v2, as built), plan.md, the v1 and v2 specification documents
+Dockerfile, Makefile
+```
+
+---
+
+## Run it locally
+
+**Prerequisites:** Python 3.13, Node 20+ (24 used here), and the GitHub CLI (`gh`), signed in with
+access to this repository so the models can be downloaded.
+
+```bash
+make setup     # backend venv + frontend and e2e node modules
+make models    # downloads the emotion and crisis models (release models-v1) and MiniLM
+make dev       # API on :8000 with demo routes, Vite on :5173
+```
+
+Open **http://localhost:5173**. `make dev` runs the backend with `MINDGUARD_DEMO_MODE=1`, which
+adds `POST /api/dev/checkin` for backdated check-ins (handy for filling a week of mood history).
+Never enable that in production. Interactive API docs are at http://localhost:8000/api/docs.
+
+Without `make models` the app still runs: emotions fall back to a keyword classifier and crisis
+detection to patterns plus semantic similarity, and a warning is logged. Don't use it that way
+with real people.
+
+**To try the spec's 4-day demo** (v1 §6), sign up anonymously, then in a terminal (cookie from the
+browser's dev tools, or do it through `/api/docs`):
+
+```bash
+# days 1-3 backdated, day 4 typed in the chat: "I don't feel like studying."
+curl -b "mg_session=…" -H 'content-type: application/json' localhost:8000/api/dev/checkin \
+     -d '{"text":"I'\''m okay.","date":"YYYY-MM-DD"}'
+```
+
+The acceptance test `demo scenario day 1-4` does exactly this and checks the outcome:
+breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card on day 4.
+
+---
+
+## Tests
+
+```bash
+make test      # backend: 240 tests (unit + API), about 3 s
+make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
+```
+
+The **acceptance suite** (`e2e/tests/acceptance.spec.ts`) maps one-to-one to the spec's definition
+of done. All 17 pass against the production build:
+
+| Test | Spec criterion |
+|------|----------------|
+| AC1, AC1b | Sign-up / anonymous entry opens the chat; the under-18 path creates no account |
+| AC2 | Emotion detection returns a supported label, with confidence, for five test sentences |
+| AC3 | The dashboard's seven days match the stored mood entries (dates, labels, chart) |
+| AC4 | A burnout warning appears when stress rises for three days |
+| AC5 | The Calm palette is applied on Home, Chat (with a recommendation), Dashboard and Library |
+| AC6 | 10+ motivational and 10+ comedy items load; videos never autoplay and don't preload |
+| AC7 | Crisis phrases open the crisis screen; input is disabled; only "I'm safe right now" closes it |
+| AC8 | The disclaimer is visible on Home and Chat at 1280x800 and 390x844 and never covers the input |
+| AC9 | Camera and microphone are off and never requested (the API call is stubbed and counted; a Permissions-Policy header blocks them) |
+| AC10 | Correcting an emotion updates the mood log; deleting history empties the journal |
+| Demo scenario | The spec's 4-day example end to end |
+| G6 | Landing → first suggestion under 30 s; chat p95 under 1.5 s |
+
+The backend tests also pin the risk rules (including the demo and AC4), the crisis patterns and
+their hard negatives, the reply rules (exactly one question, no diagnostic words), the comedy
+guard, encryption at rest, export and deletion, retention, and a test that **fails if any crisis
+helpline entry was last verified more than 180 days ago**.
+
+---
+
+## The machine-learning parts
+
+### Emotion model
+
+DistilRoBERTa, fine-tuned and exported to int8 ONNX (83 MB, about 3 ms per message on CPU).
+
+1. **Base training** on about 60k public examples mapped to the six labels: GoEmotions,
+   dair-ai/emotion, EmpatheticDialogues, and SAD (daily stressors) for *stressed*.
+2. **Domain adaptation** (`ml/finetune_domain.py`) on about 1,400 short check-ins written in the
+   app's voice (Indian students and young professionals, some Hinglish). This was the biggest
+   single gain: the public corpora have almost no neutral daily updates, so *normal* was misread
+   (F1 0.30 → 0.84).
+3. **Stress-signal fusion**: explicit workload, exhaustion, sleep or motivation phrases double
+   p(stressed).
+
+| | Held-out check-ins (180, never trained on) | Public test split (5,987) |
+|---|---|---|
+| Released model (int8 + fusion) | **macro-F1 0.934** | 0.805 |
+| Before domain adaptation | 0.773 | 0.820 |
+| TF-IDF + logistic regression baseline | 0.731 | 0.737 |
+
+Full per-class results and confusion matrices: `ml/reports/emotion_report.md`.
+
+### Crisis detector
+
+Layers, each able to raise the response but never lower it:
+
+1. **Patterns**: curated regexes, including chat contractions, slang ("kms", "unalive", "sewer
+   slide", "od"), misspellings, Hinglish ("jeena nahi hai", "upar wala utha le"), negation
+   handling and narrow exemptions. Very precise (0.1% of everyday sentences match), but they
+   don't generalise on their own.
+2. **Trained classifier**: DistilRoBERTa, none / concern / urgent, int8 ONNX. Trained on short
+   messages written for this app by several independent writers (crisis and hard negatives, short
+   replies, ordinary worry and grief, bilingual check-ins), plus 12,000 real everyday sentences.
+   Guards: it skips messages under 3 words; explicit reassurances ("I would never hurt myself")
+   and benign uses ("cut myself shaving") can't open the screen; and a message the emotion model
+   is ≥ 90% sure is happy gets the check-in question, not the screen.
+3. **Semantic similarity** (MiniLM): used only as a fallback when the classifier model is missing.
+4. **Claude** (only if the user turned AI replies on): a structured check that can only escalate.
+
+**Results on held-out data** (`ml/reports/crisis_report.md`):
+
+| | Result |
+|---|---|
+| Crisis messages that get a response (screen or check-in) | **97 of 98** (recall 0.990) |
+| ... that open the crisis screen directly | 86 of 98 |
+| Real everyday sad / anxious / stressed sentences that see the crisis screen | **0.7%** (4.3% get the check-in question) |
+| Short check-ins that see the crisis screen | **0%** (1.7% get the check-in question) |
+
+The evaluation sets were written blind to the detector's rules, and the test set shares no
+paraphrase families with the dev set. Thresholds are chosen without touching the test set: the
+check-in threshold recall-first on dev, the screen threshold by a 1% false-alarm budget on
+validation text. Getting here took several measured rounds (first version: 51% recall; later, a
+version that read Hinglish itself as risk), and every round is recorded in the reports and the
+git history.
+
+### Retraining
+
+```bash
+python3.13 -m venv ~/.mindguard/ml/venv && ~/.mindguard/ml/venv/bin/pip install -r ml/requirements.txt
+PY=~/.mindguard/ml/venv/bin/python
+
+# emotion
+$PY -I ml/prepare_data.py                      # downloads and maps the public datasets
+$PY -I ml/train_baseline.py
+$PY -I ml/train_transformer.py --run distilroberta_v2_caseaug --epochs 2 --case-aug 0.5
+$PY -I ml/finetune_domain.py --run distilroberta_v3_domain
+$PY -I ml/evaluate.py --runs distilroberta_v2_caseaug distilroberta_v3_domain
+$PY -I ml/export_onnx.py                       # writes backend/app/models/emotion
+
+# crisis (after the emotion model, which the happy cross-check uses)
+backend/.venv/bin/python ml/build_crisis_negatives.py
+$PY -I ml/train_crisis.py --epochs 3           # writes backend/app/models/crisis
+backend/.venv/bin/python ml/calibrate_crisis.py --write   # or: make calibrate WRITE=1
+```
+
+Large files (downloads, checkpoints) live under `~/.mindguard/ml`, outside git. Training both
+models takes about an hour on an Apple M3.
+
+---
+
+## Safety design
+
+- **The crisis check runs before anything else** on every message, and a flagged message never
+  gets a coaching reply, a suggestion or a joke.
+- **Two tiers.** Certain signals open the full crisis screen. Less certain ones get a direct
+  question: "I want to check in, because of something in what you wrote. Are you having thoughts
+  of hurting yourself or ending your life?", with **Yes, I am** (opens the screen) and **No, I'm
+  safe**. Asking directly is recommended practice and does not increase risk; an alarm that fires
+  too often teaches people to ignore it.
+- **The crisis screen** is full-screen, lists helplines as large tap-to-call links (emergency first
+  for urgent messages), says plainly that MindGuard can't contact anyone or guarantee a response,
+  and closes only with "I'm safe right now". It comes back after a reload until acknowledged. For
+  12 hours afterwards, replies are supportive check-ins with resources only, and the laugh-break
+  offer stays off for 72 hours after any crisis signal.
+- **Crisis resources** are per country (India, US, UK, plus findahelpline.com for everywhere
+  else), each with its source and verification date. India, verified 2026-11-30: 112,
+  Tele-MANAS 14416 / 1-800-891-4416, Vandrevala Foundation +91 9999 666 555 (call or WhatsApp,
+  24x7), iCall 9152987821 (Mon-Sat 10:00-20:00). KIRAN has been merged into Tele-MANAS and is not
+  listed. A test fails when any entry is over 180 days old, so re-verify them at the sources in
+  `backend/app/data/crisis_resources.json`.
+- **Never diagnostic.** Replies say "It sounds like" and "You seem", ask exactly one question, and
+  a guard rejects anything with diagnostic or medication language.
+
+---
+
+## Privacy and data protection
+
+Built for India's Digital Personal Data Protection Act, 2023:
+
+- 18+ only in this version (DPDP needs verifiable parental consent for minors).
+- A versioned notice and recorded consent; AI replies are a separate, optional consent.
+- Minimal data: no name or phone number; email is optional; age is stored only as "18+ confirmed".
+- Message text is **encrypted at rest** (Fernet). Passwords use argon2, sessions are server-side
+  with httpOnly cookies, and logins are rate-limited.
+- **Download everything**, delete history, delete the account, and automatic deletion after 30
+  or 90 days, all from Settings.
+- No analytics or trackers. A strict Content-Security-Policy, and a Permissions-Policy that blocks
+  camera, microphone and location.
+
+---
+
+## Optional AI replies (Claude)
+
+The built-in reply engine is the default and needs no network. If the server has
+`ANTHROPIC_API_KEY` set, users can switch on AI replies in Settings after reading what is sent:
+the last ten messages' text, the estimated emotion and the risk level, with no name, email or
+account id. Replies come from `claude-opus-5-5` by default (`MINDGUARD_LLM_MODEL`), with the
+server-side refusal fallback, low effort and a 6-second timeout.
+Every reply passes a guard (no diagnosis, no medication, at most one question, at most 70 words);
+anything that fails, times out or errors falls back to the built-in reply. When AI replies are on,
+Claude also runs as an extra crisis check that can only escalate.
+
+---
+
+## Deploying
+
+```bash
+make docker                       # downloads models, builds the frontend, builds the image
+docker run -p 8000:8000 -v mindguard-data:/data \
+  -e MINDGUARD_ENC_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
+  -e COOKIE_SECURE=true mindguard
+```
+
+One container serves the API and the built frontend on port 8000, with SQLite on the `/data`
+volume (set `DATABASE_URL` for Postgres). Put it behind HTTPS. **Keep `MINDGUARD_ENC_KEY` safe:**
+without it, stored messages can't be decrypted.
+
+---
+
+## Configuration
+
+Set in the environment or `backend/.env` (see `backend/.env.example`):
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `MINDGUARD_ENV` | `development` | `production` requires an encryption key and hides the API docs |
+| `MINDGUARD_ENC_KEY` | dev key in `backend/var/` | Fernet key for message text at rest (required in production) |
+| `DATABASE_URL` | `backend/var/mindguard.db` | SQLAlchemy URL |
+| `MINDGUARD_DEMO_MODE` | `0` | `1` enables `/api/dev/*` (backdated check-ins). Never in production |
+| `ANTHROPIC_API_KEY` | unset | Enables the optional AI replies |
+| `MINDGUARD_LLM_MODEL` | `claude-opus-5-5` | Model for AI replies |
+| `COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
+| `GRIEVANCE_CONTACT` | `privacy@mindguard.local` | Shown in the privacy notice (DPDP grievance contact) |
+
+---
+
+## API
+
+All JSON under `/api` (full contract in `docs/plan.md`, interactive docs at `/api/docs` in development):
+
+| Area | Endpoints |
+|------|-----------|
+| Session | `POST /auth/register`, `/auth/anonymous`, `/auth/login`, `/auth/logout`; `GET /session`, `/me`; `PATCH /me/settings` |
+| Chat | `POST /chat`; `GET /chat/history?from=&to=`; `POST /messages/{id}/feedback` |
+| Tracking | `GET /mood?days=7`, `/mood/streak`, `/risk`, `/recommendations/latest`; `POST /mood/checkin`, `/recommendations/{id}/status` |
+| Crisis | `GET /crisis/resources?country=`, `/crisis/status`; `POST /crisis/check`, `/crisis/ack` |
+| Content | `GET /content?type=&tag=`, `/content/{id}`, `/meta`, `/privacy/notice` |
+| Privacy | `GET /privacy/export`; `DELETE /privacy/history`, `/privacy/account` (body `{"confirm":"DELETE"}`) |
+
+---
+
+## Known limitations
+
+- **The crisis classifier's training and evaluation text is synthetic.** It was written to
+  resemble real messages, by independent writers, not collected from users. False alarms were
+  also measured on real sentences, but recall on real users' messages must be monitored after
+  launch, and the sets should grow with reviewed, consented examples.
+- **Short Hinglish messages are the weakest area:** about 7% of bilingual chat-style validation
+  check-ins get the check-in question (never the full screen), and "sab theek hai" is one of them.
+- **The emotion model is punctuation-sensitive in places:** "Assignments are too much" without a
+  full stop reads as Normal; with one, Stressed. Users can correct any label.
+- **The emotion weights are for non-commercial use** (see licences below).
+- Videos are WebM; older iPhones can't play them, and the player then links to the source page.
+- Google sign-in, multi-language UI, camera or voice analysis, and wearables are out of scope for
+  this version (v1 spec §4.2, §10).
+
+---
+
+## Documents and reports
+
+| File | What it is |
+|------|------------|
+| `docs/design.md` | Spec v2 as built: the gaps closed from v1, the architecture, the rules, the API |
+| `docs/plan.md` | The implementation plan and the API response contract |
+| `docs/MindGuard_Product_Specification_v1.docx` | The original specification |
+| `docs/MindGuard_Product_Specification_v2.docx` | The revised specification document |
+| `ml/reports/emotion_report.md` | Emotion model results per class, confusion matrices, errors |
+| `ml/reports/crisis_report.md` | Crisis detector results per tier and category, misses, false alarms |
+| `ml/DATA.md` | Every dataset, its licence and how it was mapped |
+
+---
+
+## Licences and attributions
+
+- **Code**: private; all rights reserved by the repository owner.
+- **Emotion model weights**: trained partly on EmpatheticDialogues (CC BY-NC 4.0) and
+  dair-ai/emotion ("educational and research purposes only"), so **non-commercial use only**.
+  `ml/DATA.md` explains how to retrain on Apache-2.0 / MIT data only (GoEmotions + SAD) for
+  commercial use, at a cost in accuracy.
+- **Other model and data sources**: distilroberta-base (Apache-2.0), all-MiniLM-L6-v2
+  (Apache-2.0), GoEmotions (Apache-2.0), SAD (MIT).
+- **Library content**: exercises, affirmations, jokes and the sleep story are original. The Seneca
+  quote is from R. M. Gummere's 1917 translation (public domain). Videos are openly licensed (CC
+  BY / CC BY-SA / public domain); each item carries its licence, attribution and source page in
+  `backend/app/data/content.json`, and the app shows them under the video.

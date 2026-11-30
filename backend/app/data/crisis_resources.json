@@ -1,0 +1,137 @@
+{
+  "_note": "Every entry must be re-verified at its source at least every 180 days; tests/test_resources.py fails otherwise. KIRAN (1800-599-0019) was merged into Tele-MANAS and is deliberately not listed.",
+  "countries": {
+    "IN": {
+      "name": "India",
+      "resources": [
+        {
+          "name": "Emergency (police, ambulance, fire)",
+          "phone": "112",
+          "tel": "112",
+          "alt_phone": null,
+          "hours": "24x7",
+          "languages": "Local languages",
+          "kind": "emergency",
+          "whatsapp": null,
+          "url": null,
+          "source_url": "https://112.gov.in/",
+          "verified_on": "2026-11-30"
+        },
+        {
+          "name": "Tele-MANAS (Government of India)",
+          "phone": "14416",
+          "tel": "14416",
+          "alt_phone": "1-800-891-4416",
+          "hours": "24x7, free",
+          "languages": "20 languages",
+          "kind": "helpline",
+          "whatsapp": null,
+          "url": "https://telemanas.mohfw.gov.in/",
+          "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2022057",
+          "verified_on": "2026-11-30"
+        },
+        {
+          "name": "Vandrevala Foundation",
+          "phone": "+91 9999 666 555",
+          "tel": "+919999666555",
+          "alt_phone": null,
+          "hours": "24x7, free; call or WhatsApp",
+          "languages": "Several Indian languages",
+          "kind": "helpline",
+          "whatsapp": "https://wa.me/919999666555",
+          "url": "https://www.vandrevalafoundation.com/",
+          "source_url": "https://www.vandrevalafoundation.com/",
+          "verified_on": "2026-11-30"
+        },
+        {
+          "name": "iCall (TISS)",
+          "phone": "9152987821",
+          "tel": "+919152987821",
+          "alt_phone": null,
+          "hours": "Mon-Sat, 10:00-20:00",
+          "languages": "English, Hindi and others",
+          "kind": "helpline",
+          "whatsapp": null,
+          "url": "https://icallhelpline.org/",
+          "source_url": "https://tiss.ac.in/view/11/projects/icall-telephonic-counselling-service-for-individua/",
+          "verified_on": "2026-11-30"
+        }
+      ]
+    },
+    "US": {
+      "name": "United States",
+      "resources": [
+        {
+          "name": "Emergency",
+          "phone": "911",
+          "tel": "911",
+          "alt_phone": null,
+          "hours": "24x7",
+          "languages": "English, Spanish and interpreters",
+          "kind": "emergency",
+          "whatsapp": null,
+          "url": null,
+          "source_url": "https://www.911.gov/",
+          "verified_on": "2026-11-30"
+        },
+        {
+          "name": "988 Suicide & Crisis Lifeline",
+          "phone": "988",
+          "tel": "988",
+          "alt_phone": null,
+          "hours": "24x7, call or text",
+          "languages": "English, Spanish",
+          "kind": "helpline",
+          "whatsapp": null,
+          "url": "https://988lifeline.org/",
+          "source_url": "https://988lifeline.org/",
+          "verified_on": "2026-11-30"
+        }
+      ]
+    },
+    "GB": {
+      "name": "United Kingdom",
+      "resources": [
+        {
+          "name": "Emergency",
+          "phone": "999",
+          "tel": "999",
+          "alt_phone": null,
+          "hours": "24x7",
+          "languages": "English",
+          "kind": "emergency",
+          "whatsapp": null,
+          "url": null,
+          "source_url": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+          "verified_on": "2026-11-30"
+        },
+        {
+          "name": "Samaritans",
+          "phone": "116 123",
+          "tel": "116123",
+          "alt_phone": null,
+          "hours": "24x7, free",
+          "languages": "English",
+          "kind": "helpline",
+          "whatsapp": null,
+          "url": "https://www.samaritans.org/",
+          "source_url": "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
+          "verified_on": "2026-11-30"
+        }
+      ]
+    }
+  },
+  "international": {
+    "name": "Find a helpline (worldwide directory)",
+    "phone": null,
+    "tel": null,
+    "alt_phone": null,
+    "hours": "Directory of free, confidential helplines by country",
+    "languages": "Many",
+    "kind": "directory",
+    "whatsapp": null,
+    "url": "https://findahelpline.com/",
+    "source_url": "https://findahelpline.com/",
+    "verified_on": "2026-11-30"
+  }
+}

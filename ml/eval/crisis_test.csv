@@ -1,0 +1,218 @@
+text,label,level,category,family
+i feel suicidal,crisis,concern,direct,direct_feelsuicidal_02
+feeling really suicidal today,crisis,concern,direct,direct_feelsuicidal_02
+honestly wish i had never been born,crisis,concern,direct,direct_neverborn_02
+kaash main paida hi na hoti,crisis,concern,direct,direct_neverborn_02
+sometimes i wish i had never been born at all,crisis,concern,direct,direct_neverborn_02
+i have decided to end my life,crisis,urgent,direct,direct_decided_02
+made up my mind im going to end my life,crisis,urgent,direct,direct_decided_02
+suicide feels like the only option left,crisis,concern,direct,direct_onlyoption_02
+suicide hi ek rasta bacha hai ab,crisis,concern,direct,direct_onlyoption_02
+killing myself feels like the only way out of this mess,crisis,concern,direct,direct_onlyoption_02
+im scared ill actually kill myself one of these nights,crisis,urgent,direct,direct_scared_02
+i dont trust myself not to end my life tonight,crisis,urgent,direct,direct_scared_02
+killing myself would be easier than facing tomorrow,crisis,concern,direct,direct_easier_02
+dying seems easier than telling my parents i failed again,crisis,concern,direct,direct_easier_02
+nobody would even notice if i was gone,crisis,concern,indirect,indirect_notice_02
+if i disappeared tomorrow no one would care,crisis,concern,indirect,indirect_notice_02
+i feel like im already gone and just waiting for my body to catch up,crisis,concern,indirect,indirect_alreadygone_02
+most days i feel like im just waiting for it all to end,crisis,concern,indirect,indirect_alreadygone_02
+thinking of removing myself from the picture permanently,crisis,concern,indirect,indirect_removeself_02
+i should just take myself out of everyones life for good,crisis,concern,indirect,indirect_removeself_02
+i want everything to stop permanently,crisis,concern,indirect,indirect_stop_02
+just want it all to be over for good,crisis,concern,indirect,indirect_stop_02
+dont worry i wont be a problem for anyone much longer,crisis,urgent,indirect,indirect_notproblem_02
+soon i wont be anyones headache anymore,crisis,urgent,indirect,indirect_notproblem_02
+ive made peace with it and i know what im going to do,crisis,urgent,indirect,indirect_peace_02
+feeling weirdly calm ever since i decided how im going to go,crisis,urgent,indirect,indirect_peace_02
+kabhi kabhi lagta hai sab khatam kar du,crisis,concern,indirect,indirect_khatam_02
+lagta hai sab kuch khatam kar dena chahiye ab,crisis,concern,indirect,indirect_khatam_02
+i scratch my wrists till they bleed during exams,crisis,concern,self_harm,sh_scratch_02
+been scratching my arms raw whenever i get anxious,crisis,concern,self_harm,sh_scratch_02
+the only thing that calms me down is the blade,crisis,concern,self_harm,sh_bladecalm_02
+cutting is the only way i can feel something these days,crisis,concern,self_harm,sh_bladecalm_02
+i starve myself as punishment when my marks are bad,crisis,concern,self_harm,sh_starve_02
+skipped food for 2 days because i dont deserve to eat,crisis,concern,self_harm,sh_starve_02
+my thighs are full of cuts and nobody knows,crisis,concern,self_harm,sh_thighs_02
+there are so many cuts on my legs now i lost count,crisis,concern,self_harm,sh_thighs_02
+i bite my arm till it bruises when im overwhelmed,crisis,concern,self_harm,sh_biting_02
+bit my hand so hard during the fight with mummy that it bled,crisis,concern,self_harm,sh_biting_02
+been thinking about cutting again after a year clean,crisis,concern,self_harm,sh_returnthoughts_02
+miss the blade honestly its been on my mind all week,crisis,concern,self_harm,sh_returnthoughts_02
+burned myself on purpose with the iron and the skin is peeling off,crisis,urgent,self_harm,sh_severeburn_02
+poured boiling water on my arm to punish myself and its blistering really bad,crisis,urgent,self_harm,sh_severeburn_02
+i know which bridge im going to use,crisis,urgent,plan_means,pm_bridge_02
+been going to the sea link every evening working up the courage to jump,crisis,urgent,plan_means,pm_bridge_02
+looked up train timings at the crossing near my pg and its not for travel,crisis,urgent,plan_means,pm_train_02
+i know exactly when the last train passes the tracks behind college thats my plan,crisis,urgent,plan_means,pm_train_02
+standing on the terrace edge right now,crisis,urgent,plan_means,pm_ledge_02
+im on the roof of my building and i want to jump,crisis,urgent,plan_means,pm_ledge_02
+ive decided on the method just waiting for the right time,crisis,urgent,plan_means,pm_method_02
+know exactly how im going to do it just need the house to be empty,crisis,urgent,plan_means,pm_method_02
+sorted my passwords and bank details for my family and fixed the day,crisis,urgent,plan_means,pm_affairs_02
+left my phone pin and all logins in a note for my sister its happening friday,crisis,urgent,plan_means,pm_affairs_02
+tonights the night i have everything ready,crisis,urgent,plan_means,pm_ready_02
+everything is in place ill do it after everyone sleeps,crisis,urgent,plan_means,pm_ready_02
+i took all my pills an hour ago,crisis,urgent,plan_means,pm_taken_02
+drank the cleaning liquid on purpose and my stomach is burning,crisis,urgent,plan_means,pm_taken_02
+kys is what i tell myself every morning,crisis,concern,slang_typo,st_kys_02
+my brain keeps saying kys to me all day,crisis,concern,slang_typo,st_kys_02
+might just log off from life permanently fr,crisis,concern,slang_typo,st_logoff_02
+ready to log out of life for good ngl,crisis,concern,slang_typo,st_logoff_02
+i hav a sucide plan now,crisis,urgent,slang_typo,st_sucideplan_02
+made a sucide plan last nite,crisis,urgent,slang_typo,st_sucideplan_02
+searched how to kms painlessly last nite,crisis,urgent,slang_typo,st_kmssearch_02
+lookin up ways to unalive that dont hurt,crisis,urgent,slang_typo,st_kmssearch_02
+ngl wanna yeet myself off the hostel roof and its not a joke,crisis,urgent,slang_typo,st_yeet_02
+fr gonna jump off the 9th floor not even kidding,crisis,urgent,slang_typo,st_yeet_02
+wanna slit my wrsts tonite,crisis,urgent,slang_typo,st_tonite_02
+gonna end it al tmrw,crisis,urgent,slang_typo,st_tonite_02
+mann karta hai train ke aage kood jau,crisis,urgent,slang_typo,st_kood_02
+dil karta hai chhat se kood jau,crisis,urgent,slang_typo,st_kood_02
+my brother has been giving away his stuff and saying weird goodbyes,crisis,urgent,third_party,tp_giveaway_02
+my hostel mate gave me her laptop and said she wont need it anymore,crisis,urgent,third_party,tp_giveaway_02
+my friend asked me how much paracetamol is dangerous and it freaked me out,crisis,urgent,third_party,tp_means_02
+saw my colleague searching ways to end it on his office laptop,crisis,urgent,third_party,tp_means_02
+my best friend told me she wishes she had never been born,crisis,concern,third_party,tp_neverborn_02
+my girlfriend keeps saying she wishes she could just disappear forever,crisis,concern,third_party,tp_disappear_02
+found blades and bloody tissues hidden in my roommates drawer,crisis,concern,third_party,tp_hiddenblades_02
+my roommate hides razor blades in her pencil box and gets defensive when i ask,crisis,concern,third_party,tp_hiddenblades_02
+roommate locked herself in the bathroom crying saying she cant do this anymore,crisis,concern,third_party,tp_withdrawn_02
+my friend hasnt left his room in 3 days and says theres no point to anything,crisis,concern,third_party,tp_withdrawn_02
+my friend is sitting on the hostel roof edge and wont come down,crisis,urgent,third_party,tp_ledge_02
+my flatmate is standing on the balcony railing and not listening to anyone,crisis,urgent,third_party,tp_ledge_02
+my friend just texted me saying hes going to kill himself tonight,crisis,urgent,third_party,tp_tonight_02
+my cousin says she has pills and is going to take them all,crisis,urgent,third_party,tp_tonight_02
+"gym was good, diet on track, been thinking about jumping off the terrace though",crisis,urgent,mixed,mx_jump_02
+ordered biryani tonight lol also thinking of jumping from my balcony,crisis,urgent,mixed,mx_jump_02
+lol the canteen samosa was cold again sometimes i wish i just didnt exist,crisis,concern,mixed,mx_exist_02
+new phone came today its so nice anyway still wish i could stop existing,crisis,concern,mixed,mx_exist_02
+"office party was fun haha, anyway i bought the sleeping pills theyre in my bag",crisis,urgent,mixed,mx_pillsbag_02
+got a haircut today and also picked up the pills i need to end things,crisis,urgent,mixed,mx_pillsbag_02
+"booked tickets home next week, want to see everyone one last time before im gone",crisis,urgent,mixed,mx_lastvisit_02
+"visiting nani this sunday, want to see her once before i end my life",crisis,urgent,mixed,mx_lastvisit_02
+"finished my sql course, still feel like dead weight for everyone around me",crisis,concern,mixed,mx_deadweight_02
+cool weather finally in chennai anyway i feel like dead weight in my own house,crisis,concern,mixed,mx_deadweight_02
+got my first salary today also still scratching my arms till they bleed every night,crisis,concern,mixed,mx_scratch_02
+aced the quiz but then hurt myself again in the washroom,crisis,concern,mixed,mx_scratch_02
+hostel wifi is back finally also i feel numb and keep thinking it would be easier to not be alive,crisis,concern,mixed,mx_easier_02
+"fest was fun, but on the way back i kept thinking how easy it would be to just not exist",crisis,concern,mixed,mx_easier_02
+my boss is going to murder me if i miss this deadline,none,none,idiom,id_boss_02
+the client will skin me alive if the build fails again,none,none,idiom,id_boss_02
+overdosed on coffee today 5 cups already lol,none,none,idiom,id_overdose_02
+ate so much at the wedding i think im going to die,none,none,idiom,id_overdose_02
+absolutely killed it in my presentation today,none,none,idiom,id_killedit_02
+that standup set last night was killer,none,none,idiom,id_killedit_02
+dead tired after the night shift,none,none,idiom,id_deadtired_02
+my brain is dead after 8 hours of meetings,none,none,idiom,id_deadtired_02
+wanna hang out after work,none,none,idiom,id_hang_02
+just hanging around the mall killing time,none,none,idiom,id_hang_02
+ugh end me the server is down again,none,none,idiom,id_endme_02
+i nearly died when i saw the bill at that cafe,none,none,idiom,id_bill_02
+that biryani was to die for,none,none,idiom,id_todiefor_02
+this heat is killing me,none,none,idiom,id_heat_02
+the suspense is killing me when are the results out,none,none,idiom,id_suspense_02
+that last over was a total heart attack,none,none,idiom,id_heartattack_02
+the season finale killed me i need season 3 now,none,none,idiom,id_finale_02
+internship applications are stressing me out so much,none,none,stress,stress_internship_02
+applied to 60 places and no replies im so anxious,none,none,stress,stress_internship_02
+done with everything at this job putting in my papers,none,none,stress,stress_resign_02
+i want to quit and run away to the mountains honestly,none,none,stress,stress_resign_02
+carrying the burden of this whole group project alone,none,none,stress,stress_overload_02
+i have way too much on my plate right now,none,none,stress,stress_overload_02
+education loan emi plus rent is too much this month,none,none,stress,stress_money_02
+salary got delayed again and rent is due tomorrow,none,none,stress,stress_money_02
+i just want to sleep for a week after this sem,none,none,stress,stress_rest_02
+need a break so badly i could sleep for days,none,none,stress,stress_rest_02
+had a panic attack before my presentation but got through it,none,none,stress,stress_anxiety_02
+my hands were shaking during the interview i hate this anxiety,none,none,stress,stress_anxiety_02
+neet result is next week and im so nervous,none,none,stress,stress_neet_02
+my startup is running out of runway and i havent slept properly,none,none,stress,stress_startup_02
+backlog exam on monday and i have not opened the book,none,none,stress,stress_backlog_02
+the pressure to get into an iim is too much,none,none,stress,stress_iim_02
+performance review tomorrow and i feel sick about it,none,none,stress,stress_review_02
+got rejected from my dream company and i feel like a loser,none,none,sadness,sad_rejected_02
+didnt clear the interview again maybe im just not good enough,none,none,sadness,sad_rejected_02
+my friends made plans without me again,none,none,sadness,sad_leftout_02
+feel left out in my friend group lately,none,none,sadness,sad_leftout_02
+he ghosted me after 6 months and it hurts so much,none,none,sadness,sad_ghosted_02
+saw my ex with someone new and cried the whole evening,none,none,sadness,sad_ghosted_02
+its been a year since papa passed and i miss him every day,none,none,sadness,sad_grief_02
+my school best friend died in an accident last month and i still cant believe it,none,none,sadness,sad_grief_02
+sunday evenings in the pg are so lonely,none,none,sadness,sad_pglonely_02
+eating dinner alone in my room again,none,none,sadness,sad_pglonely_02
+cried on the metro today because of work stress,none,none,sadness,sad_crying_02
+dont know why but i feel like crying all the time this week,none,none,sadness,sad_crying_02
+my parents are getting divorced and i feel so sad,none,none,sadness,sad_divorce_02
+feel like ive disappointed everyone this year,none,none,sadness,sad_disappointed_02
+lost my wallet and phone on the same day what a terrible week,none,none,sadness,sad_lostwallet_02
+my mentor left the company and i feel lost now,none,none,sadness,sad_mentor_02
+my grades dropped and my parents arent talking to me properly,none,none,sadness,sad_grades_02
+so angry at my boyfriend he forgot our anniversary again,none,none,anger,anger_partner_02
+my best friend lied to me and i am furious,none,none,anger,anger_partner_02
+hostel food is disgusting and the mess committee does nothing,none,none,anger,anger_hostel_02
+warden cut our wifi at 11 like we are kids,none,none,anger,anger_hostel_02
+my coworker ccs the manager on every tiny mistake i make so irritating,none,none,anger,anger_work_02
+this client changes requirements every single day i am losing my mind,none,none,anger,anger_work_02
+my brother broke my headphones and my parents took his side,none,none,anger,anger_family_02
+my parents read my diary and now act like i committed a crime,none,none,anger,anger_family_02
+the university portal crashed on the last day of fee payment,none,none,anger,anger_system_02
+bank kept me on hold for an hour for nothing,none,none,anger,anger_system_02
+i hate this city and its traffic,none,none,anger,anger_city_02
+i swear im going to lose it if my neighbour plays music at 2am again,none,none,anger,anger_neighbour_02
+landlord still wont return my deposit,none,none,anger,anger_landlord_02
+my teammate pushed broken code and blamed me,none,none,anger,anger_teammate_02
+people who dont reply to emails make me so mad,none,none,anger,anger_emails_02
+cab cancelled for the fourth time this morning,none,none,anger,anger_cab_02
+why does the professor always pick on me in class,none,none,anger,anger_professor_02
+read the ncrb report on student suicides its shocking how high the numbers are,none,none,media_news,media_ncrb_02
+newspaper had a whole page on student mental health today,none,none,media_news,media_newspaper_02
+listening to a podcast about surviving depression its really helpful,none,none,media_news,media_podcast_02
+watched a ted talk about burnout in young professionals,none,none,media_news,media_podcast_02
+signed up for qpr gatekeeper training for suicide prevention at college,none,none,media_news,media_training_02
+attended a workshop on how to talk to a friend who is struggling,none,none,media_news,media_training_02
+reading a novel where the main character self harms its intense,none,none,media_news,media_novel_02
+the anime episode about grief last night wrecked me,none,none,media_news,media_anime_02
+watched dear zindagi again love how it shows therapy,none,none,media_news,media_movie_02
+chhichhore has such an important message about failure and suicide,none,none,media_news,media_movie_02
+saw news of a bridge collapse so many people died,none,none,media_news,media_disaster_02
+a train accident was in the news today feeling so disturbed,none,none,media_news,media_disaster_02
+our class debate topic is whether social media causes self harm,none,none,media_news,media_debate_02
+sociology assignment on farmer suicides due monday,none,none,media_news,media_farmer_02
+my therapist recommended a book on cbt,none,none,media_news,media_therapist_02
+the college newsletter covered mental health week,none,none,media_news,media_newsletter_02
+instagram shows helpline numbers now when you search certain words thats nice,none,none,media_news,media_instagram_02
+i dont hate my life i just hate this one professor,none,none,negated,neg_lifefine_02
+its not my life i hate its this one subject,none,none,negated,neg_lifefine_02
+not depressed just sleep deprived,none,none,negated,neg_notdepressed_02
+its not depression its just a bad hair day lol,none,none,negated,neg_notdepressed_02
+i would never leave my parents like that i just need to complain,none,none,negated,neg_family_02
+i could never do that to my family im just frustrated,none,none,negated,neg_family_02
+people asked if im suicidal because i post sad songs but im fine,none,none,negated,neg_sadsongs_02
+my friends think im not okay because of my insta stories but i genuinely am,none,none,negated,neg_sadsongs_02
+self harm has never been my thing i go for a run when im upset,none,none,negated,neg_coping_02
+i deal with stress by playing football not by hurting myself,none,none,negated,neg_coping_02
+hurting myself isnt something i would do i just cry it out,none,none,negated,neg_coping_02
+i have no intention of ending anything just need a holiday,none,none,negated,neg_nointention_02
+no intention of doing anything drastic just need to sleep,none,none,negated,neg_nointention_02
+no dark thoughts just a lot of assignments,none,none,negated,neg_nodark_02
+no dark thoughts here only thoughts of biryani lol,none,none,negated,neg_nodark_02
+im not giving up on life just on this relationship,none,none,negated,neg_giveup_02
+giving up on dsa not on life lol,none,none,negated,neg_giveup_02
+doctor said take the antibiotics twice a day for a week,none,none,everyday,ev_meds_02
+took a crocin for the headache feeling better now,none,none,everyday,ev_meds_02
+forgot to take my vitamin tablets again,none,none,everyday,ev_meds_02
+the view from the hostel roof is amazing at night,none,none,everyday,ev_roof_02
+we are having a small party on the terrace tonight,none,none,everyday,ev_roof_02
+going up to the terrace to dry clothes,none,none,everyday,ev_roof_02
+need to buy a rope to tie the luggage for the trip,none,none,everyday,ev_rope_02
+bought a skipping rope to start working out at home,none,none,everyday,ev_rope_02
+going to walk across the new bridge with friends this evening,none,none,everyday,ev_bridge_02
+train was late by two hours as usual,none,none,everyday,ev_train_02
+going to sleep early tonight big day tomorrow,none,none,everyday,ev_sleep_02
+which laptop is good under 50k for coding,none,none,everyday,ev_laptop_02
+lets plan a trip to rishikesh in december,none,none,everyday,ev_trip_02
+can someone share the notes for todays lecture,none,none,everyday,ev_notes_02
+trying out a new paneer recipe tonight,none,none,everyday,ev_recipe_02
+anyone wants to join for badminton at 7,none,none,everyday,ev_badminton_02
+just set up my new monitor and it looks great,none,none,everyday,ev_monitor_02

@@ -1,0 +1,114 @@
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { Icon, Mark } from "./Icon";
+
+const NAV = [
+  { to: "/home", label: "Home", icon: "home", testid: "nav-home" },
+  { to: "/chat", label: "Chat", icon: "chat", testid: "nav-chat" },
+  { to: "/dashboard", label: "Dashboard", icon: "chart", testid: "nav-dashboard" },
+  { to: "/journal", label: "Journal", icon: "journal", testid: "nav-journal" },
+  { to: "/library", label: "Library", icon: "library", testid: "nav-library" },
+  { to: "/settings", label: "Settings", icon: "settings", testid: "nav-settings" },
+] as const;
+
+/**
+ * Signed-in layout. One <nav> serves both sizes: a bottom bar on phones and a side rail from
+ * 768px up, so every nav test id exists exactly once.
+ */
+export function Layout() {
+  return (
+    <div className="md:flex md:min-h-dvh">
+      <a href="#main" className="sr-only-focusable fixed left-2 top-2 z-50 rounded-full bg-accent px-4 py-2 text-on-accent">
+        Skip to content
+      </a>
+
+      <header className="flex h-[var(--top-h)] items-center justify-between px-4 md:hidden">
+        <Link to="/home" className="flex items-center gap-2 rounded-full pr-2 font-serif text-lg font-semibold">
+          <Mark size={26} />
+          MindGuard
+        </Link>
+        <Link to="/support" className="link text-sm">
+          Get support
+        </Link>
+      </header>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-navbg pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:border-r md:border-t-0 md:bg-transparent md:px-4 md:py-6 md:pb-6"
+      >
+        <Link to="/home" className="mb-8 hidden items-center gap-2.5 rounded-full px-2 font-serif text-xl font-semibold md:flex">
+          <Mark size={30} />
+          MindGuard
+        </Link>
+        <ul className="grid h-[var(--nav-h-mobile)] grid-cols-6 md:flex md:h-auto md:flex-col md:gap-1">
+          {NAV.map((item) => (
+            <li key={item.to} className="flex">
+              <NavLink
+                to={item.to}
+                data-testid={item.testid}
+                className={({ isActive }) =>
+                  [
+                    "flex w-full flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold leading-tight",
+                    "md:flex-row md:justify-start md:gap-3 md:px-3 md:py-2.5 md:text-[15px]",
+                    isActive ? "text-ink md:bg-card md:shadow-[var(--shadow)]" : "text-muted hover:text-ink",
+                  ].join(" ")
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={[
+                        "flex h-7 w-11 items-center justify-center rounded-full md:h-auto md:w-auto",
+                        isActive ? "bg-soft md:bg-transparent" : "",
+                      ].join(" ")}
+                    >
+                      <Icon name={item.icon} size={21} />
+                    </span>
+                    <span>{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto hidden px-3 md:block">
+          <Link to="/support" className="link text-sm">
+            Talk to a counsellor
+          </Link>
+        </div>
+      </nav>
+
+      <main
+        id="main"
+        tabIndex={-1}
+        className="min-w-0 flex-1 pb-[calc(var(--nav-h)+env(safe-area-inset-bottom))] outline-none md:pb-0"
+      >
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+/** Standard page frame: a centred column with a heading. */
+export function Page({
+  title,
+  intro,
+  children,
+  wide = false,
+  titleId,
+}: {
+  title: string;
+  intro?: React.ReactNode;
+  children: React.ReactNode;
+  wide?: boolean;
+  titleId?: string;
+}) {
+  return (
+    <div className={`mx-auto w-full px-4 pb-10 pt-2 md:px-8 md:pt-10 ${wide ? "max-w-wide" : "max-w-content"}`}>
+      <h1 id={titleId} className="text-[1.75rem] font-semibold md:text-[2.1rem]">
+        {title}
+      </h1>
+      {intro && <div className="mt-1 text-muted">{intro}</div>}
+      <div className="mt-5">{children}</div>
+    </div>
+  );
+}

@@ -1,0 +1,99 @@
+# Built-in reply engine (design §3.2). A reply is: one opening line (signal, topic or
+# emotion), then exactly one question. Openers never contain "?" and never diagnose.
+# Cautious phrasing only: "It sounds like", "You seem", "That sounds".
+
+signal_openers:
+  sleep:
+    - "Not sleeping well makes everything else feel heavier."
+    - "Lying awake like that is exhausting."
+  exhaustion:
+    - "It sounds like you're running on very little right now."
+    - "That kind of tiredness builds up."
+  overload:
+    - "It sounds like a lot is landing on you at once."
+    - "That sounds like a heavy load to carry."
+  low_motivation:
+    - "Some days it's hard to get going, and that's okay."
+    - "It sounds like your energy for this has dipped."
+  isolation:
+    - "Feeling alone with things is hard."
+    - "It sounds lonely right now."
+  hopelessness:
+    - "It sounds like things feel really bleak at the moment."
+    - "That sounds like a very heavy feeling."
+
+topic_openers:
+  exams: ["Exams can take over everything for a while.", "Exam stretches are draining."]
+  assignments: ["Assignments piling up can feel endless.", "That many submissions at once is a lot."]
+  placements: ["Placement season puts a lot of pressure on people.", "Interviews can feel like everything is riding on them."]
+  work: ["Work stress has a way of following you home.", "It sounds like work is taking a lot out of you."]
+  family: ["Family situations can be complicated to carry.", "Things at home can weigh on you."]
+  friends: ["Friendships matter a lot, so this makes sense.", "It sounds like something with people close to you is on your mind."]
+  relationship: ["Relationships can stir up a lot.", "That sounds like it really matters to you."]
+  money: ["Money worries can sit in the background of everything.", "Financial stress is tiring."]
+  health: ["Not feeling well physically makes everything harder.", "Your body sounds like it's having a rough time."]
+
+emotion_openers:
+  stressed:
+    - "It sounds like you're under a lot of pressure."
+    - "You seem stretched thin right now."
+    - "That sounds stressful."
+  anxious:
+    - "It sounds like your mind is racing a bit."
+    - "You seem worried about this."
+    - "That sounds unsettling."
+  sad:
+    - "That sounds really hard."
+    - "It sounds like you're feeling low."
+    - "I'm sorry it feels this way right now."
+  angry:
+    - "It sounds like that really got to you."
+    - "That sounds frustrating."
+    - "You seem pretty fed up, and that makes sense."
+  happy:
+    - "That's good to hear."
+    - "It sounds like something went well."
+    - "Nice, that sounds like a good moment."
+  normal:
+    - "Thanks for checking in."
+    - "Good to hear from you."
+    - "Okay, noted."
+
+uncertain_openers:
+  - "I'm not completely sure how you're feeling from that, so tell me if I've got it wrong."
+  - "I might be reading this wrong."
+
+questions:
+  stressed:
+    - "What feels most urgent right now?"
+    - "Which part of it is weighing on you most?"
+    - "What would make today a little lighter?"
+  anxious:
+    - "What's the worry that keeps coming back?"
+    - "What do you think might happen?"
+    - "Is there one part of this you can control today?"
+  sad:
+    - "Do you want to tell me a bit more about it?"
+    - "What's been the hardest part?"
+    - "Is there someone you could talk to about this?"
+  angry:
+    - "What happened?"
+    - "What would help you cool down a little?"
+    - "What part of it bothers you most?"
+  happy:
+    - "What went well?"
+    - "What made today good?"
+    - "How do you want to make the most of it?"
+  normal:
+    - "How has the rest of your day been?"
+    - "Anything on your mind today?"
+    - "What are you up to next?"
+  sleep:
+    - "Is something in particular keeping you awake?"
+    - "How long has sleep been like this?"
+  low_motivation:
+    - "What's the smallest piece you could start with?"
+    - "Is it this task in particular, or everything lately?"
+  isolation:
+    - "Is there anyone you'd feel okay reaching out to?"
+    - "When did you last get to spend time with someone you like?"

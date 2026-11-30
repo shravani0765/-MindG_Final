@@ -1,0 +1,35 @@
+{
+  "title": "Privacy notice",
+  "summary": "MindGuard keeps your check-ins private. Here is exactly what is stored, why, and what you can do about it.",
+  "sections": [
+    {
+      "heading": "What we store",
+      "body": "Your check-in messages (encrypted), the emotion estimate and stress score for each, your daily mood entries, risk estimates, which suggestions you saw, and any crisis screens shown. For an account with email: your email and a hashed password. For an anonymous account: only a hashed recovery code. We never ask for your name, phone number or exact age."
+    },
+    {
+      "heading": "Why",
+      "body": "Only to run the features you use: replying to check-ins, showing your mood history and trends, estimating burnout risk, suggesting an activity, and showing support resources when you may need them."
+    },
+    {
+      "heading": "Who can see it",
+      "body": "Nobody else. We do not sell or share your data, and there are no advertising or analytics trackers. If you switch on AI replies, the text of your last ten messages is sent to the AI provider (Anthropic) to write each reply, with no name, email or account id. That is off unless you turn it on, and you can turn it off at any time."
+    },
+    {
+      "heading": "How long",
+      "body": "Until you delete it. You can choose automatic deletion after 30 or 90 days in Settings."
+    },
+    {
+      "heading": "Your rights",
+      "body": "You can download everything we hold about you, correct an emotion estimate, delete your history, delete your account, and withdraw consent for AI replies, all from Settings. Under India's Digital Personal Data Protection Act, 2023 you can also raise a grievance with us at the contact below."
+    },
+    {
+      "heading": "Age",
+      "body": "This version is for adults aged 18 and over."
+    },
+    {
+      "heading": "Not a medical service",
+      "body": "MindGuard is for support, not medical diagnosis. It cannot contact anyone on your behalf or respond to emergencies. If you feel unsafe, please seek immediate help."
+    }
+  ],
+  "llm_disclosure": "When AI replies are on, the text of your last ten messages, the estimated emotion and your risk level are sent to Anthropic's API to write each reply. No name, email or account id is sent. Replies are checked before you see them, and the built-in replies are used if anything fails. You can switch this off at any time."
+}

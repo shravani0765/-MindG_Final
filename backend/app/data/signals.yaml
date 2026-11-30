@@ -1,0 +1,40 @@
+# Burnout-signal lexicon (design §5.1). Patterns are Python regexes matched against
+# lowercased text with curly apostrophes straightened. Keep each list covered by tests.
+sleep:
+  - "\\b(can'?t|cannot|couldn'?t|unable to|not able to|trouble|struggling to|hard to) (fall )?(sleep|fall asleep)"
+  - "\\b(insomnia|sleepless)\\b"
+  - "\\b(no|barely any|hardly any|not enough) sleep\\b"
+  - "\\b(haven'?t|didn'?t|have not|did not) (really )?slept?\\b"
+  - "\\b(awake|up) (all|the whole) night\\b"
+  - "\\bkeep waking up\\b"
+  - "\\bslept (only |just |barely )?(\\d|one|two|three|four) (hours?|hrs?)\\b"
+  - "\\bnot sleeping\\b"
+exhaustion:
+  - "\\b(exhausted|drained|worn out|fatigued|knackered)\\b"
+  - "\\b(burnt|burned) out\\b|\\bburn ?out\\b"
+  - "\\b(so|very|really|always|constantly|extremely) tired\\b|\\btired all the time\\b"
+  - "\\bno energy\\b|\\brunning on empty\\b|\\bdead tired\\b"
+overload:
+  - "\\btoo (much|many)\\b"
+  - "\\bso (much|many) (work|to do|pressure|assignments|deadlines|tasks|exams)\\b"
+  - "\\b(overwhelm(ed|ing)?|overloaded|swamped|snowed under)\\b"
+  - "\\b(deadlines?|workload)\\b"
+  - "\\b(pressure|piling up|can'?t keep up|buried in|back to back)\\b"
+low_motivation:
+  - "\\b(don'?t|do not|didn'?t) (really )?feel like\\b"
+  - "\\b(no|zero|lost( all)?( my)?) motivation\\b|\\bunmotivated\\b|\\bdemotivated\\b"
+  - "\\b(can'?t|cannot|unable to) (focus|concentrate)\\b"
+  - "\\bprocrastinat\\w*"
+  - "\\blost (all )?interest\\b|\\bno interest\\b"
+  - "\\b(don'?t|do not) want to (study|work|do anything|get up|go)\\b"
+  - "\\bcan'?t get out of bed\\b"
+isolation:
+  - "\\blonely\\b|\\bloneliness\\b|\\bisolated\\b|\\bleft out\\b"
+  - "\\b(feel|feeling|felt|am|i'?m) (so |very |all |completely )?alone\\b|\\ball alone\\b"
+  - "\\b(no ?one|nobody) (to talk to|cares|understands|gets me|listens)\\b"
+  - "\\bno friends\\b"
+hopelessness:
+  - "\\bhopeless\\b|\\bpointless\\b|\\bworthless\\b"
+  - "\\bwhat'?s the point\\b|\\bno point\\b"
+  - "\\bnothing (will )?(ever )?(change|changes|get better|gets better|matters)\\b"
+  - "\\bno future\\b|\\bgiv(e|ing) up on (myself|everything|life)\\b"

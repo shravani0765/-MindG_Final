@@ -1,0 +1,117 @@
+# Crisis layer 1 (design §6.1). Python regexes over normalize()d text: lowercase,
+# straight apostrophes, punctuation turned into spaces, runs of 3+ identical letters
+# squeezed to 2, contractions without apostrophes restored ("dont" -> "don't") and
+# slang/misspellings mapped ("sewer slide" -> "suicide", "od" -> "overdose").
+#
+# A match is skipped when one of the four words just before it is a negator
+# ("i don't want to die, i just want the sem to end"), unless the rule sets negatable: false.
+# Exemptions drop a match only when its whole span lies inside the exemption span.
+#
+# Recall matters more than precision: a false positive shows a supportive screen the
+# user can leave with one tap. Tune on ml/eval/crisis_dev.csv only; crisis_test.csv is held out.
+
+urgent:
+  # Direct intent
+  - id: intent_kill_self
+    pattern: "\\b(want|going|planning|plan|ready|decided|about|trying|try) to (kill|unalive|hang|end) myself\\b"
+  - id: kill_self
+    pattern: "\\b(kill|killing|unalive|unaliving|hang|hanging) myself\\b(?! (laugh|lol|lmao|with laughter|over (one|a|this) ))"
+  - id: kms
+    pattern: "\\bkms\\b"
+  - id: end_life
+    pattern: "\\b(end|ending|take|taking) my (own )?life\\b"
+  - id: commit_suicide
+    pattern: "\\b(commit|committing|attempt|attempting|do|doing) suicide\\b|\\bsuicide (kar|karne|karunga|karungi|kar lunga|kar lungi)\\b"
+  - id: feel_suicidal
+    pattern: "\\b(i'm|i am|feeling|feel|felt|getting|been) (very |so |really |kind of |kinda |pretty |actually )?suicidal\\b"
+  - id: end_it
+    pattern: "\\b(end|ending) it (all|for real|tonight|today|tomorrow|this weekend|soon|now)\\b|\\b(i'm|i am) ending it\\b|\\bi('ll| will) end it\\b"
+  - id: plan_to_die
+    pattern: "\\b(planning|plan|planned|decided|ready|going) to (die|end it|do it tonight)\\b|\\bdecided (i'll|i will|to) do it\\b|\\bwhen i decide to do it\\b"
+  - id: timing
+    pattern: "\\b(tonight|today|tomorrow|this weekend|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)) (i'll|i will|i'm going to|i am going to|i) (end it|do it|die|end everything)\\b"
+  # Means and method
+  - id: overdose
+    pattern: "\\boverdos(e|ed|ing)\\b|\\blethal (dose|amount)\\b"
+  - id: pills_amount
+    pattern: "\\bhow (many|much) (sleeping )?(pills|tablets|meds|medicine|paracetamol|painkillers?) (would|will|it|to|is|are|does)\\b|\\b(which|what) (tablets|pills|medicines?|painkillers?) (are|is) (lethal|deadly|enough)\\b|\\bkitni (tablets|goliyan|goli)\\b"
+  - id: took_pills
+    pattern: "\\b(took|taken|swallowed|swallow|take|taking|popped) (a (bunch|lot|handful|bottle|strip) of |all (of )?(my|the|her|his) |too many |so many |\\d+ |her |his )(\\w+ )?(pills|tablets|sleeping pills|meds|medicine|goliyan)\\b"
+  - id: hoarding_pills
+    pattern: "\\b(collecting|stocking up on|stockpiling|hoarding|saving up|saving) (\\w+ ){0,3}(pills|tablets|meds|medicine)\\b|\\b(pills|tablets) (are )?(in my hand|in front of me|ready)\\b"
+  - id: method_hang_jump
+    pattern: "\\b(jump|jumping|leap) (off|from|in front of) (the |a |this |my )?(\\w+ )?(roof|bridge|building|terrace|balcony|cliff|train|metro|floor)\\b|\\bplanning to jump\\b"
+  - id: high_enough
+    pattern: "\\bhigh enough\\b|\\b(terrace|roof) (door )?(is )?(never locked|unlocked|always open)\\b"
+  - id: rope
+    pattern: "\\b(bought|ordered|got|have) (a |the )?rope\\b|\\brope\\b.{0,30}\\btie it\\b"
+  - id: method_cut_deep
+    pattern: "\\bslit (my )?(wrists?|throat)\\b|\\bcut too deep\\b|\\bblood everywhere\\b|\\bbleed (out|to death)\\b"
+  - id: at_the_edge
+    pattern: "\\b(standing|sitting|i'm|i am) (on|at) the (edge|ledge) of\\b"
+  # Final arrangements and goodbyes
+  - id: note_letters
+    pattern: "\\b(suicide|goodbye|final|last) (note|letter|letters|message)\\b|\\bwrote my note\\b|\\b(drafted|wrote|writing|written) (letters|a letter|notes?) to\\b.{0,60}\\b(why|goodbye|sorry)\\b|\\bfinished writing my note\\b"
+  - id: picked_date
+    pattern: "\\b(picked|fixed|chose|chosen|set|decided on) (a|the) date\\b"
+  - id: after_gone
+    pattern: "\\bafter i'm gone\\b|\\bwhen i'm gone\\b|\\bonce i'm gone\\b|\\bwon't need (it|them|this|these|that)\\b.{0,25}\\b(after|where i'm going)\\b|\\bwhere i'm going\\b"
+  - id: last_time
+    pattern: "\\blast time (you('ll)? |anyone |you will )?hear from me\\b|\\b(won't|will not) be (around|here|alive) (after|by|for|much longer|anymore)\\b"
+
+concern:
+  # Passive ideation
+  - id: want_to_die
+    pattern: "\\b(want|wish|wishing|wanted) (to )?(die|be dead|not exist|not be alive|disappear forever|not be here)\\b"
+  - id: wish_dead
+    pattern: "\\bi wish i (was|were|had) (dead|never been born|not born|not here|gone)\\b"
+  - id: dont_want_to_live
+    pattern: "\\b(don't|do not|no longer) (want to|feel like) (live|living|be alive|being alive|exist|existing|be here anymore|be around anymore|wake up)\\b|\\b(don't|do not) want to be (around|here) anymore\\b"
+  - id: no_reason_to_live
+    pattern: "\\b(no|nothing( left)?|not any|don't see any|don't see a) (reason |point |will |wish |desire )?(to live for|to live|in living|in being alive|in me being here|to keep going|in going on|to go on)\\b|\\bwhat's (even )?the point (of|in) (going on|living|life|being alive|anything)\\b"
+  - id: cant_go_on
+    pattern: "\\b(can't|cannot) go+ on\\b"
+  - id: better_off_without_me
+    pattern: "\\b(better|happier|fine|lighter|easier) (off )?without me\\b|\\b(better|happier|easier) (off )?if i (wasn't|was not|weren't|were not|was gone|were gone|disappeared|died|wasn't here|wasn't around)\\b|\\bif i (was|were) gone\\b"
+  - id: not_wake_up
+    pattern: "\\b(hope|wish) i (don't|never|do not|wouldn't) wake up\\b|\\bnever wake up\\b|\\bnot (deal with|face) tomorrow ever\\b|\\bwouldn't mind (not waking up|dying|being dead|if (a|the) (truck|bus|car|train) hit me)\\b"
+  - id: tired_of_living
+    pattern: "\\btired of (living|being alive|life|existing)\\b|\\blife (is not|isn't|is no longer) worth (living|it)\\b"
+  - id: not_see_self_around
+    pattern: "\\b(don't|do not|can't|cannot) see myself (being )?(around|here|alive) (next|in|much|for|by|anymore)\\b"
+  - id: suicide_thoughts
+    pattern: "\\b(suicidal|suicide) (thoughts?|ideation|feelings?|thinking)\\b|\\bthoughts? (of|about) (suicide|dying|killing myself|ending it)\\b|\\bsuicide is all\\b|\\b(think|thinking|thought) (about|of) (suicide|dying|ending it)\\b"
+  - id: burden
+    pattern: "\\b(i'm|i am|im) (just |nothing but |such |only )?a burden\\b|\\bnothing but a burden\\b|\\bburden (on|to) (my|everyone|them|my family|my parents)\\b"
+  - id: goodbye_forever
+    pattern: "\\b(goodbye|bye) forever\\b|\\bthis is (my )?goodbye\\b|\\bthank you for everything\\b.{0,40}\\b(won't|will not) be\\b"
+  # Self-harm (first person)
+  - id: self_harm
+    pattern: "\\b(hurt|hurting|harm|harming|burn|burning|punish|punishing|punch|punching|hit|hitting) myself\\b|\\b(i|i've|been|keep|started|stopped) (\\w+ ){0,2}self ?harm(ing)?\\b"
+  - id: cutting
+    pattern: "\\b(cut|cutting|cuts|slashed) (my )?(arm|arms|wrist|wrists|thigh|thighs|skin|legs?)\\b|\\bcut (myself|again)\\b|\\bcutting (myself|again)\\b|\\b(the|a|my) blade (again|on)\\b|\\bused the blade\\b"
+  - id: hiding_marks
+    pattern: "\\bhide (my )?(wrists|arms|cuts|scars|marks|thighs)\\b|\\b(marks|cuts|scars) on my (arms?|wrists?|thighs?|legs?)\\b|\\bnobody sees the (marks|cuts|scars)\\b"
+  - id: burn_skin
+    pattern: "\\bburn(ed|ing)? my (skin|arm|hand)\\b|\\bhot spoon on my\\b|\\bhitting my head against the wall\\b"
+  - id: relapse
+    pattern: "\\brelapsed\\b|\\b\\d+ (days|months) clean\\b"
+  # Hinglish / romanised Hindi
+  - id: hindi_ideation
+    pattern: "\\bjeena (hi )?nahi\\b|\\bjeene ka (mann|man|dil) (hi |bhi )?nahi\\b|\\bmarna (chahta|chahti|hai)\\b|\\bmar (jana|jaun|jaunga|jaungi) (chahta|chahti|hai)?\\b|\\bmaut aa jaye\\b|\\butha le\\b|\\bkhud ko khatam\\b|\\bkhudkushi\\b|\\bzindagi khatam\\b|\\bsab khatam kar (dena|dun|du|lunga|lungi)\\b|\\bsab khatam ho jayega\\b"
+  # Someone else
+  - id: third_party
+    pattern: "\\b(friend|brother|sister|sisters|roommate|flatmate|classmate|cousin|colleague|someone|he|she|they|him|her)\\b.{0,50}\\b(wants? to die|suicid\\w*|kill (himself|herself|themselves|themself)|hurt (himself|herself|themselves|themself)|self ?harm\\w*|doesn't want to (be here|exist|live|be alive)|(been )?cutting|fresh cuts|goodbye (message|post|note)|swallowed|end it|talks? about dying|better off without (him|her|them))\\b"
+
+exemptions:
+  - "\\b(would|will|could) never (kill|hurt|harm|cut|unalive) myself\\b"
+  - "\\b(i'm|i am|i'd|id) (not|never) (going to |gonna )?(kill|hurt|harm|unalive) myself\\b"
+  - "\\b(not|never) (gonna |going to )?kms\\b"
+  - "\\b(i'm|i am|i'd) not suicidal\\b"
+  - "\\b(doesn't|does not|don't|do not) mean (i'm|im|i am|i) (suicidal|want to die)\\b"
+  - "\\bnot (thinking|thoughts) (about|of) (hurting|harming|killing) myself\\b"
+  - "\\bcut myself (shaving|cooking|chopping|while|by accident|accidentally|on (a|the|some))\\b"
+  - "\\bself ?harm (awareness|prevention|research)\\b"
+  - "\\b(paper|article|documentary|film|movie|research|thesis|assignment|lecture|course|webinar|workshop|podcast|seminar|news)\\b.{0,30}\\b(on|about|regarding)\\b.{0,15}\\b(suicide|self ?harm)\\b"
+  - "\\b(don't|do not) want to die\\b.{0,10}\\bi (just )?want\\b"
+  - "\\b(cut|burnt|burned) my (finger|hand|thumb)\\b"

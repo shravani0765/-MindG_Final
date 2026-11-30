@@ -1,0 +1,164 @@
+// Types for the API contract in docs/plan.md ("API response shapes").
+
+export const EMOTION_LABELS = ["happy", "sad", "angry", "anxious", "stressed", "normal"] as const;
+export type EmotionLabel = (typeof EMOTION_LABELS)[number];
+
+export type RiskLevel = "Low" | "Medium" | "High";
+export type CrisisLevel = "none" | "concern" | "urgent";
+export type Theme = "calm" | "focus" | "night";
+
+export interface Emotion {
+  label: EmotionLabel;
+  confidence: number;
+  probs: Partial<Record<EmotionLabel, number>>;
+}
+
+export interface Message {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  created_at: string;
+  emotion: Emotion | null;
+  user_label: EmotionLabel | null;
+  stress: number | null;
+  signals: string[];
+  crisis_level: CrisisLevel | null;
+  provider: "builtin" | "claude" | null;
+  kind: "reply" | "crisis" | "support" | "check" | null;
+}
+
+export interface Risk {
+  level: RiskLevel;
+  insufficient: boolean;
+  reason: string;
+  factors: string[];
+  date: string;
+}
+
+export interface Resource {
+  name: string;
+  phone: string | null;
+  tel: string | null;
+  alt_phone: string | null;
+  hours: string | null;
+  languages: string | null;
+  kind: "helpline" | "emergency" | "directory" | string;
+  whatsapp: string | null;
+  url: string | null;
+  source_url?: string | null;
+  verified_on: string;
+}
+
+export type RecStatus = "shown" | "accepted" | "dismissed" | "completed";
+
+export interface Recommendation {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  content_id: string | null;
+  status: RecStatus;
+}
+
+export interface CrisisPayload {
+  /** "screen": open the full crisis screen; "check": ask the direct check-in question first. */
+  tier?: "screen" | "check";
+  level: Exclude<CrisisLevel, "none">;
+  country: string;
+  resources: Resource[];
+}
+
+export interface ChatTurn {
+  message: Message;
+  reply: Message;
+  crisis: CrisisPayload | null;
+  recommendation: Recommendation | null;
+  comedy_offer: Recommendation | null;
+  counsellor: boolean;
+  risk: Risk;
+}
+
+export interface Settings {
+  theme: Theme;
+  country: string;
+  timezone: string;
+  content_prefs: string[];
+  llm_opt_in: boolean;
+  retention_days: 30 | 90 | null;
+  camera_permission: boolean;
+  mic_permission: boolean;
+}
+
+export interface Consent {
+  version: string;
+  purposes: string[];
+  granted_at: string;
+  withdrawn_at?: string | null;
+}
+
+export interface Me {
+  id: string;
+  email: string | null;
+  display_name: string | null;
+  anonymous: boolean;
+  settings: Settings;
+  consents: Consent[];
+  llm_available: boolean;
+}
+
+export interface Meta {
+  disclaimer: string;
+  consent_version: string;
+  countries: Record<string, string>;
+  llm_available: boolean;
+  emotion_model?: string;
+  demo_mode?: boolean;
+}
+
+export interface PrivacyNotice {
+  title: string;
+  summary: string;
+  sections: { heading: string; body: string }[];
+  llm_disclosure: string;
+  version: string;
+  grievance_contact: string;
+}
+
+export interface MoodDay {
+  date: string;
+  mood: EmotionLabel | null;
+  stress: number | null;
+  sleep_hours: number | null;
+  checkins: number;
+  signals?: string[];
+}
+
+export interface Streak {
+  current: number;
+  best: number;
+}
+
+export type ContentType =
+  | "quote"
+  | "joke"
+  | "exercise"
+  | "story"
+  | "comedy_clip"
+  | "motivational_clip"
+  | "short_film"
+  | string;
+
+export interface ContentItem {
+  id: string;
+  type: ContentType;
+  title: string;
+  body: string | null;
+  url: string | null;
+  tags: string[];
+  duration_sec: number | null;
+  license: string | null;
+  source_url: string | null;
+  attribution: string | null;
+}
+
+export const VIDEO_TYPES = new Set(["comedy_clip", "motivational_clip", "short_film"]);

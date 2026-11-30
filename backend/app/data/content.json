@@ -1,0 +1,1006 @@
+{
+  "items": [
+    {
+      "id": "ex-breathing",
+      "type": "exercise",
+      "title": "Two minutes of slow breathing",
+      "body": "Breathe in through your nose for 4 seconds, then out slowly for 6. Follow the circle for two minutes. If counting feels like work, just make each breath out a little longer than the breath in.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 120,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-grounding",
+      "type": "exercise",
+      "title": "5-4-3-2-1 grounding",
+      "body": "Look around and name 5 things you can see, 4 things you can feel, 3 things you can hear, 2 things you can smell and 1 thing you can taste. Go slowly; there is no wrong answer.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 180,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-sleep",
+      "type": "exercise",
+      "title": "Wind down for sleep",
+      "body": "Dim the screen and put the phone face down after this. Breathe out slowly a few times. Tense your shoulders for five seconds, then let them drop. Do the same with your hands and your jaw. If a worry comes up, note it for tomorrow; it will still be there in the morning, and you can deal with it then.",
+      "tags": [
+        "sleep",
+        "calm"
+      ],
+      "duration_sec": 300,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-body-scan",
+      "type": "exercise",
+      "title": "Three-minute body scan",
+      "body": "Sit or lie comfortably. Move your attention slowly from the top of your head to your feet, noticing each area without trying to change it. When your mind wanders, come back to where you left off.",
+      "tags": [
+        "calm",
+        "sleep"
+      ],
+      "duration_sec": 180,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-cooldown",
+      "type": "exercise",
+      "title": "Cool down",
+      "body": "Breathe out slowly, longer than you breathe in, five times. If you can, step away and walk for five minutes before you reply to anyone or decide anything.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 300,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-two-minute-start",
+      "type": "exercise",
+      "title": "The two-minute start",
+      "body": "Pick the smallest possible piece of the task (open the file, write one line, read one page) and do only that for two minutes. You are allowed to stop after two minutes. Often you will not want to.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": 120,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-journal",
+      "type": "exercise",
+      "title": "Write it down",
+      "body": "Write three lines: what happened, how it felt, and one thing you need right now. Nobody else will read it.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 300,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-reach-out",
+      "type": "exercise",
+      "title": "Reach out to someone",
+      "body": "Think of one person you feel safe with: a friend, a sibling, a parent, a mentor. Send them a short message, even just 'Can we talk later?'. You do not have to explain everything.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 120,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-rest",
+      "type": "exercise",
+      "title": "Take a real break",
+      "body": "Step away from work or study for at least 20 minutes: eat something, drink water, get some daylight or rest. If the strain keeps building over days, talking to a counsellor or someone you trust can really help.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 1200,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "story-night-train",
+      "type": "story",
+      "title": "The slow night train",
+      "body": "You are on a slow train at night. The carriage is warm and quiet, and the seat is soft. Outside, small station lights pass by, one, then another, then a long stretch of dark fields. The wheels keep a steady rhythm. Nobody needs anything from you here. A conductor walks past and dims the lights a little more. Somewhere far away a dog barks once and is quiet. You notice your shoulders are lower than they were. The train will keep going all night, and you do not have to stay awake to make it arrive.",
+      "tags": [
+        "sleep",
+        "calm"
+      ],
+      "duration_sec": 240,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-01",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "One task at a time is still progress.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-02",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You do not have to finish today. You only have to start.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-03",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Rest is part of the work, not a break from it.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-04",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "A bad day is a day, not a verdict.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-05",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Small steps count, even when nobody sees them.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-06",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You have handled hard weeks before.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-07",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Done is kinder than perfect.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-08",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "It is okay to ask for help. That is how most things get done.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-09",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Your worth is not your marks or your appraisal.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-10",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Breathe out. Then pick the next small thing.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-11",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Some days the win is getting through the day.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-12",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You can be tired and still be doing well.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-13",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Comparison steals energy you could spend on yourself.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-14",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Progress is often quiet. Keep going.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-15",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You are allowed to change the plan.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-16",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Today's effort is enough for today.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-17",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Hard things get smaller when you break them into pieces.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-18",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "A short walk can change the shape of a day.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-19",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Mistakes mean you are trying.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-20",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Be as patient with yourself as you would be with a friend.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-21",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You do not need to feel motivated to begin.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-22",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "The deadline matters. So do you.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-23",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Learning slowly is still learning.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-24",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Every expert was once a beginner who kept going.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-25",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Water, food, sleep: look after the basics first.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-26",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You are more than this one exam.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-27",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Let today be enough.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-28",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You can come back to it after a break. It will wait.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-29",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Asking a question is not a weakness. It is a shortcut.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-30",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Slow down the breath, and the thoughts usually follow.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-seneca-13",
+      "type": "quote",
+      "title": "Seneca",
+      "body": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.",
+      "tags": [
+        "motivation",
+        "calm"
+      ],
+      "duration_sec": null,
+      "license": "Public domain",
+      "source_url": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_13",
+      "attribution": "Seneca, Moral Letters to Lucilius, Letter 13 (tr. R. M. Gummere, 1917)",
+      "url": null
+    },
+    {
+      "id": "joke-01",
+      "type": "joke",
+      "title": "College humour",
+      "body": "My lab partner and I agreed to split the work fifty-fifty. I did the experiment; he did the panicking.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-02",
+      "type": "joke",
+      "title": "College humour",
+      "body": "I told my notes we'd meet again before the exam. They said, 'You always say that.'",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-03",
+      "type": "joke",
+      "title": "College humour",
+      "body": "The library is so quiet I can hear my deadlines approaching.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-04",
+      "type": "joke",
+      "title": "College humour",
+      "body": "My study plan has three steps: make a study plan, colour-code the study plan, admire the study plan.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-05",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "My laptop and I have a deal: it updates at the worst possible moment, and I pretend that was my plan.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-06",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "I was going to organise my inbox, but it looked so peaceful in its chaos.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-07",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "The meeting could have been an email. The email could have been a nod.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-08",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "Someone asked me to think outside the box. I'm still looking for the box.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-09",
+      "type": "joke",
+      "title": "Pets humour",
+      "body": "My cat sat on my keyboard and sent a better reply than I had drafted.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-10",
+      "type": "joke",
+      "title": "Pets humour",
+      "body": "Dogs hear their name and run over joyfully. I hear mine in a meeting and freeze.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-11",
+      "type": "joke",
+      "title": "Pets humour",
+      "body": "My parrot learned the phone ringtone. Now nobody in the house answers anything.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-12",
+      "type": "joke",
+      "title": "Everyday humour",
+      "body": "I bought a plant to feel responsible. Now the plant and I check on each other.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-13",
+      "type": "joke",
+      "title": "Everyday humour",
+      "body": "I set an alarm called 'Go to bed'. It keeps going off while I'm still watching 'one more episode'.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-14",
+      "type": "joke",
+      "title": "Everyday humour",
+      "body": "Autocorrect changed 'on my way' to 'on my wax'. Technically, also true after this week.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "vid-llama-drama",
+      "type": "comedy_clip",
+      "title": "Caminandes 1: Llama Drama",
+      "body": "Koro the llama has trouble crossing an apparently empty road in Patagonia, a problem an armadillo does not share.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d0/Caminandes-_Llama_Drama_-_Short_Movie.ogv/Caminandes-_Llama_Drama_-_Short_Movie.ogv.480p.vp9.webm",
+      "tags": [
+        "comedy",
+        "animals"
+      ],
+      "duration_sec": 90,
+      "license": "CC BY 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Caminandes-_Llama_Drama_-_Short_Movie.ogv",
+      "attribution": "Caminandes 1: Llama Drama by Pablo Vazquez, Beorn Leonard and Francesco Siddi; music and sound by Jan Morgenstern (CC BY 3.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-gran-dillama",
+      "type": "short_film",
+      "title": "Caminandes 2: Gran Dillama",
+      "body": "Koro the llama looks for food on the other side of an electric fence and takes a cue from an armadillo.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm/Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm.480p.vp9.webm",
+      "tags": [
+        "comedy",
+        "animals"
+      ],
+      "duration_sec": 146,
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm",
+      "attribution": "Caminandes 2: Gran Dillama, produced by Pablo Vazquez, Beorn Leonard and Francesco Siddi, soundtrack by Jan Morgenstern, Blender Institute; (CC) caminandes.com (CC BY-SA 3.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-llamigos",
+      "type": "short_film",
+      "title": "Caminandes 3: Llamigos",
+      "body": "During a Patagonian winter, Koro the llama and Oti, a young penguin, compete over the last red berries.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm",
+      "tags": [
+        "comedy",
+        "animals"
+      ],
+      "duration_sec": 150,
+      "license": "CC BY 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm",
+      "attribution": "Blender: Caminandes 3: Llamigos, directed by Pablo Vazquez, Blender Institute (CC BY 3.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-wing-it",
+      "type": "short_film",
+      "title": "WING IT!",
+      "body": "An uptight engineer gets an unwelcome visit from an eager would-be pilot, and both end up launched into the air in an out-of-control space shuttle.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm/WING_IT%21_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": 238,
+      "license": "CC BY 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:WING_IT!_-_Blender_Open_Movie-full_movie.webm",
+      "attribution": "WING IT!, Blender Studio (CC BY 4.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-daily-dweebs",
+      "type": "comedy_clip",
+      "title": "The Daily Dweebs",
+      "body": "A one-minute animation of a small dog going through a rollercoaster of emotions.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b2/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm",
+      "tags": [
+        "comedy",
+        "animals"
+      ],
+      "duration_sec": 60,
+      "license": "CC BY 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm",
+      "attribution": "The Daily Dweebs, Blender Foundation (CC BY 4.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-cat-in-box",
+      "type": "comedy_clip",
+      "title": "Lotti the cat plays in a box",
+      "body": "A cat named Lotti plays inside a cardboard box in Kluse, Germany.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/Kluse_-_Lotti_playing_in_a_box_v_01_ies.webm/Kluse_-_Lotti_playing_in_a_box_v_01_ies.webm.480p.vp9.webm",
+      "tags": [
+        "comedy",
+        "animals"
+      ],
+      "duration_sec": 75,
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kluse_-_Lotti_playing_in_a_box_v_01_ies.webm",
+      "attribution": "Frank Vincentz, Kluse - Lotti playing in a box (CC BY-SA 3.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-otter-pebble",
+      "type": "comedy_clip",
+      "title": "Otter playing with a pebble",
+      "body": "An Asian small-clawed otter at Wellington Zoo in New Zealand plays with a pebble.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Asian_small-clawed_otter_playing_with_rock.webm/Asian_small-clawed_otter_playing_with_rock.webm.480p.vp9.webm",
+      "tags": [
+        "comedy",
+        "animals"
+      ],
+      "duration_sec": 36,
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Asian_small-clawed_otter_playing_with_rock.webm",
+      "attribution": "Grendelkhan, Asian small-clawed otter playing with rock (CC BY-SA 3.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-perseverance-landing",
+      "type": "motivational_clip",
+      "title": "Perseverance rover lands on Mars",
+      "body": "Camera footage from NASA's Perseverance rover as it descends and lands in Mars' Jezero Crater on 18 February 2021, with mission control call-outs.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0d/Perseverance_Rover%27s_Descent_and_Touchdown_on_Mars_Onboard_Camera_Views_.webm/Perseverance_Rover%27s_Descent_and_Touchdown_on_Mars_Onboard_Camera_Views_.webm.480p.vp9.webm",
+      "tags": [
+        "motivation",
+        "perseverance"
+      ],
+      "duration_sec": 205,
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Perseverance_Rover%27s_Descent_and_Touchdown_on_Mars_Onboard_Camera_Views_.webm",
+      "attribution": "NASA/JPL-Caltech (public domain), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-artemis-launch",
+      "type": "motivational_clip",
+      "title": "Artemis I launch in slow motion",
+      "body": "Slow-motion footage of NASA's Artemis I rocket lifting off from Kennedy Space Center on 16 November 2022, filmed from the NASA Causeway.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a3/Artemis_I_Launch_from_NASA_Causeway_%28Slo_Mo%29_%28GX010506%29.webm/Artemis_I_Launch_from_NASA_Causeway_%28Slo_Mo%29_%28GX010506%29.webm.480p.vp9.webm",
+      "tags": [
+        "motivation",
+        "perseverance"
+      ],
+      "duration_sec": 116,
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Artemis_I_Launch_from_NASA_Causeway_(Slo_Mo)_(GX010506).webm",
+      "attribution": "NASA Marshall Space Flight Center (public domain), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-earth-flyover",
+      "type": "motivational_clip",
+      "title": "Earth flyover from the space station",
+      "body": "A time-lapse by NASA astronaut Nick Hague that compresses a 30-minute space station pass over a cloudy Earth, from the Pacific to the Atlantic, into about a minute.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm/Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm.480p.vp9.webm",
+      "tags": [
+        "calm",
+        "nature"
+      ],
+      "duration_sec": 58,
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm",
+      "attribution": "NASA, time-lapse by astronaut Nick Hague (public domain), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-earth-illuminated",
+      "type": "motivational_clip",
+      "title": "Earth Illuminated: ISS time-lapse",
+      "body": "Time-lapse photography from the International Space Station showing cities, aurora and lightning seen from orbit.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/16/Earth_Illuminated-_ISS_Time-lapse_Photography.webm/Earth_Illuminated-_ISS_Time-lapse_Photography.webm.480p.vp9.webm",
+      "tags": [
+        "calm",
+        "motivation",
+        "nature"
+      ],
+      "duration_sec": 171,
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Earth_Illuminated-_ISS_Time-lapse_Photography.webm",
+      "attribution": "NASA Johnson Space Center (public domain), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-aurora-from-space",
+      "type": "motivational_clip",
+      "title": "Aurora seen from space",
+      "body": "A time-lapse from the International Space Station, captured on 25 June 2017, of the Aurora Australis as the station flew from south of Australia toward the southern Pacific.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/22/Gazing_at_Earth%27s_Light_Show_from_Space.webm/Gazing_at_Earth%27s_Light_Show_from_Space.webm.480p.vp9.webm",
+      "tags": [
+        "calm",
+        "sleep",
+        "nature"
+      ],
+      "duration_sec": 37,
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gazing_at_Earth%27s_Light_Show_from_Space.webm",
+      "attribution": "NASA Johnson Space Center, Expedition 52 imagery (public domain), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-grand-canyon-clouds",
+      "type": "motivational_clip",
+      "title": "Clouds over the Grand Canyon",
+      "body": "A time-lapse of clouds passing over the Grand Canyon, recorded from Yaki Point on the South Rim on 2 June 2013.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5d/Grand_Canyon_National_Park_timelapse_from_Yaki_Point.webm/Grand_Canyon_National_Park_timelapse_from_Yaki_Point.webm.480p.vp9.webm",
+      "tags": [
+        "calm",
+        "nature"
+      ],
+      "duration_sec": 45,
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_National_Park_timelapse_from_Yaki_Point.webm",
+      "attribution": "Grand Canyon National Park Service (public domain; the Flickr original is also marked CC BY 2.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-new-mexico-clouds",
+      "type": "motivational_clip",
+      "title": "Cloud time-lapse in New Mexico",
+      "body": "A silent time-lapse of clouds over the Jemez Mountains, filmed looking north from Placitas, New Mexico.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/Cloud_timelapse_in_New_Mexico.webm/Cloud_timelapse_in_New_Mexico.webm.480p.vp9.webm",
+      "tags": [
+        "calm",
+        "sleep",
+        "nature"
+      ],
+      "duration_sec": 79,
+      "license": "CC BY 2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cloud_timelapse_in_New_Mexico.webm",
+      "attribution": "John Fowler, Cloud timelapse in New Mexico (CC BY 2.0), via Wikimedia Commons"
+    },
+    {
+      "id": "vid-sunrise-timelapse",
+      "type": "motivational_clip",
+      "title": "Sunrise time-lapse",
+      "body": "An early-morning time-lapse of an amber sun rising over trees.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a7/Beachfront_-_Sunrise.webm/Beachfront_-_Sunrise.webm.480p.vp9.webm",
+      "tags": [
+        "calm",
+        "motivation",
+        "nature"
+      ],
+      "duration_sec": 70,
+      "license": "CC BY 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Beachfront_-_Sunrise.webm",
+      "attribution": "Beachfront (www.beachfrontbroll.com), Sunrise (CC BY 3.0), via Wikimedia Commons"
+    }
+  ]
+}

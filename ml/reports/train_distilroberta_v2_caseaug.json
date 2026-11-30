@@ -1,0 +1,142 @@
+{
+  "args": {
+    "run": "distilroberta_v2_caseaug",
+    "model": "distilroberta-base",
+    "epochs": "2.0",
+    "lr": "3e-05",
+    "batch_size": "32",
+    "max_length": "128",
+    "warmup": "0.06",
+    "weight_decay": "0.01",
+    "evals_per_epoch": "3",
+    "case_aug": "0.5",
+    "class_weight_power": "1.0",
+    "out": "None",
+    "max_steps": "0"
+  },
+  "device": "mps",
+  "train_counts": {
+    "happy": 16388,
+    "sad": 9067,
+    "angry": 7625,
+    "anxious": 4530,
+    "stressed": 3877,
+    "normal": 6400
+  },
+  "class_weights": {
+    "happy": 0.487,
+    "sad": 0.8802,
+    "angry": 1.0467,
+    "anxious": 1.7618,
+    "stressed": 2.0586,
+    "normal": 1.2471
+  },
+  "steps_per_epoch": 1497,
+  "total_steps": 2994,
+  "evals": [
+    {
+      "step": 499,
+      "epoch": 0.333,
+      "val_macro_f1": 0.7793,
+      "val_acc": 0.797,
+      "val_f1": {
+        "happy": 0.8816,
+        "sad": 0.8102,
+        "angry": 0.7055,
+        "anxious": 0.7811,
+        "stressed": 0.8047,
+        "normal": 0.6927
+      },
+      "elapsed_min": 4.78
+    },
+    {
+      "step": 998,
+      "epoch": 0.667,
+      "val_macro_f1": 0.8054,
+      "val_acc": 0.8211,
+      "val_f1": {
+        "happy": 0.899,
+        "sad": 0.8341,
+        "angry": 0.7472,
+        "anxious": 0.8137,
+        "stressed": 0.8382,
+        "normal": 0.7002
+      },
+      "elapsed_min": 10.33
+    },
+    {
+      "step": 1497,
+      "epoch": 1.0,
+      "val_macro_f1": 0.8198,
+      "val_acc": 0.8326,
+      "val_f1": {
+        "happy": 0.9008,
+        "sad": 0.8533,
+        "angry": 0.7644,
+        "anxious": 0.8268,
+        "stressed": 0.8629,
+        "normal": 0.7103
+      },
+      "elapsed_min": 16.48
+    },
+    {
+      "step": 1996,
+      "epoch": 1.333,
+      "val_macro_f1": 0.8102,
+      "val_acc": 0.8281,
+      "val_f1": {
+        "happy": 0.9059,
+        "sad": 0.8432,
+        "angry": 0.7708,
+        "anxious": 0.7693,
+        "stressed": 0.86,
+        "normal": 0.7118
+      },
+      "elapsed_min": 23.49
+    },
+    {
+      "step": 2495,
+      "epoch": 1.667,
+      "val_macro_f1": 0.8275,
+      "val_acc": 0.8421,
+      "val_f1": {
+        "happy": 0.9084,
+        "sad": 0.8606,
+        "angry": 0.7877,
+        "anxious": 0.8138,
+        "stressed": 0.8737,
+        "normal": 0.7208
+      },
+      "elapsed_min": 30.25
+    },
+    {
+      "step": 2994,
+      "epoch": 2.0,
+      "val_macro_f1": 0.8275,
+      "val_acc": 0.8428,
+      "val_f1": {
+        "happy": 0.9119,
+        "sad": 0.8562,
+        "angry": 0.7811,
+        "anxious": 0.8276,
+        "stressed": 0.8645,
+        "normal": 0.7235
+      },
+      "elapsed_min": 36.92
+    }
+  ],
+  "best_step": 2495,
+  "best_val_macro_f1": 0.8275,
+  "train_minutes": 36.92,
+  "calibration": {
+    "temperature": 1.1743,
+    "val_nll_t1": 0.4655,
+    "val_ece_t1": 0.0464,
+    "val_nll_t": 0.456,
+    "val_ece_t": 0.023,
+    "best_step": 2495,
+    "best_val_macro_f1": 0.8275,
+    "base_model": "distilroberta-base",
+    "max_length": 128
+  }
+}

@@ -1,0 +1,138 @@
+"""Request models. Responses are plain dicts shaped per docs/plan.md "API response shapes"."""
+
+import re
+from datetime import date
+from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import BaseModel, Field, field_validator
+
+from app.services.emotion import LABELS
+
+MAX_MESSAGE_CHARS = 2000
+EmotionLabel = Literal["happy", "sad", "angry", "anxious", "stressed", "normal"]
+assert set(EmotionLabel.__args__) == set(LABELS)  # type: ignore[attr-defined]
+
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _valid_tz(v: str | None) -> str | None:
+    if v is None:
+        return v
+    try:
+        ZoneInfo(v)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise ValueError("Unknown time zone")
+    return v
+
+
+def _valid_country(v: str | None) -> str | None:
+    if v is None:
+        return v
+    if not re.fullmatch(r"[A-Za-z]{2}", v):
+        raise ValueError("Country must be a 2-letter code")
+    return v.upper()
+
+
+class _Onboarding(BaseModel):
+    age_confirmed: bool
+    consent_version: str
+    llm_consent: bool = False
+    timezone: str | None = None
+    country: str | None = None
+
+    @field_validator("timezone")
+    @classmethod
+    def _tz(cls, v: str | None) -> str | None:
+        return _valid_tz(v)
+
+    @field_validator("country")
+    @classmethod
+    def _cc(cls, v: str | None) -> str | None:
+        return _valid_country(v)
+
+
+class RegisterIn(_Onboarding):
+    email: str = Field(max_length=320)
+    password: str = Field(min_length=8, max_length=200)
+    display_name: str | None = Field(default=None, max_length=80)
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        v = v.strip().lower()
+        if not _EMAIL.match(v):
+            raise ValueError("Enter a valid email address")
+        return v
+
+
+class AnonymousIn(_Onboarding):
+    pass
+
+
+class LoginIn(BaseModel):
+    email: str | None = None
+    password: str | None = None
+    recovery_code: str | None = None
+
+
+class SettingsPatch(BaseModel):
+    theme: Literal["calm", "focus", "night"] | None = None
+    country: str | None = None
+    timezone: str | None = None
+    content_prefs: list[Literal["motivation", "comedy", "calm", "sleep"]] | None = None
+    llm_opt_in: bool | None = None
+    retention_days: Literal[30, 90] | None = None  # explicit null = keep until deleted
+    display_name: str | None = Field(default=None, max_length=80)
+
+    @field_validator("timezone")
+    @classmethod
+    def _tz(cls, v: str | None) -> str | None:
+        return _valid_tz(v)
+
+    @field_validator("country")
+    @classmethod
+    def _cc(cls, v: str | None) -> str | None:
+        return _valid_country(v)
+
+
+class ChatIn(BaseModel):
+    text: str
+
+    @field_validator("text")
+    @classmethod
+    def _text(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Message is empty")
+        if len(v) > MAX_MESSAGE_CHARS:
+            raise ValueError("Message is too long (2,000 characters max)")
+        return v
+
+
+class FeedbackIn(BaseModel):
+    correct: bool
+    label: EmotionLabel | None = None
+
+
+class CheckinIn(BaseModel):
+    mood: EmotionLabel | None = None
+    stress_level: float | None = Field(default=None, ge=1, le=10)
+    sleep_hours: float | None = Field(default=None, ge=0, le=24)
+
+
+class RecStatusIn(BaseModel):
+    status: Literal["accepted", "dismissed", "completed"]
+
+
+class ConfirmIn(BaseModel):
+    confirm: str
+
+
+class DevCheckinIn(ChatIn):
+    date: date
+    stress_level: float | None = Field(default=None, ge=1, le=10)  # optional manual stress for that day
+
+
+class CrisisCheckIn(BaseModel):
+    answer: Literal["yes", "no"]

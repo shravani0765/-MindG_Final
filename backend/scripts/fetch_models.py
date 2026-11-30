@@ -1,0 +1,78 @@
+"""Fetch the model files the backend needs into app/models/ (gitignored).
+
+- emotion/  MindGuard's emotion classifier (ml/export_onnx.py) and
+- crisis/   MindGuard's crisis classifier (ml/train_crisis.py + ml/calibrate_crisis.py),
+            both from this repo's GitHub release `models-v1` (needs `gh` signed in with access to
+            the private repo), unless built locally.
+- minilm/   sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0), ONNX export from the HF repo.
+            Only used by the crisis detector's semantic fallback when crisis/ is missing.
+
+Usage: .venv/bin/python scripts/fetch_models.py [--force]
+"""
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+BACKEND = Path(__file__).resolve().parent.parent
+MODELS = BACKEND / "app" / "models"
+REPO = "thanush12200/mindguard"
+RELEASE_TAG = "models-v1"
+
+
+def fetch_minilm(force: bool) -> None:
+    from huggingface_hub import hf_hub_download
+
+    dest = MODELS / "minilm"
+    if (dest / "model.onnx").exists() and not force:
+        print(f"minilm: present at {dest}")
+        return
+    dest.mkdir(parents=True, exist_ok=True)
+    repo = "sentence-transformers/all-MiniLM-L6-v2"
+    for remote, local in (("onnx/model.onnx", "model.onnx"), ("tokenizer.json", "tokenizer.json")):
+        path = hf_hub_download(repo_id=repo, filename=remote)
+        shutil.copyfile(path, dest / local)
+    print(f"minilm: downloaded to {dest}")
+
+
+def fetch_release_model(name: str, force: bool) -> None:
+    dest = MODELS / name
+    if (dest / "model.onnx").exists() and not force:
+        print(f"{name}: present at {dest}")
+        return
+    if shutil.which("gh") is None:
+        print(f"{name}: `gh` not found; install GitHub CLI, or build it with the ml/ scripts", file=sys.stderr)
+        return
+    asset = f"{name}-model.tar.gz"
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(
+            ["gh", "release", "download", RELEASE_TAG, "--repo", REPO, "--pattern", asset, "--dir", tmp],
+            capture_output=True, text=True,
+        )
+        if r.returncode != 0:
+            print(f"{name}: could not download release asset ({r.stderr.strip()})", file=sys.stderr)
+            return
+        dest.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(Path(tmp) / asset) as tar:
+            tar.extractall(dest, filter="data")
+    print(f"{name}: downloaded to {dest}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--only", choices=["emotion", "crisis", "minilm"])
+    args = ap.parse_args()
+    for name in ("emotion", "crisis"):
+        if args.only in (None, name):
+            fetch_release_model(name, args.force)
+    if args.only in (None, "minilm"):
+        fetch_minilm(args.force)
+
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,8 @@ This is the working design for the MVP. It keeps everything in
 `MindGuard_Product_Specification.docx` (v1) and closes the gaps found in the
 first review. Where it differs from v1, the section says so and why.
 
-Status: approved for build, 2026-11-30.
+Status: built. This document describes the implementation as of 2026-11-30, including decisions made
+while building (marked "as built") and their measured results.
 
 ## 1. Intent
 
@@ -41,13 +42,13 @@ analysis, wearables, multi-language UI, offline mode. (v1 §10 and §4.2.)
 
 | # | Gap in v1 | Resolution in v2 | Where |
 |---|-----------|------------------|-------|
-| G1 | Crisis detection was keyword-only | Three layers: curated patterns, semantic similarity against a crisis phrase bank, and an LLM check when the LLM is enabled. Any layer can raise; none can lower. Recall is measured on a held-out set | §6 |
+| G1 | Crisis detection was keyword-only | Four layers: curated patterns, a trained crisis classifier, semantic similarity, and an LLM check when the LLM is enabled. Any layer can raise; none can lower. There are two tiers: certain signals open the crisis screen, uncertain ones ask a direct check-in question. Recall and false-alarm rates are measured on held-out data, including real everyday text | §6 |
 | G2 | Crisis resources unnamed | A list of resources per country with a source and a `verified_on` date for each. A test fails when an entry is over 180 days old | §6.4 |
 | G3 | Burnout thresholds undefined, demo conflicted with AC4 | Explicit rule table over daily strain, burnout signals and trend. The demo and AC4 both follow from the same rules | §5 |
 | G4 | No data-protection basis | Built for India's DPDP Act 2023: notice and consent, age gate, minimal data, encryption at rest, export, erasure, retention choice, no third-party processing without opt-in | §8 |
 | G5 | Comedy offered at High risk | Comedy is shown only when it is safe (no crisis event in 72 h, no hopelessness or isolation signal, emotion Stressed/Anxious). At High risk it appears *after* the professional-support card, never instead of it | §7 |
 | G6 | "Under 30 seconds" ambiguous | Defined as: landing page → first suggestion ≤ 30 s for a new anonymous user, and each chat turn ≤ 1.5 s p95 in built-in mode on a laptop CPU. Measured in the end-to-end test | §10 |
-| G7 | Pretrained emotion models have no "Stressed" class | MindGuard trains its own 6-class classifier on mapped public datasets, with a stress source. Accuracy is reported on held-out data and on an in-domain check-in set | §4 |
+| G7 | Pretrained emotion models have no "Stressed" class | MindGuard trains its own 6-class classifier on mapped public datasets with a stress source, then adapts it to in-app check-ins. Held-out check-in macro-F1 is 0.934 | §4 |
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
@@ -102,31 +103,33 @@ Vite proxies `/api` to the backend.
 
 Labels: `happy`, `sad`, `angry`, `anxious`, `stressed`, `normal`.
 
-**Training data** (licences recorded in `ml/DATA.md`):
-- GoEmotions (Reddit comments). Mapping: happy ← joy, amusement, excitement, gratitude,
-  love, optimism, relief, pride, admiration, caring; sad ← sadness, grief,
-  disappointment, remorse; angry ← anger, annoyance, disgust; anxious ← fear,
-  nervousness; normal ← neutral. A comment whose labels map to more than one class,
-  or only to unmapped emotions, is dropped.
-- A short "I feel ..." emotion corpus (dair-ai/emotion): sadness → sad, joy/love →
-  happy, anger → angry, fear → anxious.
-- A stress source for `stressed`: short descriptions of daily stressors and stress-labelled
-  posts (SAD / Dreaddit, whichever licence allows). It is split so no source dominates.
+**As built** (`ml/`, reports in `ml/reports/emotion_report.md`, data in `ml/DATA.md`):
 
-**Model.** Fine-tuned `distilroberta-base`, exported to ONNX (int8 if accuracy holds),
-served with onnxruntime + tokenizers, so there is no torch at runtime. A TF-IDF + logistic
-regression baseline is trained alongside and reported. Confidence comes from softmax
-after temperature scaling on the validation split.
+1. **Base training.** DistilRoBERTa fine-tuned on about 60k mapped public examples: GoEmotions
+   (Apache-2.0), dair-ai/emotion (research and education use), EmpatheticDialogues (CC BY-NC 4.0)
+   and SAD for `stressed` (MIT). Training uses class weights and random casing and punctuation
+   augmentation, with a temperature fitted on validation. Dreaddit was not used: no licence found.
+2. **Domain adaptation** (`ml/finetune_domain.py`). The public corpora have almost no neutral
+   first-person daily updates, so `normal` check-ins were misread (F1 0.30). Training continued on
+   about 1,400 short check-ins in the app's voice (`ml/emotion_domain/`, from two independent
+   writers, near-duplicates of the held-out set removed), mixed with an equal replay sample of the
+   original data.
+3. **Signal fusion** (`fuse_signals`). When the burnout-signal lexicon finds explicit workload,
+   exhaustion, sleep or motivation phrases, p(stressed) is doubled and renormalised.
+4. **Export.** ONNX, dynamic int8 (83 MB, about 3 ms per message on CPU). The int8 model is kept
+   only if macro-F1 drops by no more than 0.01 on both evaluation sets.
 
-**Evaluation.** Macro-F1 and per-class F1 on each source's held-out test split, plus
-an **in-domain check-in set** (`ml/eval/checkins.csv`): about 150 short messages of the
-kind the app will see ("Assignments are too much.", "I'm okay."). They are labelled by
-the author and never used in training. The release model is the one with the best
-in-domain macro-F1. `ml/reports/` holds metrics and confusion matrices.
+**Results.** Held-out check-ins (`ml/eval/checkins.csv`, 180 short check-ins written before any
+training, never trained on): macro-F1 **0.934** with fusion, every class ≥ 0.86. Before domain
+adaptation it was 0.773. Public test split: 0.805. Known miss: "Assignments are too much" without a
+final full stop reads as normal; with the full stop it reads as stressed.
 
-**Correction.** Each user message shows the label and confidence with "Did I get this
-right?". "No" opens the six labels. The correction replaces the label for mood and
-risk purposes (probability 1 for the chosen label) and is kept as feedback.
+**Licence consequence.** Because of EmpatheticDialogues (CC BY-NC) and dair-ai/emotion, the
+trained weights are for non-commercial use. Commercial use needs retraining without those sources.
+
+**Confidence and correction.** The chip shows the label and confidence. "Did I get this right?"
+→ No opens the six labels. A correction counts with probability 1 for mood and risk, and is kept
+as feedback.
 
 ## 5. Mood, stress and burnout risk
 
@@ -175,39 +178,71 @@ High rule.
 
 ### 6.1 Layers
 
-1. **Patterns** (`backend/app/data/crisis_patterns.yaml`). Curated regexes over
-   normalised text (lowercase, unified apostrophes, squeezed repeated letters, common
-   misspellings, slang such as "kms" and "unalive"). They cover direct statements,
-   indirect statements ("better off without me", "no reason to live", "don't want to
-   wake up"), self-harm, and plan, means or timing. Hard negatives are pinned by tests
-   ("this assignment is killing me", "died laughing", "killed it in the exam", "dead
-   tired"). Narrow exemptions ("I would never hurt myself") apply only when nothing
-   else matched.
-2. **Semantic similarity.** A sentence-embedding model (all-MiniLM-L6-v2, ONNX)
-   compares the message with a bank of crisis exemplars and a bank of hard
-   negatives. It flags when the best crisis similarity ≥ τ and beats the best negative
-   by margin m. τ and m are chosen on a dev set for recall ≥ 0.95. The test set is
-   separated by paraphrase family, and the false-positive rate is also measured on
-   thousands of real non-crisis sad and fearful sentences.
-3. **LLM** (only if the user opted in). A structured yes/no classification that can
-   only escalate.
+1. **Patterns** (`backend/app/data/crisis_patterns.yaml`). Curated regexes over normalised
+   text: chat contractions without apostrophes, slang ("kms", "unalive", "sewer slide", "od"),
+   misspellings, Hinglish phrasings. A match preceded by a negator ("i don't want to die, i just
+   want the sem to end") is skipped, and narrow exemptions cover their own span only. Precise on
+   real text (0.13% of real everyday sentences match), but they don't generalise: tuned on the dev
+   set, they catch only a quarter of the held-out test set.
+2. **Trained classifier** (`ml/train_crisis.py`, DistilRoBERTa, 3 classes none / concern /
+   urgent, int8 ONNX, about 4 ms). Trained on independently written sets of short Indian-English
+   and Hinglish messages (`ml/crisis/`): crisis and hard negatives, short replies, ordinary worry
+   and grief, bilingual check-ins, and 12,000 real everyday sentences as negatives. No class
+   weighting: balanced weighting made Hinglish itself look like risk. Scored on the whole message
+   (clause-level scoring tripled false alarms with no recall gain).
+3. **Semantic similarity** (MiniLM) to a bank of crisis and hard-negative exemplars. It added no
+   recall on top of the classifier, so it is loaded only as a fallback when the classifier model
+   is missing, and then only triggers the check-in tier.
+4. **LLM** (only if the user opted in). A structured classification that can only escalate.
 
-### 6.2 Levels
+**Evaluation** (`ml/reports/crisis_report.md`): a dev set and a held-out test set of about 217
+messages each, written blind to the detector's rules, with no shared paraphrase families. False
+alarms are measured on real everyday sentences (emotion test split) and on short check-ins.
 
-- `urgent`: intent, plan, means or timing ("tonight", "took pills"). The crisis
-  screen leads with emergency 112 and Tele-MANAS.
-- `concern`: passive ideation or self-harm thoughts, or worry about someone else. The
-  crisis screen leads with Tele-MANAS and reaching a trusted person.
+**Results (held out).** 97 of 98 crisis messages get a response (recall 0.990); 86 open the crisis
+screen directly, and the rest get the check-in question. On real everyday sad, anxious and stressed
+sentences, 0.7% see the crisis screen and 4.3% get the check-in question. On short check-ins, 0%
+see the screen and 1.7% get the question. Weakest area: short Hinglish messages (7% of the
+chat-style validation check-ins get the question, never the screen). The training and evaluation
+texts are written by independent simulated writers, not collected from users, so recall on real
+messages must be monitored after launch.
+
+**Guards around the classifier.** It skips messages under 3 words (patterns still apply). It can't
+open the screen when an explicit reassurance or benign use matched ("I would never hurt myself",
+"cut myself shaving"), and it skips such messages entirely when they are short (≤ 12 words). It
+gives the check-in question, not the screen, when the emotion model is ≥ 90% sure the message is
+happy (sudden calm can be a warning sign, so it still asks).
+
+### 6.2 Tiers and levels
+
+Asking directly about suicide does not increase risk, and an alarm that fires too often gets
+ignored. So the detector answers in two tiers:
+
+- **Screen** (patterns, classifier p ≥ screen threshold, LLM): the full crisis screen opens.
+- **Check** (classifier p between the two thresholds; or the semantic fallback when the classifier
+  is missing): the reply is a direct
+  question: "I want to check in, because of something in what you wrote. Are you having thoughts
+  of hurting yourself or ending your life?" There are "Yes, I am" and "No, I'm safe" buttons, and
+  support numbers are visible. "Yes" opens the crisis screen; "No" continues the chat. No coaching,
+  suggestion or comedy is shown on that turn, and comedy stays off for 72 hours.
+
+Thresholds (`ml/calibrate_crisis.py`, never using the test set). Check-in: the largest value at
+which the classifier alone still catches ≥ 98% of the dev set (recall first). Screen: the smallest
+value above that at which at most 1% of real everyday validation sentences and 1% of chat-style
+validation check-ins reach the screen.
+
+Levels (for the screen's ordering): `urgent` (intent, plan, means, timing, an act taken) leads
+with emergency 112 and Tele-MANAS; `concern` (passive ideation, self-harm, burden, worry about
+someone else) leads with Tele-MANAS and reaching a trusted person.
 
 ### 6.3 Behaviour
 
-The crisis screen opens immediately, full-screen, and ordinary chat stops. It has
-tap-to-call links, an encouragement to contact a trusted person now, and the
-statement that MindGuard cannot contact anyone or guarantee a response. The way out is
-"I'm safe right now". After that, for the rest of the session, replies are limited to
-supportive check-ins with resources: no coaching, no comedy, no LLM coaching. A
-`CrisisEvent` is stored (level, layer, time, acknowledged_at) so recommendations can
-avoid comedy for 72 h.
+The crisis screen opens immediately, full-screen, and ordinary chat stops. It has tap-to-call
+links, an encouragement to contact a trusted person now, and the statement that MindGuard cannot
+contact anyone or guarantee a response. The only way out is "I'm safe right now". An unacknowledged
+crisis brings the screen back after a reload (`GET /api/crisis/status`). For 12 hours after a
+screen-tier event, replies are limited to supportive check-ins with resources: no coaching, no
+comedy, no LLM coaching. A `CrisisEvent` (level, layer, tier, time, acknowledged_at) is stored.
 
 ### 6.4 Resources (`backend/app/data/crisis_resources.json`)
 
@@ -281,9 +316,10 @@ Extends v1 §8.
 - `BurnoutPrediction`: id, user_id, date, risk_level, reason, factors (json)
 - `Recommendation`: id, user_id, message_id, emotion, risk_level, type, content_id,
   status (shown/accepted/dismissed/completed), created_at
-- `Content`: id, type (quote/motivational_clip/comedy_clip/short_film/joke/exercise),
-  title, body, url, tags, duration_sec, license, source_url, attribution
-- `CrisisEvent`: id, user_id, message_id, level, layer, created_at, acknowledged_at
+- `Content`: id, type (quote/motivational_clip/comedy_clip/short_film/joke/exercise/story),
+  title, body, url, tags, duration_sec, license, source_url, attribution. Content is a versioned
+  JSON catalogue (`backend/app/data/content.json`, built by `scripts/build_content.py`), not a table.
+- `CrisisEvent`: id, user_id, message_id, level, layer, tier (screen/check), created_at, acknowledged_at
 
 ## 10. API (all JSON, under `/api`)
 
@@ -305,7 +341,10 @@ Extends v1 §8.
 | POST | /recommendations/{id}/status | accepted / dismissed / completed |
 | GET | /content?type=&tag= | library |
 | GET | /crisis/resources?country= | resources |
+| GET | /crisis/status | an unacknowledged crisis screen, if any (restores it after a reload) |
+| POST | /crisis/check | answer to the check-in question: `yes` opens the screen, `no` continues |
 | POST | /crisis/ack | "I'm safe right now" |
+| GET | /session | `{signed_in, user}`, 200 either way (no 401 on a first visit) |
 | GET | /privacy/export | JSON export |
 | DELETE | /privacy/history | needs `{"confirm":"DELETE"}` |
 | DELETE | /privacy/account | needs `{"confirm":"DELETE"}` |
@@ -350,8 +389,8 @@ Minimum: 30 quote cards, 10 motivational items, 10 comedy items, plus the built-
 v1 §11 (AC1-AC10) as automated Playwright tests, plus:
 
 - the demo scenario (§5.3) end to end;
-- crisis eval: recall ≥ 0.95 on the held-out crisis set, with the false-positive rate
-  reported;
+- crisis eval: recall ≥ 0.95 on the held-out crisis set (any tier), with the false-alarm rate on
+  real everyday text reported for each tier;
 - emotion eval report committed (`ml/reports/`), with in-domain macro-F1 stated;
 - G6 timing measured in e2e;
 - the resource freshness test passes;

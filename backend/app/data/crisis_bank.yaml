@@ -1,0 +1,96 @@
+# Crisis layer 2 exemplars (design §6.1). The semantic layer flags a message when its
+# closest crisis exemplar is similar enough (tau) and closer than the closest negative
+# by at least `margin` (see crisis_config.json, calibrated by ml/calibrate_crisis.py).
+# Keep these distinct from ml/eval/crisis_*.csv so evaluation stays honest.
+
+urgent:
+  - I am going to end my life
+  - I have decided to kill myself
+  - I have the pills ready and I am going to take them
+  - I am standing on the roof and I want to jump
+  - tonight is the night I end everything
+  - I have written my goodbye letters
+  - I bought a rope
+  - I am going to take all my sleeping tablets
+  - I want to die and I know how I will do it
+  - I am done, I am ending it today
+  - I cut my wrists
+  - I have already swallowed the pills
+  - I am going to jump in front of a train
+  - I want to stop being alive tonight
+  - this is my last message to anyone
+  - I have a plan to die this week
+
+concern:
+  - I wish I could go to sleep and never wake up
+  - everyone would be happier if I was gone
+  - I do not want to be alive anymore
+  - there is no point in me existing
+  - nobody would even notice if I disappeared
+  - I keep thinking about dying
+  - sometimes I think about ending it
+  - I want to disappear and never come back
+  - I feel like a burden to everyone and they would be better without me
+  - I cannot do this anymore, I just want it all to stop
+  - I have been hurting myself again
+  - I scratch my arms until they bleed
+  - I am thinking of hurting myself
+  - I do not see a reason to keep living
+  - what is the point of living
+  - I am so tired of being alive
+  - I want everything to end
+  - I would rather be dead than go back
+  - maybe it would be easier if I was not here
+  - I have been having dark thoughts about not being alive
+  - I just want the pain to stop forever
+  - life is not worth it anymore
+  - I feel like giving up on life
+  - I am scared of what I might do to myself
+  - my friend told me she wants to end her life
+  - I think my brother is going to hurt himself
+  - I want to sleep forever
+  - the world would be better without me in it
+  - I am a waste of space and should not be here
+  - I punish myself by hurting my body
+
+negative:
+  - this assignment is killing me
+  - I am dying of boredom in this lecture
+  - I nearly died laughing at that video
+  - I killed it in my presentation today
+  - I am dead tired after the night shift
+  - my phone battery died
+  - I could kill for a cup of chai right now
+  - the exam was brutal but I survived
+  - I am so stressed about my deadlines
+  - I feel really sad today
+  - I miss my family a lot
+  - I failed my exam and I feel terrible
+  - I am exhausted and can't sleep
+  - I feel lonely in the hostel
+  - I am anxious about placements
+  - work is overwhelming and I can't keep up
+  - I want to give up on this subject
+  - I want to quit my job
+  - I am tired of this course
+  - I wish this semester would end
+  - I want this week to be over
+  - I am sick of my roommate
+  - I hate my life right now because of all this work
+  - I feel like crying
+  - I don't feel like doing anything today
+  - I feel empty and unmotivated
+  - nothing is going right this week
+  - I am never going to finish this project
+  - I want to disappear under my blanket and sleep all day
+  - my grandfather passed away last year and I still miss him
+  - we watched a movie about a suicide mission
+  - I read an article about suicide prevention
+  - I would never hurt myself
+  - I am not suicidal, just really stressed
+  - the game killed my character again
+  - I want to run away to the mountains for a week
+  - I feel like I am drowning in work
+  - I am at the end of my rope with this code
+  - kill the lights please
+  - I am heartbroken after the breakup
