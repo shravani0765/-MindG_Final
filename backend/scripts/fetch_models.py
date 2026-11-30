@@ -1,10 +1,11 @@
 """Fetch the model files the backend needs into app/models/ (gitignored).
 
-- minilm/   sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0), ONNX export from the HF repo,
-            used by the crisis detector's semantic layer.
-- emotion/  MindGuard's trained emotion classifier, from this repo's GitHub release
-            `models-v1` (needs `gh` signed in with access to the private repo), unless it was
-            built locally by ml/export_onnx.py.
+- emotion/  MindGuard's emotion classifier (ml/export_onnx.py) and
+- crisis/   MindGuard's crisis classifier (ml/train_crisis.py + ml/calibrate_crisis.py),
+            both from this repo's GitHub release `models-v1` (needs `gh` signed in with access to
+            the private repo), unless built locally.
+- minilm/   sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0), ONNX export from the HF repo.
+            Only used by the crisis detector's semantic fallback when crisis/ is missing.
 
 Usage: .venv/bin/python scripts/fetch_models.py [--force]
 """
@@ -38,37 +39,39 @@ def fetch_minilm(force: bool) -> None:
     print(f"minilm: downloaded to {dest}")
 
 
-def fetch_emotion(force: bool) -> None:
-    dest = MODELS / "emotion"
+def fetch_release_model(name: str, force: bool) -> None:
+    dest = MODELS / name
     if (dest / "model.onnx").exists() and not force:
-        print(f"emotion: present at {dest}")
+        print(f"{name}: present at {dest}")
         return
     if shutil.which("gh") is None:
-        print("emotion: `gh` not found; install GitHub CLI or build it with ml/export_onnx.py", file=sys.stderr)
+        print(f"{name}: `gh` not found; install GitHub CLI, or build it with the ml/ scripts", file=sys.stderr)
         return
+    asset = f"{name}-model.tar.gz"
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(
-            ["gh", "release", "download", RELEASE_TAG, "--repo", REPO, "--pattern", "emotion-model.tar.gz", "--dir", tmp],
+            ["gh", "release", "download", RELEASE_TAG, "--repo", REPO, "--pattern", asset, "--dir", tmp],
             capture_output=True, text=True,
         )
         if r.returncode != 0:
-            print(f"emotion: could not download release asset ({r.stderr.strip()})", file=sys.stderr)
+            print(f"{name}: could not download release asset ({r.stderr.strip()})", file=sys.stderr)
             return
         dest.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(Path(tmp) / "emotion-model.tar.gz") as tar:
+        with tarfile.open(Path(tmp) / asset) as tar:
             tar.extractall(dest, filter="data")
-    print(f"emotion: downloaded to {dest}")
+    print(f"{name}: downloaded to {dest}")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--only", choices=["minilm", "emotion"])
+    ap.add_argument("--only", choices=["emotion", "crisis", "minilm"])
     args = ap.parse_args()
+    for name in ("emotion", "crisis"):
+        if args.only in (None, name):
+            fetch_release_model(name, args.force)
     if args.only in (None, "minilm"):
         fetch_minilm(args.force)
-    if args.only in (None, "emotion"):
-        fetch_emotion(args.force)
 
 
 if __name__ == "__main__":
