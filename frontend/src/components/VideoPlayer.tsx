@@ -52,7 +52,7 @@ export function VideoPlayer({ item, onEnded }: { item: ContentItem; onEnded?: ()
           aria-label={item.title}
         >
           <source src={item.url} type="video/webm" onError={() => setFailed(true)} />
-          This video can't play on this device.
+          Your browser doesn't support video.
         </video>
       ) : (
         <div className="rounded-xl border border-dashed border-field bg-inset p-4">

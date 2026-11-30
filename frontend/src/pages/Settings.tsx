@@ -1,0 +1,413 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { api, errorText } from "../api";
+import { Icon } from "../components/Icon";
+import { Page } from "../components/Layout";
+import { useDocumentTitle } from "../lib/hooks";
+import { onboarding, useApp } from "../state";
+import type { PrivacyNotice, Settings as SettingsT, Theme } from "../types";
+
+const THEMES: { id: Theme; label: string; note: string; swatch: [string, string] }[] = [
+  { id: "calm", label: "Calm", note: "Sky blue and cream", swatch: ["#A8D8EA", "#FDF6EC"] },
+  { id: "focus", label: "Focus", note: "Quiet, fewer colours", swatch: ["#F2F3F0", "#FDF6EC"] },
+  { id: "night", label: "Night", note: "Dark blue and lavender", swatch: ["#1E2A44", "#C3B2E0"] },
+];
+
+function Section({ title, children, id }: { title: string; children: ReactNode; id: string }) {
+  return (
+    <section aria-labelledby={id} className="mg-card p-4 md:p-6">
+      <h2 id={id} className="text-xl font-semibold">
+        {title}
+      </h2>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+/** A checkbox styled as a switch. */
+function Switch({
+  checked,
+  disabled,
+  onChange,
+  testid,
+  label,
+  describedBy,
+  stateText,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  onChange?: (v: boolean) => void;
+  testid: string;
+  label: string;
+  describedBy?: string;
+  stateText?: string;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <label htmlFor={id} className={`font-semibold ${disabled ? "text-muted" : ""}`}>
+        {label}
+      </label>
+      <span className="relative inline-flex shrink-0 items-center gap-2">
+        {stateText && <span className="text-sm text-muted">{stateText}</span>}
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          data-testid={testid}
+          checked={checked}
+          disabled={disabled}
+          aria-describedby={describedBy}
+          onChange={(e) => onChange?.(e.target.checked)}
+          className="peer h-7 w-12 cursor-pointer appearance-none rounded-full border border-field bg-inset transition-colors checked:border-transparent checked:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-6 h-5 w-5 rounded-full bg-[var(--line-strong)] transition-transform peer-checked:translate-x-5 peer-checked:bg-[var(--on-accent)]"
+        />
+      </span>
+    </div>
+  );
+}
+
+type DeleteKind = "history" | "account";
+
+function DeleteConfirm({ kind, onCancel, onDone }: { kind: DeleteKind; onCancel: () => void; onDone: () => void }) {
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => inputRef.current?.focus(), []);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (value !== "DELETE") return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (kind === "history") await api.deleteHistory();
+      else await api.deleteAccount();
+      onDone();
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="mt-3 rounded-2xl border border-field bg-inset p-4">
+      <p className="font-semibold">
+        {kind === "history"
+          ? "This permanently deletes your messages, moods, risk estimates, suggestions and crisis records. Your account stays."
+          : "This permanently deletes your account and everything in it. You'll be logged out."}
+      </p>
+      <label htmlFor="delete-confirm" className="label mt-3">
+        Type DELETE to confirm
+      </label>
+      <input
+        id="delete-confirm"
+        ref={inputRef}
+        data-testid="delete-confirm-input"
+        className="field max-w-xs font-mono"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="submit" data-testid="delete-confirm-submit" className="btn-primary" disabled={value !== "DELETE" || busy}>
+          {busy ? "Deleting…" : kind === "history" ? "Delete my history" : "Delete my account"}
+        </button>
+        <button type="button" className="btn-quiet" onClick={onCancel} disabled={busy}>
+          Cancel
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 font-semibold">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+export function Settings() {
+  const { me, meta, setMe, setTheme } = useApp();
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<DeleteKind | null>(null);
+  const [notice, setNotice] = useState<PrivacyNotice | null>(null);
+  const [exporting, setExporting] = useState(false);
+  useDocumentTitle("Settings");
+
+  useEffect(() => {
+    if (!status) return;
+    const t = window.setTimeout(() => setStatus(""), 6000);
+    return () => window.clearTimeout(t);
+  }, [status]);
+
+  if (!me) return null;
+  const s = me.settings;
+  const llmAvailable = me.llm_available || !!meta?.llm_available;
+
+  const save = async (patch: Partial<SettingsT>, msg = "Saved.") => {
+    setError(null);
+    setStatus("");
+    try {
+      setMe(await api.updateSettings(patch));
+      setStatus(msg);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  const exportData = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      const { blob, filename } = await api.exportData();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setStatus("Your data file is downloading.");
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await api.logout();
+    } finally {
+      onboarding.clear();
+      setMe(null);
+      navigate("/", { replace: true });
+    }
+  };
+
+  const countries = Object.entries(meta?.countries ?? { IN: "India" });
+  if (!countries.some(([c]) => c === s.country)) countries.push([s.country, s.country]);
+
+  return (
+    <Page title="Settings" intro={me.anonymous ? "Anonymous account" : `Signed in as ${me.email}`}>
+      {/* One status line, pinned above the bottom nav so it is seen wherever the change was made. */}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-4 md:bottom-6 md:left-60"
+      >
+        {status && !error && (
+          <p className="pointer-events-auto flex items-center gap-2 rounded-full bg-positive px-4 py-2 text-sm font-semibold text-on-positive shadow-md">
+            <Icon name="check" size={16} />
+            {status}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-field bg-card px-4 py-2 text-sm font-semibold shadow-md">
+            {error}
+            <button type="button" className="underline underline-offset-2" onClick={() => setError(null)}>
+              Close
+            </button>
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <Section title="Theme" id="set-theme">
+          <div role="group" aria-label="Theme" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                data-testid={`theme-${t.id}`}
+                aria-pressed={s.theme === t.id}
+                onClick={() => setTheme(t.id).then(() => setStatus(`${t.label} theme on.`)).catch((e) => setError(errorText(e)))}
+                className={[
+                  "flex items-center gap-3 rounded-2xl border p-3 text-left",
+                  s.theme === t.id ? "border-transparent bg-soft ring-2 ring-[var(--ink)]" : "border-field hover:bg-soft",
+                ].join(" ")}
+              >
+                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 overflow-hidden rounded-full border border-field">
+                  <span className="h-full w-1/2" style={{ background: t.swatch[0] }} />
+                  <span className="h-full w-1/2" style={{ background: t.swatch[1] }} />
+                </span>
+                <span>
+                  <span className="flex items-center gap-1 font-semibold">
+                    {t.label}
+                    {s.theme === t.id && <Icon name="check" size={16} />}
+                  </span>
+                  <span className="block text-sm text-muted">{t.note}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Country" id="set-country">
+          <label htmlFor="country" className="label">
+            Support numbers are shown for
+          </label>
+          <select
+            id="country"
+            data-testid="country-select"
+            className="field max-w-xs"
+            value={s.country}
+            onChange={(e) => save({ country: e.target.value }, "Country updated.")}
+          >
+            {countries.map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-2 text-sm text-muted">Other countries get a worldwide directory of helplines.</p>
+        </Section>
+
+        <Section title="AI replies" id="set-ai">
+          <Switch
+            testid="llm-toggle"
+            label="Use AI to write replies"
+            checked={s.llm_opt_in}
+            disabled={!llmAvailable}
+            onChange={(v) => save({ llm_opt_in: v }, v ? "AI replies on." : "AI replies off.")}
+            describedBy="llm-note"
+          />
+          <p id="llm-note" className="mt-2 text-sm text-muted">
+            {llmAvailable
+              ? "When on, the text of your last ten messages, the estimated emotion and your risk level are sent to Anthropic to write each reply, with no name, email or account id. Built-in replies are used if anything fails. Off by default."
+              : "AI replies aren't available on this server, so all replies are written by MindGuard's built-in engine and nothing is sent anywhere."}
+          </p>
+        </Section>
+
+        <Section title="Keep my data" id="set-retention">
+          <label htmlFor="retention" className="label">
+            Delete my check-ins automatically
+          </label>
+          <select
+            id="retention"
+            data-testid="retention-select"
+            className="field max-w-xs"
+            value={s.retention_days == null ? "keep" : String(s.retention_days)}
+            onChange={(e) => {
+              const v = e.target.value;
+              void save({ retention_days: v === "keep" ? null : (Number(v) as 30 | 90) }, "Retention updated.");
+            }}
+          >
+            <option value="keep">Keep until I delete them</option>
+            <option value="90">After 90 days</option>
+            <option value="30">After 30 days</option>
+          </select>
+        </Section>
+
+        <Section title="Camera and microphone" id="set-devices">
+          <div className="space-y-3">
+            <Switch testid="camera-toggle" label="Camera" checked={false} disabled describedBy="devices-note" stateText="Off" />
+            <Switch testid="mic-toggle" label="Microphone" checked={false} disabled describedBy="devices-note" stateText="Off" />
+          </div>
+          <p id="devices-note" className="mt-2 text-sm text-muted">
+            Not used in this version. MindGuard never asks for camera or microphone access.
+          </p>
+        </Section>
+
+        <Section title="Your data" id="set-data">
+          <div className="flex flex-col gap-3">
+            <div>
+              <button type="button" data-testid="export-button" className="btn-quiet" onClick={exportData} disabled={exporting}>
+                {exporting ? "Preparing…" : "Download my data"}
+              </button>
+              <p className="mt-1 text-sm text-muted">Everything we hold about you, as a JSON file.</p>
+            </div>
+            <div className="border-t border-line pt-3">
+              <button
+                type="button"
+                data-testid="delete-history-button"
+                className="btn-quiet"
+                aria-expanded={confirming === "history"}
+                onClick={() => setConfirming(confirming === "history" ? null : "history")}
+              >
+                Delete my history
+              </button>
+              {confirming === "history" && (
+                <DeleteConfirm
+                  kind="history"
+                  onCancel={() => setConfirming(null)}
+                  onDone={() => {
+                    setConfirming(null);
+                    setStatus("Your history has been deleted.");
+                  }}
+                />
+              )}
+            </div>
+            <div className="border-t border-line pt-3">
+              <button
+                type="button"
+                data-testid="delete-account-button"
+                className="btn-quiet"
+                aria-expanded={confirming === "account"}
+                onClick={() => setConfirming(confirming === "account" ? null : "account")}
+              >
+                Delete my account
+              </button>
+              {confirming === "account" && (
+                <DeleteConfirm
+                  kind="account"
+                  onCancel={() => setConfirming(null)}
+                  onDone={() => {
+                    onboarding.clear();
+                    setMe(null);
+                    navigate("/", { replace: true });
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </Section>
+
+        <Section title="Privacy notice" id="set-privacy">
+          <details
+            onToggle={(e) => {
+              if ((e.target as HTMLDetailsElement).open && !notice) api.notice().then(setNotice).catch(() => undefined);
+            }}
+          >
+            <summary className="font-semibold underline underline-offset-4">Read the privacy notice</summary>
+            {notice ? (
+              <div className="mt-3 space-y-3">
+                {notice.sections.map((sec) => (
+                  <div key={sec.heading}>
+                    <h3 className="font-sans text-base font-semibold">{sec.heading}</h3>
+                    <p className="text-[0.95rem]">{sec.body}</p>
+                  </div>
+                ))}
+                <p className="text-sm text-muted">
+                  Version {notice.version} · Grievance contact: {notice.grievance_contact}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-2 text-muted">Loading…</p>
+            )}
+          </details>
+          {me.consents.length > 0 && (
+            <p className="mt-3 text-sm text-muted">
+              You accepted version {me.consents[0]!.version} on {new Date(me.consents[0]!.granted_at).toLocaleDateString()}.
+            </p>
+          )}
+        </Section>
+
+        <div className="pt-2">
+          <button type="button" data-testid="logout-button" className="btn-quiet" onClick={logout}>
+            Log out
+          </button>
+          {me.anonymous && <p className="mt-2 text-sm text-muted">You'll need your recovery code to log back in.</p>}
+        </div>
+      </div>
+    </Page>
+  );
+}

@@ -3,8 +3,14 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { Mark } from "./components/Icon";
 import { Chat } from "./pages/Chat";
+import { Counsellor } from "./pages/Counsellor";
+import { Dashboard } from "./pages/Dashboard";
+import { Exercise } from "./pages/Exercise";
 import { Home } from "./pages/Home";
-import { AgeGate, Consent, Login, SignUp, Welcome } from "./pages/Onboarding";
+import { Journal } from "./pages/Journal";
+import { Library } from "./pages/Library";
+import { AgeGate, Consent, Login, OnboardingFrame, SignUp, Welcome } from "./pages/Onboarding";
+import { Settings } from "./pages/Settings";
 import { useApp } from "./state";
 
 function Booting() {
@@ -30,6 +36,18 @@ function RequireAuth() {
   return <Layout />;
 }
 
+/** The counsellor page is reachable signed in (with nav) or signed out (plain frame). */
+function SupportRoute() {
+  const { me, booting } = useApp();
+  if (booting) return <Booting />;
+  if (me) return <Layout />;
+  return (
+    <OnboardingFrame>
+      <Outlet />
+    </OnboardingFrame>
+  );
+}
+
 function PublicOnly() {
   const { booting } = useApp();
   if (booting) return <Booting />;
@@ -47,9 +65,17 @@ export function App() {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<Login />} />
         </Route>
+        <Route element={<SupportRoute />}>
+          <Route path="/support" element={<Counsellor />} />
+        </Route>
         <Route element={<RequireAuth />}>
           <Route path="/home" element={<Home />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/journal" element={<Journal />} />
+          <Route path="/library" element={<Library />} />
+          <Route path="/exercise/:id" element={<Exercise />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
