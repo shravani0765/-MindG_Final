@@ -1,0 +1,778 @@
+{
+  "items": [
+    {
+      "id": "ex-breathing",
+      "type": "exercise",
+      "title": "Two minutes of slow breathing",
+      "body": "Breathe in through your nose for 4 seconds, then out slowly for 6. Follow the circle for two minutes. If counting feels like work, just make each breath out a little longer than the breath in.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 120,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-grounding",
+      "type": "exercise",
+      "title": "5-4-3-2-1 grounding",
+      "body": "Look around and name 5 things you can see, 4 things you can feel, 3 things you can hear, 2 things you can smell and 1 thing you can taste. Go slowly; there is no wrong answer.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 180,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-sleep",
+      "type": "exercise",
+      "title": "Wind down for sleep",
+      "body": "Dim the screen and put the phone face down after this. Breathe out slowly a few times. Tense your shoulders for five seconds, then let them drop. Do the same with your hands and your jaw. If a worry comes up, note it for tomorrow; it will still be there in the morning, and you can deal with it then.",
+      "tags": [
+        "sleep",
+        "calm"
+      ],
+      "duration_sec": 300,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-body-scan",
+      "type": "exercise",
+      "title": "Three-minute body scan",
+      "body": "Sit or lie comfortably. Move your attention slowly from the top of your head to your feet, noticing each area without trying to change it. When your mind wanders, come back to where you left off.",
+      "tags": [
+        "calm",
+        "sleep"
+      ],
+      "duration_sec": 180,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-cooldown",
+      "type": "exercise",
+      "title": "Cool down",
+      "body": "Breathe out slowly, longer than you breathe in, five times. If you can, step away and walk for five minutes before you reply to anyone or decide anything.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 300,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-two-minute-start",
+      "type": "exercise",
+      "title": "The two-minute start",
+      "body": "Pick the smallest possible piece of the task (open the file, write one line, read one page) and do only that for two minutes. You are allowed to stop after two minutes. Often you will not want to.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": 120,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-journal",
+      "type": "exercise",
+      "title": "Write it down",
+      "body": "Write three lines: what happened, how it felt, and one thing you need right now. Nobody else will read it.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 300,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-reach-out",
+      "type": "exercise",
+      "title": "Reach out to someone",
+      "body": "Think of one person you feel safe with: a friend, a sibling, a parent, a mentor. Send them a short message, even just 'Can we talk later?'. You do not have to explain everything.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 120,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "ex-rest",
+      "type": "exercise",
+      "title": "Take a real break",
+      "body": "Step away from work or study for at least 20 minutes: eat something, drink water, get some daylight or rest. If the strain keeps building over days, talking to a counsellor or someone you trust can really help.",
+      "tags": [
+        "calm"
+      ],
+      "duration_sec": 1200,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "story-night-train",
+      "type": "story",
+      "title": "The slow night train",
+      "body": "You are on a slow train at night. The carriage is warm and quiet, and the seat is soft. Outside, small station lights pass by, one, then another, then a long stretch of dark fields. The wheels keep a steady rhythm. Nobody needs anything from you here. A conductor walks past and dims the lights a little more. Somewhere far away a dog barks once and is quiet. You notice your shoulders are lower than they were. The train will keep going all night, and you do not have to stay awake to make it arrive.",
+      "tags": [
+        "sleep",
+        "calm"
+      ],
+      "duration_sec": 240,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-01",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "One task at a time is still progress.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-02",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You do not have to finish today. You only have to start.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-03",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Rest is part of the work, not a break from it.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-04",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "A bad day is a day, not a verdict.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-05",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Small steps count, even when nobody sees them.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-06",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You have handled hard weeks before.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-07",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Done is kinder than perfect.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-08",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "It is okay to ask for help. That is how most things get done.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-09",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Your worth is not your marks or your appraisal.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-10",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Breathe out. Then pick the next small thing.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-11",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Some days the win is getting through the day.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-12",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You can be tired and still be doing well.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-13",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Comparison steals energy you could spend on yourself.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-14",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Progress is often quiet. Keep going.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-15",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You are allowed to change the plan.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-16",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Today's effort is enough for today.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-17",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Hard things get smaller when you break them into pieces.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-18",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "A short walk can change the shape of a day.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-19",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Mistakes mean you are trying.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-20",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Be as patient with yourself as you would be with a friend.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-21",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You do not need to feel motivated to begin.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-22",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "The deadline matters. So do you.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-23",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Learning slowly is still learning.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-24",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Every expert was once a beginner who kept going.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-25",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Water, food, sleep: look after the basics first.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-26",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You are more than this one exam.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-27",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Let today be enough.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-28",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "You can come back to it after a break. It will wait.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-29",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Asking a question is not a weakness. It is a shortcut.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-mg-30",
+      "type": "quote",
+      "title": "MindGuard",
+      "body": "Slow down the breath, and the thoughts usually follow.",
+      "tags": [
+        "motivation"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "quote-seneca-13",
+      "type": "quote",
+      "title": "Seneca",
+      "body": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.",
+      "tags": [
+        "motivation",
+        "calm"
+      ],
+      "duration_sec": null,
+      "license": "Public domain",
+      "source_url": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_13",
+      "attribution": "Seneca, Moral Letters to Lucilius, Letter 13 (tr. R. M. Gummere, 1917)",
+      "url": null
+    },
+    {
+      "id": "joke-01",
+      "type": "joke",
+      "title": "College humour",
+      "body": "My lab partner and I agreed to split the work fifty-fifty. I did the experiment; he did the panicking.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-02",
+      "type": "joke",
+      "title": "College humour",
+      "body": "I told my notes we'd meet again before the exam. They said, 'You always say that.'",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-03",
+      "type": "joke",
+      "title": "College humour",
+      "body": "The library is so quiet I can hear my deadlines approaching.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-04",
+      "type": "joke",
+      "title": "College humour",
+      "body": "My study plan has three steps: make a study plan, colour-code the study plan, admire the study plan.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-05",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "My laptop and I have a deal: it updates at the worst possible moment, and I pretend that was my plan.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-06",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "I was going to organise my inbox, but it looked so peaceful in its chaos.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-07",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "The meeting could have been an email. The email could have been a nod.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-08",
+      "type": "joke",
+      "title": "Office humour",
+      "body": "Someone asked me to think outside the box. I'm still looking for the box.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-09",
+      "type": "joke",
+      "title": "Pets humour",
+      "body": "My cat sat on my keyboard and sent a better reply than I had drafted.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-10",
+      "type": "joke",
+      "title": "Pets humour",
+      "body": "Dogs hear their name and run over joyfully. I hear mine in a meeting and freeze.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-11",
+      "type": "joke",
+      "title": "Pets humour",
+      "body": "My parrot learned the phone ringtone. Now nobody in the house answers anything.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-12",
+      "type": "joke",
+      "title": "Everyday humour",
+      "body": "I bought a plant to feel responsible. Now the plant and I check on each other.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-13",
+      "type": "joke",
+      "title": "Everyday humour",
+      "body": "I set an alarm called 'Go to bed'. It keeps going off while I'm still watching 'one more episode'.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    },
+    {
+      "id": "joke-14",
+      "type": "joke",
+      "title": "Everyday humour",
+      "body": "Autocorrect changed 'on my way' to 'on my wax'. Technically, also true after this week.",
+      "tags": [
+        "comedy"
+      ],
+      "duration_sec": null,
+      "license": "Original (MindGuard)",
+      "source_url": null,
+      "attribution": "MindGuard",
+      "url": null
+    }
+  ]
+}
