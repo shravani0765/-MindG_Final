@@ -1,0 +1,70 @@
+"""Content library, crisis resources and public metadata."""
+
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.auth import current_user
+from app.config import CONSENT_VERSION, DISCLAIMER, get_settings
+from app.db import get_db
+from app.orm import CrisisEvent, User
+from app.services.catalog import content_by_id, load_content, load_resources, supported_countries
+from app.services.emotion import get_emotion_classifier
+
+router = APIRouter(prefix="/api", tags=["library"])
+
+
+@router.get("/health")
+def health():
+    return {"ok": True}
+
+
+@router.get("/meta")
+def meta():
+    return {
+        "disclaimer": DISCLAIMER,
+        "consent_version": CONSENT_VERSION,
+        "countries": supported_countries(),
+        "llm_available": get_settings().llm_available,
+        "emotion_model": get_emotion_classifier().name,
+        "demo_mode": get_settings().mindguard_demo_mode,
+    }
+
+
+@router.get("/content")
+def content(type: str | None = None, tag: str | None = None):
+    items = load_content()
+    if type:
+        items = [i for i in items if i["type"] == type]
+    if tag:
+        items = [i for i in items if tag in i["tags"]]
+    return {"items": items}
+
+
+@router.get("/content/{content_id}")
+def content_item(content_id: str):
+    item = content_by_id(content_id)
+    if item is None:
+        raise HTTPException(404, "Not found")
+    return item
+
+
+@router.get("/crisis/resources")
+def crisis_resources(country: str | None = Query(default=None, min_length=2, max_length=2)):
+    code, res = load_resources(country)
+    return {"country": code, "resources": res}
+
+
+@router.post("/crisis/ack")
+def crisis_ack(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    now = datetime.now(timezone.utc)
+    for e in db.scalars(
+        select(CrisisEvent).where(
+            CrisisEvent.user_id == user.id, CrisisEvent.acknowledged_at.is_(None), CrisisEvent.created_at >= now - timedelta(days=1)
+        )
+    ):
+        e.acknowledged_at = now
+    db.commit()
+    return {"ok": True}

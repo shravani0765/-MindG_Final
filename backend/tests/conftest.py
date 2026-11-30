@@ -14,12 +14,18 @@ from app.config import get_settings  # noqa: E402
 
 
 @pytest.fixture
-def db():
+def fresh_db():
+    """One fresh in-memory database per test, shared by `db` and `client`."""
     from app import db as dbmod
 
     get_settings.cache_clear()
     dbmod.init_db("sqlite://")
-    session = dbmod.session_factory()()
+    yield dbmod
+
+
+@pytest.fixture
+def db(fresh_db):
+    session = fresh_db.session_factory()()
     try:
         yield session
     finally:
@@ -27,14 +33,11 @@ def db():
 
 
 @pytest.fixture
-def client():
+def client(fresh_db):
     from fastapi.testclient import TestClient
 
-    from app import db as dbmod
     from app.main import create_app
 
-    get_settings.cache_clear()
-    dbmod.init_db("sqlite://")
     with TestClient(create_app()) as c:
         yield c
 

@@ -1,0 +1,142 @@
+"""Account settings and privacy rights (design §8): notice, export, erasure, retention."""
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.auth import current_user, end_session
+from app.config import CONSENT_VERSION, get_settings
+from app.db import get_db
+from app.orm import BurnoutPrediction, ChatMessage, ConsentRecord, CrisisEvent, MoodLog, Recommendation, User
+from app.schemas import ConfirmIn, SettingsPatch
+from app.services.mood import delete_user_data, user_today
+from app.services.pipeline import message_dict, rec_dict
+
+router = APIRouter(prefix="/api", tags=["account"])
+NOTICE = Path(__file__).resolve().parent.parent / "data" / "privacy_notice.json"
+
+
+def me_dict(db: Session, user: User) -> dict:
+    consents = db.scalars(
+        select(ConsentRecord).where(ConsentRecord.user_id == user.id).order_by(ConsentRecord.granted_at)
+    ).all()
+    return {
+        "id": user.id,
+        "email": user.email,
+        "display_name": user.display_name,
+        "anonymous": user.email is None,
+        "settings": {
+            "theme": user.theme,
+            "country": user.country,
+            "timezone": user.timezone,
+            "content_prefs": list(user.content_prefs or []),
+            "llm_opt_in": user.llm_opt_in,
+            "retention_days": user.retention_days,
+            "camera_permission": False,
+            "mic_permission": False,
+        },
+        "consents": [
+            {"version": c.version, "purposes": c.purposes, "granted_at": c.granted_at.isoformat(),
+             "withdrawn_at": c.withdrawn_at.isoformat() if c.withdrawn_at else None}
+            for c in consents
+        ],
+        "llm_available": get_settings().llm_available,
+    }
+
+
+@router.get("/me")
+def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return me_dict(db, user)
+
+
+@router.patch("/me/settings")
+def update_settings(body: SettingsPatch, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    fields = body.model_fields_set
+    now = datetime.now(timezone.utc)
+    for name in ("theme", "country", "timezone", "content_prefs", "display_name"):
+        if name in fields and getattr(body, name) is not None:
+            setattr(user, name, getattr(body, name))
+    if "retention_days" in fields:
+        user.retention_days = body.retention_days
+    if "llm_opt_in" in fields and body.llm_opt_in is not None and body.llm_opt_in != user.llm_opt_in:
+        if body.llm_opt_in and not get_settings().llm_available:
+            raise HTTPException(400, "AI replies are not available on this server.")
+        user.llm_opt_in = body.llm_opt_in
+        if body.llm_opt_in:
+            db.add(ConsentRecord(user_id=user.id, version=CONSENT_VERSION, purposes=["llm"], granted_at=now))
+        else:
+            for c in db.scalars(select(ConsentRecord).where(ConsentRecord.user_id == user.id, ConsentRecord.withdrawn_at.is_(None))):
+                if "llm" in c.purposes:
+                    c.withdrawn_at = now
+    db.commit()
+    return me_dict(db, user)
+
+
+@router.get("/privacy/notice")
+def privacy_notice():
+    notice = json.loads(NOTICE.read_text(encoding="utf-8"))
+    notice["version"] = CONSENT_VERSION
+    notice["grievance_contact"] = get_settings().grievance_contact
+    return notice
+
+
+@router.get("/privacy/export")
+def export(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    def rows(model):
+        return db.scalars(select(model).where(model.user_id == user.id)).all()
+
+    profile = me_dict(db, user)
+    data = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "profile": profile,
+        "messages": [message_dict(m) for m in sorted(rows(ChatMessage), key=lambda m: m.created_at)],
+        "mood_logs": [
+            {"date": r.date.isoformat(), "mood": r.mood, "stress_level": r.stress_level, "sleep_hours": r.sleep_hours,
+             "signals": r.signals, "checkins": r.checkins, "source": r.source}
+            for r in sorted(rows(MoodLog), key=lambda r: r.date)
+        ],
+        "risk_estimates": [
+            {"date": r.date.isoformat(), "risk_level": r.risk_level, "insufficient": r.insufficient, "reason": r.reason,
+             "factors": r.factors}
+            for r in sorted(rows(BurnoutPrediction), key=lambda r: r.date)
+        ],
+        "recommendations": [rec_dict(r) | {"created_at": r.created_at.isoformat()} for r in rows(Recommendation)],
+        "crisis_events": [
+            {"level": e.level, "layer": e.layer, "created_at": e.created_at.isoformat(),
+             "acknowledged_at": e.acknowledged_at.isoformat() if e.acknowledged_at else None}
+            for e in rows(CrisisEvent)
+        ],
+    }
+    return Response(
+        content=json.dumps(data, indent=2, ensure_ascii=False),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="mindguard-export-{user_today(user).isoformat()}.json"'},
+    )
+
+
+def _confirmed(body: ConfirmIn) -> None:
+    if body.confirm != "DELETE":
+        raise HTTPException(400, 'Type DELETE to confirm.')
+
+
+@router.delete("/privacy/history")
+def delete_history(body: ConfirmIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    _confirmed(body)
+    delete_user_data(db, user.id)
+    db.commit()
+    return {"ok": True}
+
+
+@router.delete("/privacy/account")
+def delete_account(body: ConfirmIn, request: Request, response: Response, user: User = Depends(current_user),
+                   db: Session = Depends(get_db)):
+    _confirmed(body)
+    end_session(db, request, response)
+    delete_user_data(db, user.id)
+    db.delete(user)  # sessions and consent records cascade
+    db.commit()
+    return {"ok": True}
