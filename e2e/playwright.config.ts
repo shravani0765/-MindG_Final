@@ -1,10 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 const PORT = 8765;
-const backend = resolve(__dirname, "../backend");
+const backend = resolve(here, "../backend");
 const dbDir = mkdtempSync(join(tmpdir(), "mindguard-e2e-"));
 
 export default defineConfig({
@@ -30,7 +33,7 @@ export default defineConfig({
     env: {
       MINDGUARD_DEMO_MODE: "1",
       DATABASE_URL: `sqlite:///${dbDir}/e2e.db`,
-      FRONTEND_DIST: resolve(__dirname, "../frontend/dist"),
+      FRONTEND_DIST: resolve(here, "../frontend/dist"),
       ANTHROPIC_API_KEY: "",
     },
   },
