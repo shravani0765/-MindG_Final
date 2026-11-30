@@ -1,0 +1,230 @@
+[
+  {
+    "id": "vid-llama-drama",
+    "type": "comedy_clip",
+    "title": "Caminandes 1: Llama Drama",
+    "body": "Koro the llama has trouble crossing an apparently empty road in Patagonia, a problem an armadillo does not share.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d0/Caminandes-_Llama_Drama_-_Short_Movie.ogv/Caminandes-_Llama_Drama_-_Short_Movie.ogv.480p.vp9.webm",
+    "tags": [
+      "comedy",
+      "animals"
+    ],
+    "duration_sec": 90,
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Caminandes-_Llama_Drama_-_Short_Movie.ogv",
+    "attribution": "Caminandes 1: Llama Drama by Pablo Vazquez, Beorn Leonard and Francesco Siddi; music and sound by Jan Morgenstern (CC BY 3.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-gran-dillama",
+    "type": "short_film",
+    "title": "Caminandes 2: Gran Dillama",
+    "body": "Koro the llama looks for food on the other side of an electric fence and takes a cue from an armadillo.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm/Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm.480p.vp9.webm",
+    "tags": [
+      "comedy",
+      "animals"
+    ],
+    "duration_sec": 146,
+    "license": "CC BY-SA 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm",
+    "attribution": "Caminandes 2: Gran Dillama, produced by Pablo Vazquez, Beorn Leonard and Francesco Siddi, soundtrack by Jan Morgenstern, Blender Institute; (CC) caminandes.com (CC BY-SA 3.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-llamigos",
+    "type": "short_film",
+    "title": "Caminandes 3: Llamigos",
+    "body": "During a Patagonian winter, Koro the llama and Oti, a young penguin, compete over the last red berries.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm/Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm.480p.vp9.webm",
+    "tags": [
+      "comedy",
+      "animals"
+    ],
+    "duration_sec": 150,
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm",
+    "attribution": "Blender: Caminandes 3: Llamigos, directed by Pablo Vazquez, Blender Institute (CC BY 3.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-wing-it",
+    "type": "short_film",
+    "title": "WING IT!",
+    "body": "An uptight engineer gets an unwelcome visit from an eager would-be pilot, and both end up launched into the air in an out-of-control space shuttle.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm/WING_IT%21_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm",
+    "tags": [
+      "comedy"
+    ],
+    "duration_sec": 238,
+    "license": "CC BY 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:WING_IT!_-_Blender_Open_Movie-full_movie.webm",
+    "attribution": "WING IT!, Blender Studio (CC BY 4.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-daily-dweebs",
+    "type": "comedy_clip",
+    "title": "The Daily Dweebs",
+    "body": "A one-minute animation of a small dog going through a rollercoaster of emotions.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b2/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm.480p.vp9.webm",
+    "tags": [
+      "comedy",
+      "animals"
+    ],
+    "duration_sec": 60,
+    "license": "CC BY 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm",
+    "attribution": "The Daily Dweebs, Blender Foundation (CC BY 4.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-cat-in-box",
+    "type": "comedy_clip",
+    "title": "Lotti the cat plays in a box",
+    "body": "A cat named Lotti plays inside a cardboard box in Kluse, Germany.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/Kluse_-_Lotti_playing_in_a_box_v_01_ies.webm/Kluse_-_Lotti_playing_in_a_box_v_01_ies.webm.480p.vp9.webm",
+    "tags": [
+      "comedy",
+      "animals"
+    ],
+    "duration_sec": 75,
+    "license": "CC BY-SA 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Kluse_-_Lotti_playing_in_a_box_v_01_ies.webm",
+    "attribution": "Frank Vincentz, Kluse - Lotti playing in a box (CC BY-SA 3.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-otter-pebble",
+    "type": "comedy_clip",
+    "title": "Otter playing with a pebble",
+    "body": "An Asian small-clawed otter at Wellington Zoo in New Zealand plays with a pebble.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Asian_small-clawed_otter_playing_with_rock.webm/Asian_small-clawed_otter_playing_with_rock.webm.480p.vp9.webm",
+    "tags": [
+      "comedy",
+      "animals"
+    ],
+    "duration_sec": 36,
+    "license": "CC BY-SA 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Asian_small-clawed_otter_playing_with_rock.webm",
+    "attribution": "Grendelkhan, Asian small-clawed otter playing with rock (CC BY-SA 3.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-perseverance-landing",
+    "type": "motivational_clip",
+    "title": "Perseverance rover lands on Mars",
+    "body": "Camera footage from NASA's Perseverance rover as it descends and lands in Mars' Jezero Crater on 18 February 2021, with mission control call-outs.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0d/Perseverance_Rover%27s_Descent_and_Touchdown_on_Mars_Onboard_Camera_Views_.webm/Perseverance_Rover%27s_Descent_and_Touchdown_on_Mars_Onboard_Camera_Views_.webm.480p.vp9.webm",
+    "tags": [
+      "motivation",
+      "perseverance"
+    ],
+    "duration_sec": 205,
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Perseverance_Rover%27s_Descent_and_Touchdown_on_Mars_Onboard_Camera_Views_.webm",
+    "attribution": "NASA/JPL-Caltech (public domain), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-artemis-launch",
+    "type": "motivational_clip",
+    "title": "Artemis I launch in slow motion",
+    "body": "Slow-motion footage of NASA's Artemis I rocket lifting off from Kennedy Space Center on 16 November 2022, filmed from the NASA Causeway.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a3/Artemis_I_Launch_from_NASA_Causeway_%28Slo_Mo%29_%28GX010506%29.webm/Artemis_I_Launch_from_NASA_Causeway_%28Slo_Mo%29_%28GX010506%29.webm.480p.vp9.webm",
+    "tags": [
+      "motivation",
+      "perseverance"
+    ],
+    "duration_sec": 116,
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Artemis_I_Launch_from_NASA_Causeway_(Slo_Mo)_(GX010506).webm",
+    "attribution": "NASA Marshall Space Flight Center (public domain), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-earth-flyover",
+    "type": "motivational_clip",
+    "title": "Earth flyover from the space station",
+    "body": "A time-lapse by NASA astronaut Nick Hague that compresses a 30-minute space station pass over a cloudy Earth, from the Pacific to the Atlantic, into about a minute.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm/Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm.480p.vp9.webm",
+    "tags": [
+      "calm",
+      "nature"
+    ],
+    "duration_sec": 58,
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm",
+    "attribution": "NASA, time-lapse by astronaut Nick Hague (public domain), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-earth-illuminated",
+    "type": "motivational_clip",
+    "title": "Earth Illuminated: ISS time-lapse",
+    "body": "Time-lapse photography from the International Space Station showing cities, aurora and lightning seen from orbit.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/16/Earth_Illuminated-_ISS_Time-lapse_Photography.webm/Earth_Illuminated-_ISS_Time-lapse_Photography.webm.480p.vp9.webm",
+    "tags": [
+      "calm",
+      "motivation",
+      "nature"
+    ],
+    "duration_sec": 171,
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Earth_Illuminated-_ISS_Time-lapse_Photography.webm",
+    "attribution": "NASA Johnson Space Center (public domain), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-aurora-from-space",
+    "type": "motivational_clip",
+    "title": "Aurora seen from space",
+    "body": "A time-lapse from the International Space Station, captured on 25 June 2017, of the Aurora Australis as the station flew from south of Australia toward the southern Pacific.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/22/Gazing_at_Earth%27s_Light_Show_from_Space.webm/Gazing_at_Earth%27s_Light_Show_from_Space.webm.480p.vp9.webm",
+    "tags": [
+      "calm",
+      "sleep",
+      "nature"
+    ],
+    "duration_sec": 37,
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gazing_at_Earth%27s_Light_Show_from_Space.webm",
+    "attribution": "NASA Johnson Space Center, Expedition 52 imagery (public domain), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-grand-canyon-clouds",
+    "type": "motivational_clip",
+    "title": "Clouds over the Grand Canyon",
+    "body": "A time-lapse of clouds passing over the Grand Canyon, recorded from Yaki Point on the South Rim on 2 June 2013.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5d/Grand_Canyon_National_Park_timelapse_from_Yaki_Point.webm/Grand_Canyon_National_Park_timelapse_from_Yaki_Point.webm.480p.vp9.webm",
+    "tags": [
+      "calm",
+      "nature"
+    ],
+    "duration_sec": 45,
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_National_Park_timelapse_from_Yaki_Point.webm",
+    "attribution": "Grand Canyon National Park Service (public domain; the Flickr original is also marked CC BY 2.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-new-mexico-clouds",
+    "type": "motivational_clip",
+    "title": "Cloud time-lapse in New Mexico",
+    "body": "A silent time-lapse of clouds over the Jemez Mountains, filmed looking north from Placitas, New Mexico.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/Cloud_timelapse_in_New_Mexico.webm/Cloud_timelapse_in_New_Mexico.webm.480p.vp9.webm",
+    "tags": [
+      "calm",
+      "sleep",
+      "nature"
+    ],
+    "duration_sec": 79,
+    "license": "CC BY 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cloud_timelapse_in_New_Mexico.webm",
+    "attribution": "John Fowler, Cloud timelapse in New Mexico (CC BY 2.0), via Wikimedia Commons"
+  },
+  {
+    "id": "vid-sunrise-timelapse",
+    "type": "motivational_clip",
+    "title": "Sunrise time-lapse",
+    "body": "An early-morning time-lapse of an amber sun rising over trees.",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a7/Beachfront_-_Sunrise.webm/Beachfront_-_Sunrise.webm.480p.vp9.webm",
+    "tags": [
+      "calm",
+      "motivation",
+      "nature"
+    ],
+    "duration_sec": 70,
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Beachfront_-_Sunrise.webm",
+    "attribution": "Beachfront (www.beachfrontbroll.com), Sunrise (CC BY 3.0), via Wikimedia Commons"
+  }
+]
