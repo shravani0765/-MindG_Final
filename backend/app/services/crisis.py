@@ -116,14 +116,47 @@ def escalate(a: CrisisResult, b: CrisisResult) -> CrisisResult:
     return b if LEVEL_RANK[b.level] > LEVEL_RANK[a.level] else a
 
 
+class OnnxCrisisClassifier:
+    """Trained 3-class classifier (none / concern / urgent) from ml/train_crisis.py."""
+
+    def __init__(self, model_dir: Path):
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        cfg = json.loads((model_dir / "config.json").read_text())
+        if cfg["labels"] != ["none", "concern", "urgent"]:
+            raise ValueError(f"unexpected crisis labels {cfg['labels']}")
+        self.threshold = float(cfg["threshold"])
+        self.version = cfg.get("version", "unknown")
+        self.tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
+        self.tokenizer.enable_truncation(max_length=int(cfg.get("max_length", 96)))
+        self.tokenizer.no_padding()
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 2
+        self.session = ort.InferenceSession(str(model_dir / "model.onnx"), sess_options=opts, providers=["CPUExecutionProvider"])
+
+    def probs(self, text: str) -> tuple[float, float]:
+        """(p_concern, p_urgent)."""
+        e = self.tokenizer.encode(text)
+        logits = self.session.run(["logits"], {
+            "input_ids": np.array([e.ids], dtype=np.int64),
+            "attention_mask": np.array([e.attention_mask], dtype=np.int64),
+        })[0][0]
+        z = np.exp(logits - logits.max())
+        p = z / z.sum()
+        return float(p[1]), float(p[2])
+
+
 class CrisisDetector:
-    def __init__(self, patterns: dict, bank: dict | None = None, embedder=None, tau: float = 0.62, margin: float = 0.05):
+    def __init__(self, patterns: dict, bank: dict | None = None, embedder=None, tau: float = 0.62, margin: float = 0.05,
+                 classifier: "OnnxCrisisClassifier | None" = None):
         self._rules: list[tuple[str, str, re.Pattern[str], bool]] = []
         for level in ("urgent", "concern"):
             for item in patterns.get(level, []):
                 self._rules.append((level, item["id"], re.compile(item["pattern"]), item.get("negatable", True)))
         self._exemptions = [re.compile(p) for p in patterns.get("exemptions", [])]
         self.tau, self.margin = tau, margin
+        self.classifier = classifier
         self.embedder = embedder
         self._crisis_vecs = self._neg_vecs = None
         self._crisis_meta: list[tuple[str, str]] = []
@@ -178,8 +211,28 @@ class CrisisDetector:
             return CrisisResult(level=level, layer="semantic", matched=None, score=round(c, 3))
         return CrisisResult()
 
+    def classifier_score(self, text: str) -> tuple[float, str]:
+        """(p(crisis), level) maximised over the message's segments, so crisis text is not diluted."""
+        assert self.classifier is not None
+        best = (0.0, "concern")
+        for seg in segments(text):
+            pc, pu = self.classifier.probs(seg)
+            if pc + pu > best[0]:
+                best = (pc + pu, "urgent" if pu > pc else "concern")
+        return best
+
+    def check_classifier(self, text: str) -> CrisisResult:
+        if self.classifier is None:
+            return CrisisResult()
+        p, level = self.classifier_score(text)
+        if p >= self.classifier.threshold:
+            return CrisisResult(level=level, layer="classifier", score=round(p, 3))
+        return CrisisResult()
+
     def check(self, text: str) -> CrisisResult:
         result = self.check_patterns(text)
+        if result.level != "urgent":
+            result = escalate(result, self.check_classifier(text))
         if result.level != "urgent":
             result = escalate(result, self.check_semantic(text))
         return result
@@ -209,6 +262,16 @@ def get_embedder():
 
 
 @lru_cache
+def get_crisis_classifier() -> OnnxCrisisClassifier | None:
+    model_dir = get_settings().models_dir / "crisis"
+    if not (model_dir / "model.onnx").exists():
+        log.warning("no crisis classifier at %s; that layer is disabled (run scripts/fetch_models.py)", model_dir)
+        return None
+    return OnnxCrisisClassifier(model_dir)
+
+
+@lru_cache
 def get_crisis_detector() -> CrisisDetector:
     cfg = load_config()
-    return CrisisDetector(load_patterns(), load_bank(), get_embedder(), tau=cfg["tau"], margin=cfg["margin"])
+    return CrisisDetector(load_patterns(), load_bank(), get_embedder(), tau=cfg["tau"], margin=cfg["margin"],
+                          classifier=get_crisis_classifier())
