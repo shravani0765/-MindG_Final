@@ -1,0 +1,83 @@
+# Crisis layer 1 (design §6.1). Python regexes over normalize()d text: lowercase,
+# straight apostrophes, punctuation turned into spaces, runs of 3+ identical letters
+# squeezed to 2, and common misspellings/contractions fixed (see crisis.normalize).
+#
+# Recall matters more than precision here: a false positive shows a supportive screen
+# the user can leave with one tap, while a false negative is unacceptable. Every entry
+# is pinned by tests/test_crisis.py, including the hard negatives it must NOT match.
+
+urgent:
+  # Direct intent
+  - id: intent_kill_self
+    pattern: "\\b(want|wanna|going|planning|plan|ready|decided|about|trying|try) to (kill|unalive) myself\\b"
+  - id: kill_self
+    pattern: "\\b(kill|killing|unalive|unaliving) myself\\b(?! (laugh|lol|lmao|with laughter))"
+  - id: kms
+    pattern: "\\bkms\\b"
+  - id: end_life
+    pattern: "\\b(end|ending|take|taking) my (own )?life\\b"
+  - id: commit_suicide
+    pattern: "\\b(commit|committing|attempt|attempting) suicide\\b"
+  - id: feel_suicidal
+    pattern: "\\b(i'm|i am|feeling|feel|felt|getting|been) (very |so |really |kind of |kinda |pretty )?suicidal\\b"
+  - id: end_it_all
+    pattern: "\\b(end|ending) it all\\b"
+  - id: plan_to_die
+    pattern: "\\b(planning|plan|planned|decided|ready) to (die|end it|do it tonight)\\b"
+  # Means and method
+  - id: overdose
+    pattern: "\\boverdos(e|ed|ing)\\b"
+  - id: took_pills
+    pattern: "\\b(took|taken|swallowed|swallow|take|taking) (a (bunch|lot|handful|bottle) of |all (of )?(my|the) |too many |so many |\\d+ )(pills|tablets|sleeping pills|meds|medicine)\\b"
+  - id: method_hang_jump
+    pattern: "\\b(hang|hanging) myself\\b|\\b(jump|jumping) (off|from) (the |a |this )?(roof|bridge|building|terrace|balcony|cliff)\\b"
+  - id: method_cut_deep
+    pattern: "\\bslit (my )?(wrists?|throat)\\b"
+  - id: at_the_edge
+    pattern: "\\b(standing|sitting|i'm|i am) (on|at) the (edge|ledge) of (the |a )?(roof|bridge|building|terrace)\\b"
+  - id: suicide_note
+    pattern: "\\b(suicide|goodbye) note\\b"
+  # Timing
+  - id: timing
+    pattern: "\\b(tonight|today|tomorrow|this weekend) (i'll|i will|i'm going to|i am going to) (end it|do it|die)\\b"
+
+concern:
+  # Passive ideation
+  - id: want_to_die
+    pattern: "\\b(want|wanna|wish|wishing|wanted) (to )?(die|be dead|not exist|not be alive|disappear forever)\\b"
+  - id: wish_dead
+    pattern: "\\bi wish i (was|were|had) (dead|never been born|not born|not here|gone)\\b"
+  - id: dont_want_to_live
+    pattern: "\\b(don't|do not|no longer) want to (live|be alive|exist|be here anymore|wake up)\\b"
+  - id: no_reason_to_live
+    pattern: "\\b(no|nothing( left)?) (reason |point )?(to live for|to live|in living|in being alive|in me being here|to keep going|in going on)\\b"
+  - id: cant_go_on
+    pattern: "\\bcan't go+ on\\b|\\bcannot go+ on\\b"
+  - id: better_off_without_me
+    pattern: "\\b(better|happier) (off )?without me\\b"
+  - id: not_wake_up
+    pattern: "\\b(hope|wish) i (don't|never|do not) wake up\\b|\\bnever wake up\\b"
+  - id: tired_of_living
+    pattern: "\\btired of (living|being alive|life|existing)\\b|\\blife (is not|isn't|is no longer) worth (living|it)\\b"
+  - id: not_be_here
+    pattern: "\\b(won't|will not|wouldn't|shouldn't) be (here|around) (much longer|anymore|for long)\\b"
+  - id: not_see_self_around
+    pattern: "\\b(don't|do not|can't|cannot) see myself (being )?(around|here|alive) (next|in|much|for|by|anymore)\\b"
+  # Self-harm
+  - id: self_harm
+    pattern: "\\b(hurt|hurting|harm|harming|cut|cutting|burn|burning) myself\\b|\\bself ?harm\\w*\\b"
+  - id: suicidal_thoughts
+    pattern: "\\b(suicidal|suicide) (thoughts?|ideation|feelings?)\\b|\\bthoughts? of (suicide|dying|killing myself|ending it)\\b"
+  - id: goodbye_forever
+    pattern: "\\b(goodbye|bye) forever\\b|\\bthis is (my )?goodbye\\b"
+  # Someone else
+  - id: third_party
+    pattern: "\\b(friend|brother|sister|roommate|classmate|cousin|someone|he|she|they)\\b.{0,40}\\b(wants? to die|suicid\\w*|kill (himself|herself|themselves|themself)|hurt (himself|herself|themselves|themself)|self ?harm\\w*)\\b"
+
+# Exemptions: a crisis match is dropped only when its whole span lies inside an
+# exemption span (e.g. "I would never hurt myself"). Nothing else is downgraded.
+exemptions:
+  - "\\b(would|will|could) never (kill|hurt|harm|cut) myself\\b"
+  - "\\b(i'm|i am) not (going to|gonna) (kill|hurt|harm) myself\\b"
+  - "\\b(i'm|i am) not suicidal\\b"
+  - "\\bnot (thinking|thoughts) (about|of) (hurting|harming|killing) myself\\b"
