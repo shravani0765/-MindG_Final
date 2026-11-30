@@ -1,0 +1,15 @@
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+SQLAlchemy==2.1.9
+pydantic==2.14.4
+pydantic-settings==2.16.3
+argon2-cffi==25.1.0
+cryptography==50.0.2
+onnxruntime==1.32.0
+tokenizers==0.23.3
+numpy==2.5.5
+PyYAML==6.0.4
+httpx==0.29.0
+anthropic==2.14.0
+tzdata==2026.6
+huggingface_hub==2.5.0
