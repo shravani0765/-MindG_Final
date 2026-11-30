@@ -1,0 +1,262 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Themes (design §11). Contrast ratios were checked for every text/surface pair:
+ *   calm  ink #1C3341 on sky 8.6, on cream 12.2; muted #3E5868 on sky 4.9, on cream 7.0
+ *   focus ink #1F2B33 on #F2F3F0 13.0; muted #46545E 7.0
+ *   night ink #EEF0F8 on #1E2A44 12.6, on card 10.9; muted #C3C9DC 7.5+
+ * Red (--crisis) is used only for the primary call action on the crisis screen.
+ */
+:root,
+:root[data-theme="calm"] {
+  color-scheme: light;
+  --bg-shell: #a8d8ea;
+  --bg-card: #fdf6ec;
+  --bg-inset: #ffffff;
+  --bg-soft: #dcf0f7;
+  --bg-nav: #fdf6ec;
+  --ink: #1c3341;
+  --ink-muted: #3e5868;
+  --line: #e3d6c1;
+  --line-strong: #6f8794;
+  --accent: #24506a;
+  --on-accent: #fdf6ec;
+  --positive: #b5c9a4;
+  --on-positive: #1c3341;
+  --highlight: #ffd9b3;
+  --on-highlight: #1c3341;
+  --lavender: #c3b2e0;
+  --crisis: #b3261e;
+  --on-crisis: #ffffff;
+  --ring: #1c3341;
+  --chart-line: #24506a;
+  --chart-grid: #e8ddcb;
+  --shadow: 0 1px 2px rgba(28, 51, 65, 0.08);
+}
+
+:root[data-theme="focus"] {
+  color-scheme: light;
+  --bg-shell: #f2f3f0;
+  --bg-card: #fdf6ec;
+  --bg-inset: #ffffff;
+  --bg-soft: #e6eae8;
+  --bg-nav: #f2f3f0;
+  --ink: #1f2b33;
+  --ink-muted: #46545e;
+  --line: #e2ddd3;
+  --line-strong: #6f7d86;
+  --accent: #2f4a5a;
+  --on-accent: #fdf6ec;
+  --positive: #b5c9a4;
+  --on-positive: #1f2b33;
+  --highlight: #ffd9b3;
+  --on-highlight: #1f2b33;
+  --lavender: #c3b2e0;
+  --crisis: #b3261e;
+  --on-crisis: #ffffff;
+  --ring: #1f2b33;
+  --chart-line: #2f4a5a;
+  --chart-grid: #e6e0d4;
+  --shadow: none;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg-shell: #1e2a44;
+  --bg-card: #26344f;
+  --bg-inset: #1e2a44;
+  --bg-soft: #33416a;
+  --bg-nav: #18223a;
+  --ink: #eef0f8;
+  --ink-muted: #c3c9dc;
+  --line: #3a4867;
+  --line-strong: #8c97b5;
+  --accent: #c3b2e0;
+  --on-accent: #1e2a44;
+  --positive: #b5c9a4;
+  --on-positive: #1e2a44;
+  --highlight: #ffd9b3;
+  --on-highlight: #1e2a44;
+  --lavender: #c3b2e0;
+  --crisis: #c62828;
+  --on-crisis: #ffffff;
+  --ring: #c3b2e0;
+  --chart-line: #c3b2e0;
+  --chart-grid: #3a4867;
+  --shadow: none;
+}
+
+/* Mood tints: the label inside the tile is the identity; the tint only supports it. */
+:root {
+  --mood-ink: #1c3341;
+  --mood-happy: #cfe0bc;
+  --mood-normal: #d3e9f2;
+  --mood-sad: #cfc7e8;
+  --mood-anxious: #f3e3b5;
+  --mood-stressed: #ffd9b3;
+  --mood-angry: #f3c6b6;
+  /* Phone chrome: a slim top bar and a bottom nav. From 768px the nav is a side rail. */
+  --top-h: 3.25rem;
+  --nav-h: 4rem;
+  --nav-h-mobile: 4rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --top-h: 0px;
+    --nav-h: 0px;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--bg-shell);
+  }
+  body {
+    @apply bg-shell text-ink font-sans antialiased;
+    margin: 0;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: var(--accent);
+  }
+  ::selection {
+    background: var(--lavender);
+    color: #1c3341;
+  }
+}
+
+@layer components {
+  .mg-card {
+    background-color: var(--bg-card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 font-semibold transition-colors;
+    min-height: 2.75rem;
+    line-height: 1.2;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-on-accent;
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .btn-primary:disabled {
+    opacity: 0.55;
+  }
+  .btn-quiet {
+    @apply btn border border-field bg-transparent text-ink;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--bg-soft);
+  }
+  .btn-quiet:disabled {
+    opacity: 0.55;
+  }
+  .btn-small {
+    min-height: 2.25rem;
+    @apply px-4 text-sm;
+  }
+  .field {
+    @apply block w-full rounded-xl border border-field bg-inset px-3 py-2.5 text-ink;
+    font-size: 1rem; /* 16px stops iOS zooming on focus */
+  }
+  .field::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+  .label {
+    @apply mb-1 block text-sm font-semibold text-ink;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wider text-muted;
+  }
+  .link {
+    @apply font-semibold text-ink underline decoration-2 underline-offset-4;
+    text-decoration-color: var(--line-strong);
+  }
+  .link:hover {
+    text-decoration-color: var(--ink);
+  }
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    @apply sr-only;
+  }
+}
+
+/* The chat composer shows its focus ring on the whole card rather than the bare textarea. */
+@supports selector(:has(*)) {
+  .composer textarea:focus-visible {
+    outline: none;
+  }
+  .composer:has(textarea:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Focus: less chrome. Flatter cards and no decorative badges. */
+:root[data-theme="focus"] .mg-card {
+  border-radius: 0.75rem;
+}
+:root[data-theme="focus"] .mg-decor {
+  display: none !important;
+}
+
+/* Breathing circle: 4 s in, 6 s out. */
+.breath-circle {
+  transform: scale(0.6);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+.breath-circle[data-phase="in"] {
+  transform: scale(1);
+  transition-duration: 4s;
+}
+.breath-circle[data-phase="out"] {
+  transform: scale(0.6);
+  transition-duration: 6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
