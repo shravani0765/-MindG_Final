@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Layout } from "./components/Layout";
 import { Mark } from "./components/Icon";
-import { Layout, Page } from "./components/Layout";
+import { Chat } from "./pages/Chat";
+import { Home } from "./pages/Home";
 import { AgeGate, Consent, Login, SignUp, Welcome } from "./pages/Onboarding";
 import { useApp } from "./state";
 
@@ -28,10 +30,6 @@ function RequireAuth() {
   return <Layout />;
 }
 
-function HomePlaceholder() {
-  return <Page title="Home">You're signed in.</Page>;
-}
-
 function PublicOnly() {
   const { booting } = useApp();
   if (booting) return <Booting />;
@@ -50,7 +48,8 @@ export function App() {
           <Route path="/login" element={<Login />} />
         </Route>
         <Route element={<RequireAuth />}>
-          <Route path="/home" element={<HomePlaceholder />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/chat" element={<Chat />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

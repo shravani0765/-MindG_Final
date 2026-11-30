@@ -1,0 +1,246 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { api, errorText } from "../api";
+import { CrisisScreen } from "../components/CrisisScreen";
+import { Disclaimer } from "../components/Disclaimer";
+import { EmotionFeedback } from "../components/EmotionChip";
+import { Icon } from "../components/Icon";
+import { ComedyOffer, CounsellorCard, RecommendationCard } from "../components/RecommendationCard";
+import { todayIn } from "../lib/dates";
+import { clockTime } from "../lib/format";
+import { useDocumentTitle } from "../lib/hooks";
+import { useApp } from "../state";
+import type { ChatTurn, CrisisPayload, Message, Recommendation } from "../types";
+
+const MAX = 2000;
+
+function mergeMessages(existing: Message[], incoming: Message[]): Message[] {
+  const byId = new Map(existing.map((m) => [m.id, m]));
+  for (const m of incoming) byId.set(m.id, m);
+  return [...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+
+export function Chat() {
+  const { me } = useApp();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const tz = me?.settings.timezone ?? "Asia/Kolkata";
+
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [rec, setRec] = useState<Recommendation | null>(null);
+  const [counsellor, setCounsellor] = useState(false);
+  const [comedy, setComedy] = useState<Recommendation | null>(null);
+  const [crisis, setCrisis] = useState<CrisisPayload | null>(null);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useDocumentTitle("Chat");
+
+  const applyTurn = useCallback((turn: ChatTurn) => {
+    setMessages((prev) => mergeMessages(prev, [turn.message, turn.reply]));
+    setRec(turn.recommendation);
+    setCounsellor(turn.counsellor && !turn.crisis);
+    setComedy(turn.comedy_offer);
+    if (turn.crisis) setCrisis(turn.crisis);
+  }, []);
+
+  // Today's conversation, plus a turn handed over from the Home check-in box.
+  useEffect(() => {
+    const handed = (location.state as { turn?: ChatTurn } | null)?.turn;
+    if (handed) {
+      applyTurn(handed);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+    const today = todayIn(tz);
+    let cancelled = false;
+    api
+      .history(today, today)
+      .then(async (res) => {
+        if (cancelled) return;
+        setMessages((prev) => mergeMessages(prev, res.messages));
+        if (!handed && res.messages.length > 0) {
+          const latest = await api.latestRecommendation().catch(() => ({ recommendation: null }));
+          if (!cancelled) setRec((cur) => cur ?? latest.recommendation);
+        }
+      })
+      .catch((e) => !cancelled && setLoadError(errorText(e)))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep the newest message in view.
+  useLayoutEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length, rec, comedy, counsellor]);
+
+  const trimmed = text.trim();
+  const tooLong = text.length > MAX;
+  const inputDisabled = !!crisis || sending;
+
+  const send = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!trimmed || tooLong || inputDisabled) return;
+    setSending(true);
+    setError(null);
+    try {
+      const turn = await api.chat(trimmed);
+      setText("");
+      applyTurn(turn);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  // Return focus to the input after a send or after the crisis screen closes (not on first load,
+  // so phones don't open the keyboard unasked).
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    if (!sending && !crisis) inputRef.current?.focus({ preventScroll: true });
+  }, [sending, crisis]);
+
+  const updateMessage = (m: Message) => setMessages((prev) => prev.map((x) => (x.id === m.id ? m : x)));
+
+  return (
+    <div
+      className="mx-auto flex w-full max-w-content flex-col px-4 md:px-8"
+      style={{ height: "calc(100dvh - var(--top-h) - var(--nav-h) - env(safe-area-inset-bottom))" }}
+    >
+      <header className="flex items-baseline justify-between gap-3 pb-2 pt-1 md:pt-8">
+        <h1 className="text-[1.6rem] font-semibold md:text-[2rem]">Chat</h1>
+        <p className="text-sm text-muted">Today</p>
+      </header>
+
+      <div ref={logRef} className="-mx-4 flex-1 overflow-y-auto px-4 pb-4 md:-mx-2 md:px-2">
+        {loading && messages.length === 0 && <p className="py-6 text-muted">Loading today's conversation…</p>}
+        {loadError && (
+          <p role="alert" className="py-6 font-semibold">
+            {loadError}
+          </p>
+        )}
+        {!loading && messages.length === 0 && !loadError && (
+          <div className="mg-card mt-2 p-5">
+            <p className="font-serif text-xl font-semibold">Nothing here yet today.</p>
+            <p className="mt-1">What's on your mind? Write it the way you'd say it to a friend.</p>
+          </div>
+        )}
+
+        <ol role="log" aria-live="polite" aria-label="Conversation" className="flex flex-col gap-4 py-2">
+          {messages.map((m) =>
+            m.role === "user" ? (
+              <li key={m.id} data-testid="msg-user" className="flex flex-col items-end">
+                <p className="sr-only">You said:</p>
+                <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[1.25rem] rounded-br-md bg-accent px-4 py-2.5 text-on-accent">
+                  {m.text}
+                </div>
+                <span className="mt-1 text-xs text-muted">{clockTime(m.created_at, tz)}</span>
+                {m.emotion && <EmotionFeedback message={m} onUpdated={updateMessage} disabled={!!crisis} />}
+              </li>
+            ) : (
+              <li key={m.id} data-testid="msg-assistant" className="flex flex-col items-start">
+                <p className="sr-only">MindGuard said:</p>
+                <div className="mg-card max-w-[88%] whitespace-pre-wrap break-words rounded-bl-md px-4 py-2.5">
+                  {m.text}
+                  {(m.kind === "support" || m.kind === "crisis") && (
+                    <p className="mt-2 border-t border-line pt-2 text-sm">
+                      <Link to="/support" className="link">
+                        Support numbers
+                      </Link>
+                      {m.kind === "crisis" && crisis === null && <span className="text-muted"> · people you can call now</span>}
+                    </p>
+                  )}
+                </div>
+                {m.provider === "claude" && <span className="mt-1 text-xs text-muted">AI reply</span>}
+              </li>
+            ),
+          )}
+        </ol>
+
+        {!crisis && (rec || counsellor || comedy) && (
+          <div className="mt-2 flex flex-col gap-3">
+            {rec && <RecommendationCard rec={rec} onDone={() => setRec(null)} />}
+            {counsellor && <CounsellorCard />}
+            {comedy && <ComedyOffer rec={comedy} onGone={() => setComedy(null)} />}
+          </div>
+        )}
+      </div>
+
+      <form onSubmit={send} className="composer mg-card mb-2 mt-1 p-2.5" aria-label="Send a check-in">
+        <label htmlFor="chat-input" className="sr-only">
+          Your message
+        </label>
+        <div className="flex items-end gap-2">
+          <textarea
+            id="chat-input"
+            ref={inputRef}
+            data-testid="chat-input"
+            rows={2}
+            className="max-h-40 min-h-[2.75rem] flex-1 resize-none rounded-lg bg-transparent px-2 py-1.5 text-base text-ink placeholder:text-[var(--ink-muted)]"
+            placeholder={crisis ? "Chat is paused" : "Write how you're feeling…"}
+            value={text}
+            disabled={!!crisis}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                void send();
+              }
+            }}
+            aria-describedby="char-count chat-hint"
+            aria-invalid={tooLong || undefined}
+          />
+          <button
+            type="submit"
+            data-testid="chat-send"
+            className="btn-primary !min-h-[2.75rem] !px-4"
+            disabled={!trimmed || tooLong || inputDisabled}
+          >
+            <span className="sr-only sm:not-sr-only">{sending ? "Sending…" : "Send"}</span>
+            <Icon name="arrow" size={18} />
+          </button>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-2 pt-1 text-xs">
+          <span id="chat-hint" className="text-muted">
+            {tooLong ? "Message is too long (2,000 characters max)" : "Enter to send · Shift+Enter for a new line"}
+          </span>
+          <span data-testid="char-count" id="char-count" className={`tabular-nums ${tooLong ? "font-bold text-ink" : "text-muted"}`}>
+            {text.length.toLocaleString("en-IN")} / 2,000
+          </span>
+        </div>
+        {error && (
+          <p role="alert" className="px-2 pt-1 text-sm font-semibold">
+            {error}
+          </p>
+        )}
+      </form>
+      <div className="pb-2">
+        <Disclaimer compact />
+      </div>
+
+      {crisis && (
+        <CrisisScreen
+          crisis={crisis}
+          onClose={() => {
+            setCrisis(null);
+            setRec(null);
+            setComedy(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
