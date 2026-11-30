@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.vite/
+playwright-report/
+test-results/
+
+# Env and local data
+.env
+*.db
+*.sqlite3
+backend/var/
+
+# ML: raw data, checkpoints and large artifacts (rebuilt by scripts)
+ml/data/
+ml/checkpoints/
+ml/.cache/
+backend/app/models/*.onnx
+backend/app/models/*/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
