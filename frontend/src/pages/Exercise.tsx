@@ -250,6 +250,80 @@ function Reading({ item, onComplete }: { item: ContentItem; onComplete: () => vo
   );
 }
 
+const WRITING_MAX = 2000; // same limit as a chat message
+const WRITING_PROMPTS = [
+  { key: "happened", label: "What happened", placeholder: "e.g. The exam was moved up a week." },
+  { key: "felt", label: "How it felt", placeholder: "e.g. Panicky, and too tired to start." },
+  { key: "need", label: "One thing you need right now", placeholder: "e.g. A proper night's sleep." },
+] as const;
+type WritingKey = (typeof WRITING_PROMPTS)[number]["key"];
+
+/**
+ * "Write it down": three short lines. Saving sends them as one check-in, so the usual emotion and
+ * crisis checks run, then opens Chat with the reply (the same hand-over as the Home check-in box).
+ */
+function Writing({ onComplete }: { onComplete: () => void }) {
+  const navigate = useNavigate();
+  const [lines, setLines] = useState<Record<WritingKey, string>>({ happened: "", felt: "", need: "" });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const text = WRITING_PROMPTS.map((p) => lines[p.key].trim()).filter(Boolean).join("\n");
+  const tooLong = text.length > WRITING_MAX;
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text || tooLong || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const turn = await api.chat(text);
+      onComplete();
+      navigate("/chat", { state: { turn } });
+    } catch (err) {
+      setError(errorText(err)); // the writing stays in the boxes so nothing is lost
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form data-testid="writing-pad" onSubmit={save} className="mx-auto flex max-w-prose flex-col gap-4">
+      {WRITING_PROMPTS.map((p, i) => (
+        <div key={p.key}>
+          <label htmlFor={`writing-${p.key}`} className="label">
+            {p.label}
+          </label>
+          <textarea
+            id={`writing-${p.key}`}
+            data-testid={`writing-${p.key}`}
+            className="field min-h-[4.5rem] resize-y"
+            rows={2}
+            placeholder={p.placeholder}
+            value={lines[p.key]}
+            autoFocus={i === 0}
+            onChange={(e) => setLines((cur) => ({ ...cur, [p.key]: e.target.value }))}
+          />
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className={`text-sm tabular-nums ${tooLong ? "font-semibold text-ink" : "text-muted"}`} aria-live="polite">
+          {text.length} / {WRITING_MAX.toLocaleString("en-IN")}
+          {tooLong && " (a little shorter, please)"}
+        </span>
+        <button type="submit" data-testid="writing-save" className="btn-primary" disabled={!text || tooLong || saving}>
+          {saving ? "Saving…" : "Save to my journal"}
+        </button>
+      </div>
+      <p className="text-sm text-muted">It goes into your Journal, which only you can see. One line is fine too.</p>
+      {error && (
+        <p role="alert" className="font-semibold">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
 export function Exercise() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
@@ -302,7 +376,7 @@ export function Exercise() {
             <h1 id="exercise-title" className="mt-1 text-[1.8rem] font-semibold md:text-[2.2rem]">
               {item.title}
             </h1>
-            {id !== "ex-grounding" && id !== "ex-breathing" ? null : <p className="mt-2 text-muted">{item.body}</p>}
+            {id === "ex-grounding" || id === "ex-breathing" || id === "ex-journal" ? <p className="mt-2 text-muted">{item.body}</p> : null}
             {isSleep && (
               <div className="mt-3">
                 <NightModeButton />
@@ -313,6 +387,8 @@ export function Exercise() {
                 <Breathing total={item.duration_sec || 120} onComplete={complete} />
               ) : id === "ex-grounding" ? (
                 <Grounding onComplete={complete} />
+              ) : id === "ex-journal" ? (
+                <Writing onComplete={complete} />
               ) : (
                 <Reading item={item} onComplete={complete} />
               )}

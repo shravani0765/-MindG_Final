@@ -173,6 +173,9 @@ of done. All 17 pass against the production build:
 | Demo scenario | The spec's 4-day example end to end |
 | G6 | Landing → first suggestion under 30 s; chat p95 under 1.5 s |
 
+`e2e/tests/exercises.spec.ts` adds two more: the "Write it down" exercise has three boxes to write
+in and saves them to the Journal, and crisis wording written there still opens the crisis screen.
+
 The backend tests also pin the risk rules (including the demo and AC4), the crisis patterns and
 their hard negatives, the reply rules (exactly one question, no diagnostic words), the comedy
 guard, encryption at rest, export and deletion, retention, and a test that **fails if any crisis
