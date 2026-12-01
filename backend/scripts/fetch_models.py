@@ -6,6 +6,10 @@
             the private repo), unless built locally.
 - minilm/   sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0), ONNX export from the HF repo.
             Only used by the crisis detector's semantic fallback when crisis/ is missing.
+- whisper/  Systran/faster-whisper-base (MIT), speech to text for voice check-ins.
+Tone of voice: no model is shipped (none cleared the bar in ml/reports/voice_tone_report.md), so
+voice check-ins give a transcript only. ml/export_voice_tone.py writes backend/app/models/voice_tone/
+itself if a candidate ever clears it.
 
 Usage: .venv/bin/python scripts/fetch_models.py [--force]
 """
@@ -39,6 +43,20 @@ def fetch_minilm(force: bool) -> None:
     print(f"minilm: downloaded to {dest}")
 
 
+def fetch_whisper(force: bool) -> None:
+    from huggingface_hub import snapshot_download
+
+    dest = MODELS / "whisper"
+    if (dest / "model.bin").exists() and not force:
+        print(f"whisper: present at {dest}")
+        return
+    snapshot_download(
+        "Systran/faster-whisper-base", local_dir=dest,
+        allow_patterns=["model.bin", "config.json", "tokenizer.json", "vocabulary.txt"],
+    )
+    print(f"whisper: downloaded to {dest}")
+
+
 def fetch_release_model(name: str, force: bool) -> None:
     dest = MODELS / name
     if (dest / "model.onnx").exists() and not force:
@@ -65,13 +83,15 @@ def fetch_release_model(name: str, force: bool) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--only", choices=["emotion", "crisis", "minilm"])
+    ap.add_argument("--only", choices=["emotion", "crisis", "minilm", "whisper"])
     args = ap.parse_args()
     for name in ("emotion", "crisis"):
         if args.only in (None, name):
             fetch_release_model(name, args.force)
     if args.only in (None, "minilm"):
         fetch_minilm(args.force)
+    if args.only in (None, "whisper"):
+        fetch_whisper(args.force)
 
 
 if __name__ == "__main__":

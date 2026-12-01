@@ -25,6 +25,40 @@ export interface Message {
   crisis_level: CrisisLevel | null;
   provider: "builtin" | "claude" | null;
   kind: "reply" | "crisis" | "support" | "check" | null;
+  /** Present when a face or voice-tone reading was fused with the words (design §4.6). */
+  modalities?: Modalities | null;
+}
+
+export interface ModalityReading {
+  label: EmotionLabel;
+  confidence: number;
+  probs: Partial<Record<EmotionLabel, number>>;
+}
+
+export interface Modalities {
+  text: ModalityReading;
+  face?: ModalityReading;
+  voice?: ModalityReading;
+  weights: Record<string, number>;
+}
+
+/** face-api.js expression classes, in the order the backend expects (services/fusion.py). */
+export const FACE_CLASSES = ["neutral", "happy", "sad", "angry", "fearful", "disgusted", "surprised"] as const;
+export type FaceClass = (typeof FACE_CLASSES)[number];
+export type FaceProbs = Record<FaceClass, number>;
+export type ToneProbs = Record<"neu" | "hap" | "ang" | "sad", number>;
+
+/** Optional readings sent with a check-in. */
+export interface ChatModalities {
+  face?: FaceProbs;
+  voice?: ToneProbs;
+}
+
+export interface Transcription {
+  text: string;
+  duration_sec: number;
+  tone: { label: EmotionLabel; confidence: number } | null;
+  tone_raw: ToneProbs | null;
 }
 
 export interface Risk {
@@ -85,8 +119,14 @@ export interface Settings {
   content_prefs: string[];
   llm_opt_in: boolean;
   retention_days: 30 | 90 | null;
-  camera_permission: boolean;
-  mic_permission: boolean;
+  /** Voice check-ins switched on (consent recorded). */
+  voice_enabled: boolean;
+  /** Face check-ins switched on (consent recorded). */
+  face_enabled: boolean;
+  /** Read-only: the server has the speech model installed. */
+  voice_available?: boolean;
+  /** Read-only: face check-ins are switched on on this server (off by default). */
+  face_available?: boolean;
 }
 
 export interface Consent {

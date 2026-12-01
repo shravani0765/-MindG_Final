@@ -21,8 +21,9 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
-    # Camera, microphone and location are never used in this version (AC9): block them outright.
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    # Camera and microphone: this origin only, and the app asks only after the user switches the
+    # feature on and taps the button (AC9, design §4.6). Location and the rest stay blocked.
+    "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()",
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; media-src 'self' https://upload.wikimedia.org; "
         "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; "
@@ -75,6 +76,9 @@ async def lifespan(app: FastAPI):
 
     get_emotion_classifier()
     get_crisis_detector()
+    from app.services.voice import get_voice_service
+
+    await asyncio.to_thread(get_voice_service)
     task = asyncio.create_task(_purge_loop())
     try:
         yield
@@ -87,6 +91,9 @@ def create_app() -> FastAPI:
     app = FastAPI(title="MindGuard API", version="0.1.0", lifespan=lifespan,
                   docs_url=None if settings.is_production else "/api/docs", openapi_url=None if settings.is_production else "/api/openapi.json")
     app.state.login_limiter = RateLimiter(limit=5, window=60)
+    from app.services.voice import RATE_LIMIT as VOICE_RATE_LIMIT
+
+    app.state.voice_limiter = RateLimiter(limit=VOICE_RATE_LIMIT, window=60)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -97,9 +104,9 @@ def create_app() -> FastAPI:
             response.headers.setdefault("Cache-Control", "no-store")
         return response
 
-    from app.routers import account, auth, chat, library, tracking
+    from app.routers import account, auth, chat, library, tracking, voice
 
-    for r in (auth, account, chat, tracking, library):
+    for r in (auth, account, chat, tracking, library, voice):
         app.include_router(r.router)
     if settings.mindguard_demo_mode and not settings.is_production:
         from app.routers import dev

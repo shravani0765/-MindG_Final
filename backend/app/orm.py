@@ -36,8 +36,8 @@ class User(Base):
     content_prefs: Mapped[list] = mapped_column(JSON, default=list)
     llm_opt_in: Mapped[bool] = mapped_column(Boolean, default=False)
     retention_days: Mapped[int | None] = mapped_column(Integer)
-    camera_permission: Mapped[bool] = mapped_column(Boolean, default=False)
-    mic_permission: Mapped[bool] = mapped_column(Boolean, default=False)
+    camera_permission: Mapped[bool] = mapped_column(Boolean, default=False)  # face check-ins on (design §4.6)
+    mic_permission: Mapped[bool] = mapped_column(Boolean, default=False)  # voice check-ins on
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
@@ -80,6 +80,7 @@ class ChatMessage(Base):
     reply_provider: Mapped[str | None] = mapped_column(String(16))
     reply_kind: Mapped[str | None] = mapped_column(String(10))
     template_id: Mapped[str | None] = mapped_column(String(64))
+    modalities: Mapped[dict | None] = mapped_column(JSON)  # face/voice breakdown when used (design §4.6)
 
 
 class MoodLog(Base):

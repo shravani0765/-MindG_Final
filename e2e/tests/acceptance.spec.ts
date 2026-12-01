@@ -159,7 +159,7 @@ for (const viewport of [
   });
 }
 
-test("AC9 camera and microphone are off by default and never requested", async ({ page }) => {
+test("AC9 camera and microphone are off by default and never requested until switched on and tapped", async ({ page }) => {
   await page.addInitScript(() => {
     (window as any).__mediaCalls = 0;
     const md = navigator.mediaDevices;
@@ -174,18 +174,26 @@ test("AC9 camera and microphone are off by default and never requested", async (
     }
   });
   const res = await page.goto("/");
-  expect(res!.headers()["permissions-policy"]).toContain("camera=()");
+  // This origin only; every other origin (and any embedding frame) is blocked.
+  expect(res!.headers()["permissions-policy"]).toContain("camera=(self)");
+  expect(res!.headers()["permissions-policy"]).toContain("microphone=(self)");
   await signUpAnonymous(page);
   await openChat(page);
   await send(page, "Assignments are too much");
+  // Tapping mic or camera while the feature is off only explains it; declining opens nothing.
+  for (const button of ["voice-button", "face-button"]) {
+    await page.getByTestId(button).click();
+    await expect(page.getByTestId("consent-dialog")).toBeVisible();
+    await page.getByTestId("consent-cancel").click();
+    await expect(page.getByTestId("consent-dialog")).toHaveCount(0);
+  }
   await page.getByTestId("nav-library").click();
   await page.getByTestId("nav-settings").click();
-  for (const id of ["camera-toggle", "mic-toggle"]) {
-    const t = page.getByTestId(id);
-    await expect(t).not.toBeChecked();
-    await expect(t).toBeDisabled();
-  }
+  for (const id of ["voice-toggle", "face-toggle"]) await expect(page.getByTestId(id)).not.toBeChecked();
   expect(await page.evaluate(() => (window as any).__mediaCalls)).toBe(0);
+  const me = await (await page.request.get("/api/me")).json();
+  expect(me.settings.voice_enabled).toBe(false);
+  expect(me.settings.face_enabled).toBe(false);
 });
 
 test("AC10 correct emotion and delete history", async ({ page }) => {

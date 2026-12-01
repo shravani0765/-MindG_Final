@@ -1,5 +1,6 @@
 // Typed client for the MindGuard API. Same-origin only: the session is an httpOnly cookie.
 import type {
+  ChatModalities,
   ChatTurn,
   ContentItem,
   CrisisPayload,
@@ -15,6 +16,7 @@ import type {
   Risk,
   Settings,
   Streak,
+  Transcription,
 } from "./types";
 
 export class ApiError extends Error {
@@ -60,7 +62,11 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     credentials: "include",
     headers: { Accept: "application/json" },
   };
-  if (opts.body !== undefined) {
+  if (opts.body instanceof Blob) {
+    // Raw bytes with their own type (a voice clip). Not a form: the server reads it in memory with a cap.
+    init.headers = { ...init.headers, "Content-Type": opts.body.type || "application/octet-stream" };
+    init.body = opts.body;
+  } else if (opts.body !== undefined) {
     init.headers = { ...init.headers, "Content-Type": "application/json" };
     init.body = JSON.stringify(opts.body);
   }
@@ -111,7 +117,9 @@ export const api = {
   updateSettings: (patch: Partial<Settings> & { display_name?: string }) =>
     request<Me>("/api/me/settings", { method: "PATCH", body: patch }),
 
-  chat: (text: string) => request<ChatTurn>("/api/chat", { method: "POST", body: { text } }),
+  chat: (text: string, modalities?: ChatModalities) =>
+    request<ChatTurn>("/api/chat", { method: "POST", body: modalities ? { text, modalities } : { text } }),
+  transcribe: (audio: Blob) => request<Transcription>("/api/voice/transcribe", { method: "POST", body: audio }),
   history: (from: string, to: string) =>
     request<{ messages: Message[] }>(`/api/chat/history?from=${from}&to=${to}`),
   feedback: (id: string, body: { correct: true } | { correct: false; label: EmotionLabel }) =>

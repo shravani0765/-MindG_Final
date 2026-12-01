@@ -5,7 +5,9 @@ This is the working design for the MVP. It keeps everything in
 first review. Where it differs from v1, the section says so and why.
 
 Status: built. This document describes the implementation as of 2026-11-30, including decisions made
-while building (marked "as built") and their measured results.
+while building (marked "as built") and their measured results. Updated 2026-12-01 after the first
+round of user testing: optional voice and face check-ins (§4.6, G11) and a "Write it down" exercise
+that has somewhere to write (§11).
 
 ## 1. Intent
 
@@ -27,8 +29,9 @@ human help when self-care is not enough.
 
 ### Non-goals (MVP)
 
-Diagnosis, medication, live counsellor chat, emergency dispatch, camera or voice
-analysis, wearables, multi-language UI, offline mode. (v1 §10 and §4.2.)
+Diagnosis, medication, live counsellor chat, emergency dispatch, wearables, multi-language UI,
+offline mode. (v1 §10 and §4.2.) Camera and voice analysis were a non-goal in the first build and
+were added after user testing as optional, off-by-default inputs (§4.6).
 
 ### Anti-goals (a failure even if it "works")
 
@@ -37,6 +40,9 @@ analysis, wearables, multi-language UI, offline mode. (v1 §10 and §4.2.)
 - A demo depends on a third-party API key being present.
 - Message text is sent to a third party without the user having switched that on.
 - Crisis numbers are wrong or out of date.
+- The camera or microphone opens without the user having switched the feature on and tapped the button.
+- A face or voice reading overrides the words, or has any say in crisis detection.
+- A photo, video or recording is stored anywhere.
 
 ## 2. Gaps closed
 
@@ -52,6 +58,7 @@ analysis, wearables, multi-language UI, offline mode. (v1 §10 and §4.2.)
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G11 | User testing asked for multimodal input ("voice and face identify") | Optional voice check-ins (speech to text on the server; tone of voice measured and not shipped) and face check-ins (expression read in the browser, raise-only; measured below the bar on fresh actors, so off by default behind `MINDGUARD_FACE_CHECKINS`). Off by default, separate consent each, device opened only on a tap, nothing recorded is stored, words keep at least 70% of the weight, crisis detection stays text-only | §4.6 |
 
 ## 3. Architecture
 
@@ -59,6 +66,8 @@ analysis, wearables, multi-language UI, offline mode. (v1 §10 and §4.2.)
 frontend/  React 18 + Vite + TypeScript + Tailwind, mobile-first SPA
 backend/   FastAPI + SQLAlchemy 2 + SQLite (Postgres via DATABASE_URL)
   app/services/emotion.py   ONNX Runtime inference of the trained classifier
+  app/services/voice.py     speech to text (faster-whisper), in memory only (+ optional tone model, not shipped)
+  app/services/fusion.py    late fusion of words with optional face / voice readings
   app/services/signals.py   burnout-signal lexicon (sleep, exhaustion, ...)
   app/services/crisis.py    3-layer crisis detector
   app/services/risk.py      rule-based burnout-risk engine
@@ -77,7 +86,9 @@ Vite proxies `/api` to the backend.
    message with `crisis_level`, return `kind: "crisis"` with resources, generate no
    coaching reply, and stop.
 2. Run the emotion classifier → label, confidence, probabilities.
-3. Run the signal lexicon → zero or more burnout signals.
+3. Run the signal lexicon → zero or more burnout signals; fuse them into the emotion (§4).
+   If the message carries a face reading (or a tone reading, if a tone model is ever installed) and the user has that feature on, fuse it
+   too (§4.6). The crisis check in step 1 has already run on the words alone.
 4. Compute the message stress estimate (§5.1), store the message, update today's
    MoodLog and recompute risk (§5).
 5. Choose at most one recommendation (§7).
@@ -130,6 +141,86 @@ trained weights are for non-commercial use. Commercial use needs retraining with
 **Confidence and correction.** The chip shows the label and confidence. "Did I get this right?"
 → No opens the six labels. A correction counts with probability 1 for mood and risk, and is kept
 as feedback.
+
+### 4.6 Voice and face check-ins (optional, as built 2026-12-01)
+
+Added after user testing asked for multimodal input. Both are **off by default**, each has its own
+consent record (`purposes: ["voice"]` / `["face"]`), and the browser is asked for the microphone or
+camera only when the user taps the mic or camera button after switching the feature on. Switching
+off withdraws the consent. The `Permissions-Policy` header allows the camera and microphone for this
+origin only.
+
+**Voice** (`services/voice.py`, `POST /api/voice/transcribe`). Tap to record, tap again to stop (it
+stops by itself at 60 s). The clip (webm/ogg/mp4, at most 5 MB) is decoded in memory, transcribed by
+faster-whisper "base" (MIT, int8 on CPU, about 0.35 s for a 3 s clip, language fixed to English so
+Hinglish speech comes back as English the emotion model reads well). The
+audio is then dropped: it is never written to disk, stored or logged. The transcript is put into the
+text box, where the user reads and edits it before sending. Voice activity detection and whisper's
+own no-speech score drop silence, so a silent clip gives no text rather than a hallucinated "Thank
+you." Limited to 20 clips per user per minute.
+
+**Tone of voice: measured, not shipped.** Candidates were measured on RAVDESS (acted English,
+24 actors none of them was trained on) against a bar fixed before measuring: macro-F1 ≥ 0.50 and
+recall ≥ 0.30 for each of neu/hap/ang/sad. superb/wav2vec2-base-superb-er and hubert-large-superb-er
+(IEMOCAP, Apache-2.0) collapse towards "angry": macro-F1 0.35 and 0.26. audEERING's
+wav2vec2-large-robust arousal/dominance/valence model (MSP-Podcast, CC BY-NC-SA 4.0) with a fitted
+3-to-4 logistic mapping, scored actor-disjoint both ways round, reaches macro-F1 0.55 but sad
+recall 0.24: about half of the sad clips read as neutral. That is the harmful direction for this
+app, so no tone model ships and `/voice/transcribe` returns `tone: null`. Training a larger
+classifier on RAVDESS was rejected: it would learn the actors' performances, not real check-ins.
+The code path remains (`ml/export_voice_tone.py` writes a model only if one clears the bar; the
+consent copy and privacy notice would then need to mention tone). Report:
+`ml/reports/voice_tone_report.md`.
+
+**Face** (`frontend/src/lib/face.ts`). The camera opens for about three seconds. @vladmandic/face-api
+(MIT; TinyFaceDetector + FaceExpressionNet, weights served by the app, the library loaded only on
+first use) reads 12 frames on the device and averages the expression scores over frames with exactly
+one clear face; fewer than 4 such frames gives "I couldn't see one face clearly" and nothing is
+attached. The camera is released as soon as the reading ends. Only the seven averaged scores
+(neutral, happy, sad, angry, fearful, disgusted, surprised) are sent with the message, and only if
+the reading suggests distress and the user taps "Add to my check-in"; otherwise the dialog says the
+reading won't change anything.
+
+**Face: built, measured, switched off by default.** The face reader was measured on RAVDESS
+video (acted English, ten actors, nothing fitted; `ml/eval_face.py`, `ml/reports/face_report.md`).
+Used two ways, as a vote for any label, it fails the bar used for every model here (development
+actors: macro-F1 0.59 but anxious recall 0.19; fearful and sad faces are often read as neutral, which
+would pull distress towards "fine"). Restricted to the rule the crisis layers follow, raise-only (a
+reading counts only when it reads sad, angry or anxious, and is ignored otherwise), it looked strong
+on the development actors (distress precision 0.90, recall 0.66). Because that rule was chosen after
+seeing those numbers, it was judged on four fresh actors against a bar fixed before they were
+downloaded (precision ≥ 0.85, recall ≥ 0.30): precision 0.77, recall 0.73, so **below the bar**.
+Most false alarms were calm or neutral faces read as sad, which would make a calm user look sad and
+raise their risk estimate. Face check-ins are therefore off (`MINDGUARD_FACE_CHECKINS=0`): the
+camera button is hidden, switching face on is refused, and face readings are ignored. The code,
+the raise-only rule and the tests stay, so an operator can switch it on knowingly, for a demo say,
+or a better reader can be measured with the same script.
+
+**Fusion** (`services/fusion.py`). Face classes map to app labels (neutral→normal, disgusted→angry,
+fearful→anxious; surprised has no counterpart and is dropped). Labels a modality cannot observe
+(face: stressed; voice: anxious, stressed) take the text model's probability, so a modality never
+votes on something it cannot see. Face is raise-only: a reading whose top label is not sad, angry or
+anxious is ignored. The fused distribution is a weighted average of words 0.70, face
+0.15 and tone 0.15, renormalised over the inputs present; as shipped (no tone model) that is words
+0.82, face 0.18. Each extra input's weight is also scaled by its coverage, the share of its reading
+that maps to an app label, so a face that reads 94% "surprised" counts for 6% of a face's weight. The
+stored emotion, stress estimate, recommendation and risk all use the fused result; the per-input
+readings are stored with the message (`ChatMessage.modalities`), shown under the emotion chip
+("Words: Normal · Face: Happy"), included in the export and deleted with the history. A correction
+by the user still overrides everything. Readings for a feature that is switched off are ignored.
+
+**Hardening (from review).** The mic and camera are released on every path: a second tap while the
+browser is still asking, leaving the page, sending, or the crisis screen opening all discard the
+recording; each recording's 60 s auto-stop stops only itself; Esc while consent is saving does not
+race it; consent is re-checked with the server before a device opens; the face model loads before
+the camera opens, so the camera is on only while reading. On the server the clip is a raw request
+body read after sign-in, consent and origin checks, capped at 5 MB in memory (never spooled to disk),
+and decoded frame by frame with a hard stop at 60 s, so compressed silence cannot expand to hours of
+audio. One clip is processed at a time; a wait over 15 s answers "busy".
+
+**Crisis detection never uses face or voice.** It runs on the words before fusion, so a smiling face
+cannot lower a crisis signal, and a dictated message goes through exactly the same checks as a typed
+one.
 
 ## 5. Mood, stress and burnout risk
 
@@ -296,8 +387,11 @@ user dismissed is not repeated within 24 h.
 - **User controls:** export everything as JSON; delete history (messages, moods, risk,
   recommendations, crisis events); delete the account; set retention to keep / 90 days /
   30 days, purged daily. Deletion needs an explicit confirmation step.
-- **Camera / microphone:** not used in this version. Settings show both as off, and
-  no permission is ever requested (AC9).
+- **Camera / microphone:** off by default (AC9). Voice and face check-ins each need their own
+  consent, recorded as a `ConsentRecord`, and the browser is asked for the device only on a tap
+  after that. Recordings are processed in memory and dropped; face frames never leave the device;
+  only derived scores are stored, with the message (§4.6). Withdrawing a purpose that shares a
+  record with others (for example `["core", "llm"]`) keeps the remaining purposes in force.
 
 ## 9. Data model
 
@@ -305,13 +399,15 @@ Extends v1 §8.
 
 - `User`: id, email (nullable, unique), password_hash, recovery_code_hash,
   display_name (nullable), age_confirmed_at, country, timezone, theme, content_prefs,
-  llm_opt_in, retention_days (nullable), camera_permission=false, mic_permission=false,
-  created_at
+  llm_opt_in, retention_days (nullable), camera_permission (face check-ins on, default false),
+  mic_permission (voice check-ins on, default false), created_at
 - `ConsentRecord`: id, user_id, version, purposes (json), granted_at, withdrawn_at
 - `Session`: id (token hash), user_id, created_at, expires_at
 - `ChatMessage`: id, user_id, role (user/assistant), text_enc, created_at,
   detected_emotion, confidence, probs (json), user_label, stress_estimate,
-  signals (json), crisis_level, reply_provider
+  signals (json), crisis_level, reply_provider, modalities (json, nullable: per-input readings
+  and weights when face or voice was used). New nullable columns are added to an existing database
+  on start-up (`db._add_missing_columns`).
 - `MoodLog`: id, user_id, date, mood, stress_level, sleep_hours, source (auto/manual), updated_at
 - `BurnoutPrediction`: id, user_id, date, risk_level, reason, factors (json)
 - `Recommendation`: id, user_id, message_id, emotion, risk_level, type, content_id,
@@ -330,8 +426,9 @@ Extends v1 §8.
 | POST | /auth/login | email + password, or recovery code |
 | POST | /auth/logout | |
 | GET | /me | user, settings, consents |
-| PATCH | /me/settings | theme, country, timezone, content_prefs, llm_opt_in, retention_days |
-| POST | /chat | send a check-in → full turn result (§3.1) |
+| PATCH | /me/settings | theme, country, timezone, content_prefs, llm_opt_in, voice_enabled, face_enabled (refused unless the server switch is on), retention_days |
+| POST | /chat | send a check-in → full turn result (§3.1). Optional `modalities: {face?, voice?}` (§4.6) |
+| POST | /voice/transcribe | raw audio body (≤ 5 MB, ≤ 60 s) → `{text, duration_sec, tone, tone_raw}` (tone null: none shipped); needs voice on |
 | GET | /chat/history?from=&to= | messages in a date range |
 | POST | /messages/{id}/feedback | correct the emotion label |
 | GET | /mood?days=7 | daily mood series |
@@ -363,7 +460,9 @@ with confidence and correction, one recommendation card) → **Crisis** (full-sc
 **Dashboard** (7-day mood strip, weekly stress line, streak, risk with reason) →
 **Journal** (date-range filter) → **Library** (Motivation, Laugh break, Calm & sleep;
 tag filters; tap to play, never autoplay) → **Exercise player** (breathing, grounding,
-sleep wind-down) → **Talk to a counsellor** → **Settings**.
+sleep wind-down, and "Write it down": three labelled boxes whose text is saved as a check-in, so the
+emotion and crisis checks run on it) → **Talk to a counsellor** → **Settings**. The Home and Chat
+composers have a mic and a camera button (§4.6).
 
 The disclaimer "MindGuard is for support, not medical diagnosis. If you feel unsafe,
 please seek immediate help." is always visible on Home and Chat, and never covers input.
@@ -386,7 +485,9 @@ Minimum: 30 quote cards, 10 motivational items, 10 comedy items, plus the built-
 
 ## 13. Definition of done
 
-v1 §11 (AC1-AC10) as automated Playwright tests, plus:
+v1 §11 (AC1-AC10) as automated Playwright tests (AC9 as revised on 2026-12-01: camera and
+microphone are off by default and never requested until the user switches the feature on and taps),
+plus:
 
 - the demo scenario (§5.3) end to end;
 - crisis eval: recall ≥ 0.95 on the held-out crisis set (any tier), with the false-alarm rate on
@@ -394,7 +495,11 @@ v1 §11 (AC1-AC10) as automated Playwright tests, plus:
 - emotion eval report committed (`ml/reports/`), with in-domain macro-F1 stated;
 - G6 timing measured in e2e;
 - the resource freshness test passes;
-- `docs/MindGuard_Product_Specification_v2.docx` regenerated from this design.
+- `docs/MindGuard_Product_Specification_v2.docx` regenerated from this design (it reflects the
+  2026-11-30 design; voice and face, §4.6, are documented here only so far);
+- voice and face (§4.6): end-to-end tests with Chromium's fake microphone and camera, and every
+  model judged against a bar set before measuring (`ml/reports/voice_tone_report.md`,
+  `ml/reports/face_report.md`).
 
 ## 14. Left to the builder
 
