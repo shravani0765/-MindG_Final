@@ -161,3 +161,18 @@ Processed CSVs, raw downloads and the Hugging Face cache live outside the repo, 
 - It was written before any model was trained and is used only to report in-domain
   accuracy and to choose the release model. It is never used for training or for
   checkpoint selection, and nothing was changed in it after seeing model output.
+
+## Voice and face models (added 2026-12-01)
+
+Not trained by us; chosen and measured. See `ml/reports/voice_tone_report.md`.
+
+| source | used for | licence | restriction that matters |
+|---|---|---|---|
+| [Systran/faster-whisper-base](https://huggingface.co/Systran/faster-whisper-base) (OpenAI Whisper base, CTranslate2) | speech to text | MIT | attribution |
+| [audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim](https://huggingface.co/audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim) | tone of voice candidate (arousal, dominance, valence) + a fitted 3-to-4 mapping: **measured, not shipped** (sad recall 0.24, below the bar) | CC BY-NC-SA 4.0 | non-commercial; would need the same licence on any shared adaptation |
+| [RAVDESS](https://zenodo.org/records/1188976) speech (Livingstone & Russo 2018) | measuring the tone candidates, and fitting the candidate mapping (actor-disjoint) | CC BY-NC-SA 4.0 | non-commercial; used locally, never redistributed |
+| superb/wav2vec2-base-superb-er, superb/hubert-large-superb-er | candidates measured and rejected (near chance on RAVDESS) | Apache-2.0 | not shipped |
+| [@vladmandic/face-api](https://github.com/vladmandic/face-api) TinyFaceDetector + FaceExpressionNet | facial expression, in the browser: **built, off by default** (raise-only distress precision 0.77 on fresh actors, below the 0.85 bar) | MIT | attribution; weights in `frontend/public/models/face/` |
+| [RAVDESS](https://zenodo.org/records/1188976) video-only speech clips, actors 01-06 and 13-16 | measuring the face reader (`ml/eval_face.py`); one frame of actor 06 is the e2e fixture `face_sad.mjpeg` | CC BY-NC-SA 4.0 | non-commercial; the fixture frame carries the same licence and attribution |
+
+The face expression network is used as published (nothing fitted). See `ml/reports/face_report.md`.

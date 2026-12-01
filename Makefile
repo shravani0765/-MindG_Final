@@ -24,7 +24,7 @@ e2e/node_modules: e2e/package.json
 	cd e2e && npm install --no-audit --no-fund && npx playwright install chromium
 	@touch e2e/node_modules
 
-models: backend/.venv ## Download the MiniLM model and the trained emotion model into backend/app/models
+models: backend/.venv ## Download the emotion, crisis, MiniLM and whisper models into backend/app/models
 	$(PY) backend/scripts/fetch_models.py
 
 backend: backend/.venv ## Run the API with demo routes on :8000 (development only)

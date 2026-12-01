@@ -65,7 +65,34 @@ def init_db(url: str | None = None) -> Engine:
     from app import orm  # noqa: F401  (register tables)
 
     Base.metadata.create_all(_engine)
+    _add_missing_columns(_engine)
     return _engine
+
+
+def _add_missing_columns(engine: Engine) -> list[str]:
+    """Bring an existing database up to date with nullable columns added since it was created.
+
+    create_all() makes missing tables but never alters existing ones. New columns are only ever
+    added as nullable with no default, so ALTER TABLE ... ADD COLUMN is safe on SQLite and Postgres.
+    """
+    from sqlalchemy import inspect
+
+    insp = inspect(engine)
+    added = []
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if not insp.has_table(table.name):
+                continue
+            have = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name in have:
+                    continue
+                if not col.nullable or col.primary_key:
+                    raise RuntimeError(f"{table.name}.{col.name} is NOT NULL: add it with a real migration")
+                coltype = col.type.compile(dialect=engine.dialect)
+                conn.exec_driver_sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {coltype}')
+                added.append(f"{table.name}.{col.name}")
+    return added
 
 
 def session_factory() -> sessionmaker[Session]:

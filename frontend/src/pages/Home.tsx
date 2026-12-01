@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
+import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { Disclaimer } from "../components/Disclaimer";
 import { Icon } from "../components/Icon";
 import { RecommendationCard } from "../components/RecommendationCard";
@@ -9,7 +10,7 @@ import { StreakCard } from "../components/StreakCard";
 import { timeOfDay } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
-import type { Recommendation, Risk, Streak } from "../types";
+import type { Recommendation, Risk, Streak, Transcription } from "../types";
 
 const MAX = 2000;
 
@@ -35,6 +36,12 @@ export function Home() {
 
   const trimmed = text.trim();
   const tooLong = text.length > MAX;
+  const extras = useReadings();
+  const addTranscript = (t: Transcription) => {
+    setText((prev) => (prev.trim() ? `${prev.trim()} ${t.text}` : t.text));
+    extras.setVoice(t);
+    setError(null);
+  };
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +49,7 @@ export function Home() {
     setSending(true);
     setError(null);
     try {
-      const turn = await api.chat(trimmed);
+      const turn = await api.chat(trimmed, extras.payload());
       navigate("/chat", { state: { turn } });
     } catch (err) {
       setError(errorText(err));
@@ -82,10 +89,17 @@ export function Home() {
               }}
               aria-describedby="home-checkin-count"
             />
-            <div className="mt-2 flex items-center justify-between gap-3">
+            <div className="mt-2">
+              <ReadingChips readings={extras.readings} onRemove={extras.remove} />
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-3">
               <span id="home-checkin-count" className={`text-sm tabular-nums ${tooLong ? "font-semibold text-ink" : "text-muted"}`}>
                 {text.length.toLocaleString("en-IN")} / 2,000
                 {tooLong && " · too long"}
+              </span>
+              <span className="ml-auto flex items-center gap-2">
+                <VoiceButton disabled={sending} onTranscript={addTranscript} onError={setError} />
+                <FaceButton disabled={sending} onReading={extras.setFace} />
               </span>
               <button type="submit" data-testid="home-checkin-send" className="btn-primary" disabled={!trimmed || tooLong || sending}>
                 {sending ? "Sending…" : "Check in"}

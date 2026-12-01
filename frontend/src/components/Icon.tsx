@@ -20,6 +20,9 @@ const PATHS: Record<string, string> = {
   flame: "M12 20c3.3 0 5.5-2.2 5.5-5.3 0-3.7-3.4-5.4-4-9.2-2.3 1.4-3.6 3.7-3.6 5.9-1-.5-1.6-1.6-1.8-2.6-1.3 1.4-1.6 3.2-1.6 4.4C6.5 17.8 8.7 20 12 20Z",
   arrow: "M5 12h13m-5-5 5 5-5 5",
   back: "M19 12H6m5-5-5 5 5 5",
+  mic: "M12 4.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V7A2.5 2.5 0 0 1 12 4.5ZM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3",
+  camera: "M4.5 8h3l1.5-2h6l1.5 2h3v10.5h-15V8ZM12 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z",
+  stop: "M7.5 7.5h9v9h-9z",
 };
 
 export function Icon({ name, size = 22, className = "" }: { name: keyof typeof PATHS | string; size?: number; className?: string }) {

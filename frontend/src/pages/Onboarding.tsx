@@ -295,7 +295,7 @@ export function SignUp() {
     if (!consent) return <Navigate to="/consent" replace />;
   }
 
-  const version = meta?.consent_version ?? "2026-11-30";
+  const version = meta?.consent_version ?? "2026-12-01";
 
   const anonymous = async () => {
     setBusy(true);

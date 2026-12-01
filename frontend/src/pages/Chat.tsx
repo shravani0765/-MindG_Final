@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
+import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { CrisisScreen } from "../components/CrisisScreen";
 import { Disclaimer } from "../components/Disclaimer";
 import { EmotionFeedback } from "../components/EmotionChip";
@@ -10,7 +11,7 @@ import { todayIn } from "../lib/dates";
 import { clockTime } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
-import type { ChatTurn, CrisisPayload, Message, Recommendation } from "../types";
+import type { ChatTurn, CrisisPayload, Message, Recommendation, Transcription } from "../types";
 
 const MAX = 2000;
 
@@ -108,6 +109,17 @@ export function Chat() {
   const trimmed = text.trim();
   const tooLong = text.length > MAX;
   const inputDisabled = !!crisis || sending;
+  const extras = useReadings();
+  const addTranscript = useCallback(
+    (t: Transcription) => {
+      setText((prev) => (prev.trim() ? `${prev.trim()} ${t.text}` : t.text));
+      extras.setVoice(t);
+      setError(null);
+      inputRef.current?.focus({ preventScroll: true });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   const send = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -115,8 +127,9 @@ export function Chat() {
     setSending(true);
     setError(null);
     try {
-      const turn = await api.chat(trimmed);
+      const turn = await api.chat(trimmed, extras.payload());
       setText("");
+      extras.clear();
       applyTurn(turn);
     } catch (err) {
       setError(errorText(err));
@@ -224,6 +237,7 @@ export function Chat() {
         <label htmlFor="chat-input" className="sr-only">
           Your message
         </label>
+        <ReadingChips readings={extras.readings} onRemove={extras.remove} />
         <div className="flex items-end gap-2">
           <textarea
             id="chat-input"
@@ -244,6 +258,8 @@ export function Chat() {
             aria-describedby="char-count chat-hint"
             aria-invalid={tooLong || undefined}
           />
+          <VoiceButton disabled={inputDisabled} onTranscript={addTranscript} onError={setError} />
+          <FaceButton disabled={inputDisabled} onReading={extras.setFace} />
           <button
             type="submit"
             data-testid="chat-send"

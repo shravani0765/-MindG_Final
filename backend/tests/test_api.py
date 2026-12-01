@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import pytest
 from sqlalchemy import text as sql
 
-ONBOARD = {"age_confirmed": True, "consent_version": "2026-11-30", "timezone": "Asia/Kolkata"}
+ONBOARD = {"age_confirmed": True, "consent_version": "2026-12-01", "timezone": "Asia/Kolkata"}
 CONTRACT_KEYS = {"message", "reply", "crisis", "recommendation", "comedy_offer", "counsellor", "risk"}
 
 
@@ -23,8 +23,8 @@ def test_register_sets_cookie_and_me(client):
     assert "mg_session" in r.cookies
     me = client.get("/api/me").json()
     assert me["email"] == "asha@example.com" and me["anonymous"] is False
-    assert me["settings"]["camera_permission"] is False and me["settings"]["mic_permission"] is False
-    assert me["consents"][0]["version"] == "2026-11-30"
+    assert me["settings"]["face_enabled"] is False and me["settings"]["voice_enabled"] is False
+    assert me["consents"][0]["version"] == "2026-12-01"
 
 
 def test_register_requires_adult_and_current_consent(client):
@@ -261,9 +261,11 @@ def test_retention_purge(anon, db):
 
 # ---------- misc ----------
 
-def test_security_headers_block_camera_and_mic(client):  # AC9 at the browser level
+def test_security_headers_limit_camera_and_mic_to_this_origin(client):  # AC9 at the browser level
     r = client.get("/api/health")
-    assert "camera=()" in r.headers["permissions-policy"] and "microphone=()" in r.headers["permissions-policy"]
+    policy = r.headers["permissions-policy"]
+    assert "camera=(self)" in policy and "microphone=(self)" in policy
+    assert "geolocation=()" in policy
     assert r.headers["x-content-type-options"] == "nosniff"
 
 
@@ -271,7 +273,7 @@ def test_meta_and_resources(client):
     meta = client.get("/api/meta").json()
     assert meta["disclaimer"].startswith("MindGuard is for support, not medical diagnosis.")
     assert client.get("/api/crisis/resources?country=US").json()["resources"][1]["phone"] == "988"
-    assert client.get("/api/privacy/notice").json()["version"] == "2026-11-30"
+    assert client.get("/api/privacy/notice").json()["version"] == "2026-12-01"
 
 
 def test_content_filters(client):

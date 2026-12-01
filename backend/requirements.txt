@@ -13,3 +13,7 @@ httpx==0.29.0
 anthropic==2.14.0
 tzdata==2026.6
 huggingface_hub==2.5.0
+faster-whisper==1.2.1
+# faster-whisper 1.2.1 passes av.open(metadata_errors=...), which PyAV 19 removed
+av==16.1.0
+python-multipart==0.0.34

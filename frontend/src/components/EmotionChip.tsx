@@ -23,6 +23,21 @@ export function EmotionChip({ message }: { message: Message }) {
           You corrected this (I guessed {capitalize(message.emotion.label)} · {percent(message.emotion.confidence)})
         </span>
       )}
+      {!corrected && message.modalities && <ModalityBreakdown m={message.modalities} />}
+    </span>
+  );
+}
+
+/** "Words: Stressed · Face: Normal · Voice: Sad": what each input said before they were combined. */
+function ModalityBreakdown({ m }: { m: NonNullable<Message["modalities"]> }) {
+  const parts = [
+    `Words: ${capitalize(m.text.label)}`,
+    m.face && `Face: ${capitalize(m.face.label)}`,
+    m.voice && `Voice: ${capitalize(m.voice.label)}`,
+  ].filter(Boolean);
+  return (
+    <span data-testid="modality-breakdown" className="text-xs text-muted">
+      {parts.join(" · ")}
     </span>
   );
 }

@@ -14,6 +14,7 @@ from app.services import mood as moodsvc
 from app.services.catalog import load_content, load_resources, primary_helpline
 from app.services.crisis import CrisisResult, escalate, get_crisis_detector
 from app.services.emotion import fuse_signals, get_emotion_classifier
+from app.services.fusion import fuse_modalities
 from app.services.recommend import RecItem, recommend
 from app.services.reply import ReplyContext, claude, generate_reply, llm_enabled
 from app.services.reply.builtin import CHECK_REPLY, CRISIS_REPLY, support_reply
@@ -41,6 +42,7 @@ def message_dict(m: ChatMessage) -> dict:
         "crisis_level": m.crisis_level,
         "provider": m.reply_provider,
         "kind": m.reply_kind,
+        "modalities": m.modalities if m.role == "user" else None,
     }
 
 
@@ -101,7 +103,9 @@ def _assistant(db: Session, user: User, text: str, now: datetime, day, provider:
     return m
 
 
-async def run_turn(db: Session, user: User, text: str, now: datetime) -> dict:
+async def run_turn(db: Session, user: User, text: str, now: datetime, modalities=None) -> dict:
+    """`modalities` (schemas.ModalitiesIn) carries optional face / voice-tone readings. Each is used only
+    if the user has that feature switched on; crisis detection never looks at them."""
     day = local_date(now, user.timezone)
     prior = _history(db, user)
     history = [(m.role, decrypt(m.text_enc)) for m in prior] + [("user", text)]
@@ -114,6 +118,10 @@ async def run_turn(db: Session, user: User, text: str, now: datetime) -> dict:
     # 2-4. Emotion, signals, stress (cheap and local; discarded if the turn turns out to be a crisis).
     signals = detect_signals(text)
     emotion = fuse_signals(get_emotion_classifier().predict(text), signals)
+    face_on = user.camera_permission and get_settings().mindguard_face_checkins
+    face = modalities.face if modalities is not None and face_on else None
+    voice = modalities.voice if modalities is not None and user.mic_permission else None
+    emotion, modality_parts = fuse_modalities(emotion, face, voice)
     stress = message_stress(emotion.probs, signals)
     support_mode = _recent_crisis(db, user, now, SUPPORT_MODE_HOURS, screen_only=True)
 
@@ -159,6 +167,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime) -> dict:
     user_msg.detected_emotion = emotion.label
     user_msg.confidence = emotion.confidence
     user_msg.probs = emotion.probs
+    user_msg.modalities = modality_parts
     user_msg.signals = signals
     user_msg.stress_estimate = stress
     db.flush()

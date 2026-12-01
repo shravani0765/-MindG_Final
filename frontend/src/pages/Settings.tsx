@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
+import { ConsentDialog, type Feature } from "../components/ConsentDialog";
 import { Icon } from "../components/Icon";
 import { Page } from "../components/Layout";
 import { useDocumentTitle } from "../lib/hooks";
@@ -140,6 +141,7 @@ export function Settings() {
   const [confirming, setConfirming] = useState<DeleteKind | null>(null);
   const [notice, setNotice] = useState<PrivacyNotice | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [asking, setAsking] = useState<Feature | null>(null);
   useDocumentTitle("Settings");
 
   useEffect(() => {
@@ -307,14 +309,55 @@ export function Settings() {
           </select>
         </Section>
 
-        <Section title="Camera and microphone" id="set-devices">
-          <div className="space-y-3">
-            <Switch testid="camera-toggle" label="Camera" checked={false} disabled describedBy="devices-note" stateText="Off" />
-            <Switch testid="mic-toggle" label="Microphone" checked={false} disabled describedBy="devices-note" stateText="Off" />
+        <Section title="Voice and face" id="set-devices">
+          <div className="space-y-4">
+            <div>
+              <Switch
+                testid="voice-toggle"
+                label="Voice check-ins"
+                checked={s.voice_enabled}
+                disabled={s.voice_available === false && !s.voice_enabled}
+                describedBy="voice-note"
+                stateText={s.voice_enabled ? "On" : "Off"}
+                onChange={(on) => (on ? setAsking("voice") : void save({ voice_enabled: false }, "Voice check-ins are off."))}
+              />
+              <p id="voice-note" className="mt-1 text-sm text-muted">
+                {s.voice_available === false
+                  ? "Not available on this server."
+                  : "Talk instead of typing. The recording is turned into text, then deleted. It is never saved."}
+              </p>
+            </div>
+            <div>
+              <Switch
+                testid="face-toggle"
+                label="Face check-ins"
+                checked={s.face_enabled}
+                disabled={!s.face_available && !s.face_enabled}
+                describedBy="face-note"
+                stateText={s.face_enabled ? "On" : "Off"}
+                onChange={(on) => (on ? setAsking("face") : void save({ face_enabled: false }, "Face check-ins are off."))}
+              />
+              <p id="face-note" className="mt-1 text-sm text-muted">
+                {s.face_available
+                  ? "Your expression is read on this device for about three seconds. No photo or video leaves it. It only counts when it suggests you might be having a hard time."
+                  : "Not switched on in this version: the face reader wasn't accurate enough on people it hadn't seen before (calm faces were often read as sad)."}
+              </p>
+            </div>
           </div>
-          <p id="devices-note" className="mt-2 text-sm text-muted">
-            Not used in this version. MindGuard never asks for camera or microphone access.
+          <p className="mt-3 text-sm text-muted">
+            Both are off until you switch them on. MindGuard asks your browser for the microphone or camera only when you tap
+            the mic or camera button, and closes it straight after. Your words always count for most, and only your words are
+            used to check whether you're safe.
           </p>
+          {asking && (
+            <ConsentDialog
+              feature={asking}
+              onDone={(ok) => {
+                if (ok) setStatus(asking === "voice" ? "Voice check-ins are on." : "Face check-ins are on.");
+                setAsking(null);
+              }}
+            />
+          )}
         </Section>
 
         <Section title="Your data" id="set-data">

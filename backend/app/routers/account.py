@@ -13,6 +13,7 @@ from app.config import CONSENT_VERSION, get_settings
 from app.db import get_db
 from app.orm import BurnoutPrediction, ChatMessage, ConsentRecord, CrisisEvent, MoodLog, Recommendation, User
 from app.schemas import ConfirmIn, SettingsPatch
+from app.services import voice as voicesvc
 from app.services.mood import delete_user_data, user_today
 from app.services.pipeline import message_dict, rec_dict
 
@@ -36,8 +37,10 @@ def me_dict(db: Session, user: User) -> dict:
             "content_prefs": list(user.content_prefs or []),
             "llm_opt_in": user.llm_opt_in,
             "retention_days": user.retention_days,
-            "camera_permission": False,
-            "mic_permission": False,
+            "voice_enabled": user.mic_permission,
+            "face_enabled": user.camera_permission and get_settings().mindguard_face_checkins,
+            "face_available": get_settings().mindguard_face_checkins,
+            "voice_available": voicesvc.get_voice_service() is not None,
         },
         "consents": [
             {"version": c.version, "purposes": c.purposes, "granted_at": c.granted_at.isoformat(),
@@ -76,14 +79,34 @@ def update_settings(body: SettingsPatch, user: User = Depends(current_user), db:
         if body.llm_opt_in and not get_settings().llm_available:
             raise HTTPException(400, "AI replies are not available on this server.")
         user.llm_opt_in = body.llm_opt_in
-        if body.llm_opt_in:
-            db.add(ConsentRecord(user_id=user.id, version=CONSENT_VERSION, purposes=["llm"], granted_at=now))
-        else:
-            for c in db.scalars(select(ConsentRecord).where(ConsentRecord.user_id == user.id, ConsentRecord.withdrawn_at.is_(None))):
-                if "llm" in c.purposes:
-                    c.withdrawn_at = now
+        _set_consent(db, user, "llm", body.llm_opt_in, now)
+    if "voice_enabled" in fields and body.voice_enabled is not None and body.voice_enabled != user.mic_permission:
+        if body.voice_enabled and voicesvc.get_voice_service() is None:
+            raise HTTPException(400, "Voice check-ins are not available on this server.")
+        user.mic_permission = body.voice_enabled
+        _set_consent(db, user, "voice", body.voice_enabled, now)
+    if "face_enabled" in fields and body.face_enabled is not None and body.face_enabled != user.camera_permission:
+        if body.face_enabled and not get_settings().mindguard_face_checkins:
+            raise HTTPException(400, "Face check-ins are not switched on on this server.")
+        user.camera_permission = body.face_enabled
+        _set_consent(db, user, "face", body.face_enabled, now)
     db.commit()
     return me_dict(db, user)
+
+
+def _set_consent(db: Session, user: User, purpose: str, granted: bool, now: datetime) -> None:
+    """Optional purposes (llm, voice, face) each get their own consent record; switching off withdraws it."""
+    if granted:
+        db.add(ConsentRecord(user_id=user.id, version=CONSENT_VERSION, purposes=[purpose], granted_at=now))
+        return
+    active = db.scalars(select(ConsentRecord).where(ConsentRecord.user_id == user.id, ConsentRecord.withdrawn_at.is_(None))).all()
+    for c in active:
+        if purpose not in c.purposes:
+            continue
+        c.withdrawn_at = now
+        rest = [p for p in c.purposes if p != purpose]
+        if rest:  # e.g. the sign-up record ["core", "llm"]: core consent stays in force
+            db.add(ConsentRecord(user_id=user.id, version=c.version, purposes=rest, granted_at=c.granted_at))
 
 
 @router.get("/privacy/notice")

@@ -5,9 +5,10 @@ from datetime import date
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.services.emotion import LABELS
+from app.services.fusion import FACE_LABELS, VOICE_LABELS
 
 MAX_MESSAGE_CHARS = 2000
 EmotionLabel = Literal["happy", "sad", "angry", "anxious", "stressed", "normal"]
@@ -82,6 +83,8 @@ class SettingsPatch(BaseModel):
     timezone: str | None = None
     content_prefs: list[Literal["motivation", "comedy", "calm", "sleep"]] | None = None
     llm_opt_in: bool | None = None
+    voice_enabled: bool | None = None
+    face_enabled: bool | None = None
     retention_days: Literal[30, 90] | None = None  # explicit null = keep until deleted
     display_name: str | None = Field(default=None, max_length=80)
 
@@ -96,8 +99,39 @@ class SettingsPatch(BaseModel):
         return _valid_country(v)
 
 
+def _distribution(v: dict[str, float] | None, labels: tuple[str, ...]) -> dict[str, float] | None:
+    if v is None:
+        return None
+    if set(v) != set(labels):
+        raise ValueError(f"expected exactly these keys: {', '.join(labels)}")
+    if any(not (0.0 <= x <= 1.0) for x in v.values()):
+        raise ValueError("each probability must be between 0 and 1")
+    if not 0.98 <= sum(v.values()) <= 1.02:
+        raise ValueError("probabilities must add up to 1")
+    return {k: float(v[k]) for k in labels}
+
+
+class ModalitiesIn(BaseModel):
+    """Optional readings sent with a check-in: face from the browser, voice tone from /api/voice/transcribe."""
+
+    model_config = ConfigDict(extra="forbid")
+    face: dict[str, float] | None = None
+    voice: dict[str, float] | None = None
+
+    @field_validator("face")
+    @classmethod
+    def _face(cls, v):
+        return _distribution(v, FACE_LABELS)
+
+    @field_validator("voice")
+    @classmethod
+    def _voice(cls, v):
+        return _distribution(v, VOICE_LABELS)
+
+
 class ChatIn(BaseModel):
     text: str
+    modalities: ModalitiesIn | None = None
 
     @field_validator("text")
     @classmethod

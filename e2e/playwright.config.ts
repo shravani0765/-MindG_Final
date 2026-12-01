@@ -32,6 +32,9 @@ export default defineConfig({
     timeout: 60_000,
     env: {
       MINDGUARD_DEMO_MODE: "1",
+      // Face check-ins are off by default (ml/reports/face_report.md); switched on here so the
+      // camera path, consent and raise-only rule are exercised end to end.
+      MINDGUARD_FACE_CHECKINS: "1",
       DATABASE_URL: `sqlite:///${dbDir}/e2e.db`,
       FRONTEND_DIST: resolve(here, "../frontend/dist"),
       ANTHROPIC_API_KEY: "",

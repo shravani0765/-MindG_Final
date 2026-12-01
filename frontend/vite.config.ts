@@ -15,5 +15,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     sourcemap: false,
+    // The face-api chunk (~1.3 MB, tfjs inside) is loaded only when someone opens the camera.
+    chunkSizeWarningLimit: 1400,
   },
 });

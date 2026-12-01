@@ -47,7 +47,7 @@ def anon(client):
     """A signed-in anonymous user."""
     r = client.post(
         "/api/auth/anonymous",
-        json={"age_confirmed": True, "consent_version": "2026-11-30", "timezone": "Asia/Kolkata"},
+        json={"age_confirmed": True, "consent_version": "2026-12-01", "timezone": "Asia/Kolkata"},
     )
     assert r.status_code == 201, r.text
     return client

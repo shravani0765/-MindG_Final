@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
-CONSENT_VERSION = "2026-11-30"
+CONSENT_VERSION = "2026-12-01"
 DISCLAIMER = (
     "MindGuard is for support, not medical diagnosis. "
     "If you feel unsafe, please seek immediate help."
@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     # Enables /api/dev/* (backdated check-ins for demos and tests). Never set in production.
     mindguard_demo_mode: bool = False
+    # Face check-ins are off: the face reader did not pass its accuracy check on unseen people
+    # (ml/reports/face_report.md). An operator can switch them on knowingly, e.g. for a demo.
+    mindguard_face_checkins: bool = False
 
     # Optional Claude provider. Users must still opt in individually.
     anthropic_api_key: str | None = None

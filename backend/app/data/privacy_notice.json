@@ -4,7 +4,7 @@
   "sections": [
     {
       "heading": "What we store",
-      "body": "Your check-in messages (encrypted), the emotion estimate and stress score for each, your daily mood entries, risk estimates, which suggestions you saw, and any crisis screens shown. For an account with email: your email and a hashed password. For an anonymous account: only a hashed recovery code. We never ask for your name, phone number or exact age."
+      "body": "Your check-in messages (encrypted), the emotion estimate and stress score for each, your daily mood entries, risk estimates, which suggestions you saw, and any crisis screens shown. If face check-ins are switched on and you use them, we also store how your expression read for that message (a few numbers). We never store a recording, photo or video. For an account with email: your email and a hashed password. For an anonymous account: only a hashed recovery code. We never ask for your name, phone number or exact age."
     },
     {
       "heading": "Why",
@@ -15,12 +15,16 @@
       "body": "Nobody else. We do not sell or share your data, and there are no advertising or analytics trackers. If you switch on AI replies, the text of your last ten messages is sent to the AI provider (Anthropic) to write each reply, with no name, email or account id. That is off unless you turn it on, and you can turn it off at any time."
     },
     {
+      "heading": "Voice and face (optional, off by default)",
+      "body": "Voice check-ins: your recording is sent to MindGuard's server, turned into text, then deleted straight away. It is never saved or logged, and you see the text before anything is sent. Face check-ins (switched off in this version; they are available only where the operator turns them on): the camera opens for about three seconds when you tap it, your expression is read on your own device, and only a few numbers for how it read are sent with your message. No photo or video leaves your device. A face reading is a rough guide: it only counts when it suggests you may be having a hard time, it can never make you look fine, it counts for less than your words, and it is never used to decide whether you're safe. Each needs its own consent, the browser asks for the microphone or camera only when you tap the button, and you can switch either off in Settings at any time."
+    },
+    {
       "heading": "How long",
       "body": "Until you delete it. You can choose automatic deletion after 30 or 90 days in Settings."
     },
     {
       "heading": "Your rights",
-      "body": "You can download everything we hold about you, correct an emotion estimate, delete your history, delete your account, and withdraw consent for AI replies, all from Settings. Under India's Digital Personal Data Protection Act, 2023 you can also raise a grievance with us at the contact below."
+      "body": "You can download everything we hold about you, correct an emotion estimate, delete your history, delete your account, and withdraw consent for AI replies, voice or face check-ins, all from Settings. Under India's Digital Personal Data Protection Act, 2023 you can also raise a grievance with us at the contact below."
     },
     {
       "heading": "Age",
