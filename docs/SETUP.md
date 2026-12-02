@@ -25,7 +25,7 @@ it says exactly what is missing.
    gh repo clone thanush12200/mindguard
    cd mindguard
    make setup           # Python venv, frontend and e2e packages, Playwright's Chromium
-   make models          # trained emotion + crisis models, MiniLM, whisper (about 400 MB)
+   make models          # emotion + crisis models, MiniLM, whisper, the speech voice (about 500 MB)
    make doctor          # every line should say "ok"
    ```
 

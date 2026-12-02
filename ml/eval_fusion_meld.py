@@ -244,8 +244,8 @@ def markdown(res: dict) -> list[str]:
         + ", ".join(f"{k} {v:.0%}" for k, v in res["gold_share"].items()) + "). "
         f"A face reading was available for {cov['faceapi']:.0%} of utterances with MindGuard's reader (exactly one face "
         f"in at least one frame) and {cov['heuristic']:.0%} with the team's heuristic; the tone of voice for {cov['tone']:.0%}. "
-        f"The tone mapping refitted on RAVDESS gives cross-validated macro-F1 {f3(res['tone_check']['ravdess_cv_macro_f1'])} "
-        "(the voice-tone report's fp32 figure, so the features match).",
+        f"The tone mapping refitted on RAVDESS gives actor-disjoint macro-F1 {f3(res['tone_check']['ravdess_cv_macro_f1'])}, "
+        "against 0.552 in ml/reports/voice_tone_report.md (PyTorch here, the exported graph there), so it is the same candidate.",
         "",
         "| System | Macro-F1 (95% CI) | Accuracy | Change vs its words-only arm (95% CI) | Labels changed |",
         "|---|---|---|---|---|",
@@ -254,7 +254,10 @@ def markdown(res: dict) -> list[str]:
         r = s[k]
         ci = f"{f3(r['macro_f1'])} ({f3(r['macro_f1_ci95'][0])}-{f3(r['macro_f1_ci95'][1])})"
         vs = r.get("vs_text")
-        delta = f"{vs['delta']:+.3f} ({vs['delta_ci95'][0]:+.3f} to {vs['delta_ci95'][1]:+.3f})" if vs else "-"
+        if vs and vs["labels_changed"] == 0:
+            delta = "identical (by construction)"
+        else:
+            delta = f"{vs['delta']:+.3f} ({vs['delta_ci95'][0]:+.3f} to {vs['delta_ci95'][1]:+.3f})" if vs else "-"
         changed = f"{vs['labels_changed']:.1%}" if vs else "-"
         lines.append(f"| {name} | {ci} | {f3(r['accuracy'])} | {delta} | {changed} |")
     lines += ["", "Per-class F1 (happy / sad / angry / anxious / normal):", ""]
@@ -267,22 +270,31 @@ def markdown(res: dict) -> list[str]:
 
 def findings(res: dict) -> list[str]:
     s = res["systems"]
-    out = []
 
     def verdict(k: str) -> str:
-        lo, hi = s[k]["vs_text"]["delta_ci95"]
-        return "helps" if lo > 0 else "hurts" if hi < 0 else "makes no measurable difference"
+        v = s[k]["vs_text"]
+        lo, hi = v["delta_ci95"]
+        word = "helps" if lo > 0 else "hurts" if hi < 0 else "makes no measurable difference"
+        return f"{word} ({v['delta']:+.3f} macro-F1, {v['labels_changed']:.1%} of labels changed)"
 
-    out.append(f"- **MindGuard:** the face as shipped (raise-only) {verdict('ours_face')}; two-way it {verdict('ours_face_two_way')}; "
-               f"the tone candidate {verdict('ours_voice')}; all three together {verdict('ours_all')}.")
-    out.append(f"- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only; "
-               f"equation (9) with the face heuristic {verdict('theirs_face_eq9')}, and with voice and face {verdict('theirs_all_eq9')}.")
-    out.append(f"- **Words:** MindGuard's text model scores {s['ours_text']['macro_f1']:.3f} against the lexicon's "
-               f"{s['theirs_text']['macro_f1']:.3f} on this conversational English, outside both systems' training data.")
-    out.append("- The paper asked whether fusion earns its complexity and called \"it does not\" a live possibility; the rows above "
-               "answer it for these components on this data. Friends clips are not selfie check-ins (several faces, studio "
-               "lighting, a laugh track), so a face or tone effect here bounds, rather than predicts, the effect in the app.")
-    return out
+    eq9 = s["theirs_face_eq9"]["predicted_share"]
+    return [
+        f"- **MindGuard:** the face as shipped (raise-only) {verdict('ours_face')}; two-way it {verdict('ours_face_two_way')}; "
+        f"the tone candidate {verdict('ours_voice')}; with all three together it {verdict('ours_all')}. Because words keep at "
+        "least 70% of the weight, fusion can only nudge close calls: it is safe, and on this data worth very little.",
+        "- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only. "
+        f"Equation (9) with the face heuristic {verdict('theirs_face_eq9')}: the face's weight (0.95) is almost three times "
+        f"the words' (0.35), and the heuristic reads most frames as fatigued or stressed, so {eq9['stressed']:.0%} of "
+        f"utterances come out stressed. With voice as well it {verdict('theirs_all_eq9')}.",
+        f"- **Words:** MindGuard's text model scores {s['ours_text']['macro_f1']:.3f} against the lexicon's "
+        f"{s['theirs_text']['macro_f1']:.3f} on this conversational English, outside both systems' training data; the "
+        f"lexicon calls {s['theirs_text']['predicted_share']['normal']:.0%} of utterances neutral or calm and never angry.",
+        "- The paper asked whether fusion earns its complexity and called \"it does not\" a live possibility. On this data, "
+        f"with MindGuard's components it barely does (at best {s['ours_face_two_way']['vs_text']['delta']:+.3f} macro-F1, from "
+        "the two-way face, which is not what ships), and as specified in equation (9) it does harm. Friends clips are not "
+        "selfie check-ins (several faces, studio lighting, a laugh track), so this bounds, rather than predicts, the effect "
+        "in the app.",
+    ]
 
 
 def main() -> None:

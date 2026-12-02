@@ -49,6 +49,7 @@ def main() -> int:
         ("crisis", MODELS / "crisis" / "model.onnx", True, "trained crisis classifier (release models-v1)"),
         ("minilm", MODELS / "minilm" / "model.onnx", False, "crisis fallback embedder"),
         ("whisper", MODELS / "whisper" / "model.bin", False, "speech to text for voice check-ins"),
+        ("tts", MODELS / "tts" / "Kokoro-82M-v1.0-ONNX" / "onnx" / "model_quantized.onnx", False, "spoken replies (Read aloud)"),
     ]
     for name, path, required, what in checks:
         present = path.exists()

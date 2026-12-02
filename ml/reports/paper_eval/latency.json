@@ -1,0 +1,62 @@
+{
+ "provider": "wasm",
+ "dtype": "q8",
+ "threads": 1,
+ "voice": "af_heart",
+ "speed": 0.93,
+ "cold": {
+  "ttfa_ms": 4284.9,
+  "audio_sec": 2.05
+ },
+ "warm": {
+  "short": {
+   "runs": 20,
+   "chars_median": 26,
+   "audio_sec_median": 2.05,
+   "ttfa_ms_median": 2844.9,
+   "ttfa_ms_p95": 3279.1,
+   "rtf_median": 1.383,
+   "rtf_p95": 1.444
+  },
+  "medium": {
+   "runs": 20,
+   "chars_median": 97,
+   "audio_sec_median": 6.125,
+   "ttfa_ms_median": 8706,
+   "ttfa_ms_p95": 9651.3,
+   "rtf_median": 1.416,
+   "rtf_p95": 1.542
+  },
+  "long": {
+   "runs": 20,
+   "chars_median": 177,
+   "audio_sec_median": 10.975,
+   "ttfa_ms_median": 15987.8,
+   "ttfa_ms_p95": 17033.9,
+   "rtf_median": 1.405,
+   "rtf_p95": 1.549
+  }
+ },
+ "environment": {
+  "cpu": "Apple M3",
+  "cores": 8,
+  "memory_gb": 16,
+  "os": "darwin 27.2.0 arm64",
+  "browser": "HeadlessChrome/159.0.8154.6",
+  "crossOriginIsolated": false,
+  "webgpu_available": false
+ },
+ "markdown": [
+  "Kokoro-82M (q8) through kokoro-js 1.2.1 and onnxruntime-web on WASM with one thread, in the app's own speech worker, headless Chromium (HeadlessChrome/159.0.8154.6) on Apple M3, 8 cores, 16 GB, darwin 27.2.0 arm64. Cross-origin isolated: no (so no WASM threads). WebGPU: not exposed, so not measured. 20 runs per clause length after one cold start.",
+  "",
+  "**Cold start** (first sentence in a fresh profile: download from this server, compile, load, synthesise): 4284.9 ms.",
+  "",
+  "| Clause length | Time to first audio, median (ms) | p95 (ms) | Real-time factor, median | p95 |",
+  "|---|---|---|---|---|",
+  "| short (26 chars, 2.05 s of audio) | 2844.9 | 3279.1 | 1.383 | 1.444 |",
+  "| medium (97 chars, 6.125 s of audio) | 8706 | 9651.3 | 1.416 | 1.542 |",
+  "| long (177 chars, 10.975 s of audio) | 15987.8 | 17033.9 | 1.405 | 1.549 |",
+  "",
+  "Time to first audio is the synthesis time of the first breath group (plus an 80 ms scheduling margin in the app). A real-time factor below 1 means each later group is ready before the previous one finishes playing. These numbers are one machine; the paper's planned hardware matrix (phones, older laptops) is still to do."
+ ]
+}

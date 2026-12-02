@@ -155,7 +155,10 @@ which sends no CSP), and an end-to-end test records every request and fails on a
 Speech is offered only on a secure page with the Cache API, Web Audio, workers and WebAssembly; a
 failure shows "The voice couldn't start" on that reply and the next try starts a fresh worker.
 Leaving the page stops speech (its Stop button is on that page), and an interrupted audio context
-(iOS) ends it rather than leaving sounds ducked. Text is conditioned for speech and paced
+(iOS) ends it rather than leaving sounds ducked. Measured on an Apple M3 (`e2e/tools/tts_bench.mjs`,
+`ml/reports/paper_evaluation.md` §4): one WASM thread synthesises at about 1.4× real time, so a short
+sentence starts after about 2.8 s, a full breath group after about 16 s, and longer replies pause
+between groups; WebGPU or threads (cross-origin isolation) would be needed to make it fluent. Text is conditioned for speech and paced
 by emotion (`frontend/src/lib/prosody.ts`, ported from the team's `prosody.js` without its pitch shift,
 which changed playback speed), split into breath groups and scheduled gaplessly with short ramps.
 Calming sounds duck while it speaks. "Read aloud" appears only on normal replies; "Read replies
