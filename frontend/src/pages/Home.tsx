@@ -18,6 +18,7 @@ import { engine } from "../lib/audioEngine";
 import { loadCatalog, presetForMood, useCatalog } from "../lib/sound";
 import { capitalize } from "../lib/format";
 import { EMOTION_LABELS, type ChatTurn, type EmotionLabel, type Recommendation, type Risk, type Streak, type Transcription } from "../types";
+import { comfortForTurn } from "../lib/comfort";
 
 const MAX = 2000;
 
@@ -32,6 +33,7 @@ export function Home() {
   const [error, setError] = useState<string | null>(null);
   const [turn, setTurn] = useState<ChatTurn | null>(null);
   const [intensity, setIntensity] = useState<number | null>(null);
+  const [comfort, setComfort] = useState<{ line: string | null } | null>(null);
   const [quickMood, setQuickMood] = useState<{ mood: EmotionLabel; key: number } | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
   const catalog = useCatalog();
@@ -60,9 +62,14 @@ export function Home() {
     if (!trimmed || tooLong || sending) return;
     setSending(true);
     setError(null);
-    if (me?.settings.sound_autoplay) engine.prime(); // inside the click, so Chat can start the sound
+    // Inside the click, so a sound can start after the reply (here or in Chat).
+    if (me?.settings.sound_autoplay || me?.settings.comfort_mode) engine.prime();
     try {
       const t = await api.chat(trimmed, extras.payload(), intensity);
+      if (me) {
+        const c = comfortForTurn(t, me, { fresh: true, soundAutoplays: !!me.settings.sound_autoplay });
+        if (c !== undefined) setComfort(c);
+      }
       // Crisis, check-in questions and support replies are handled in Chat, straight away.
       if (t.crisis || t.reply.kind === "support") {
         engine.stop(800);
@@ -186,6 +193,11 @@ export function Home() {
               <div className="mt-1">
                 <SpeakButton id={turn.reply.id} text={turn.reply.text} emotion={turn.message.emotion?.label} />
               </div>
+              {comfort && (
+                <p data-testid="home-comfort" className="mt-3 rounded-xl bg-soft p-3 text-sm">
+                  {comfort.line ?? "Take this slowly. The softer colours and the sound are here for a while."}
+                </p>
+              )}
               <button type="button" data-testid="home-continue-chat" className="btn-quiet btn-small mt-3" onClick={() => navigate("/chat")}>
                 Continue in chat
                 <Icon name="arrow" size={16} />

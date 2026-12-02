@@ -5,6 +5,8 @@ import { speaker } from "../lib/tts";
 import { useApp } from "../state";
 import { Icon, Mark } from "./Icon";
 import { MiniPlayer } from "./MiniPlayer";
+import { releaseComfort } from "../lib/comfort";
+import { useComfortThemeOn } from "../lib/comfortTheme";
 
 const NAV = [
   { to: "/home", label: "Home", icon: "home", testid: "nav-home" },
@@ -103,6 +105,7 @@ export function Layout() {
         className="min-w-0 flex-1 pb-[calc(var(--nav-h)+var(--player-h)+env(safe-area-inset-bottom))] outline-none md:pb-[var(--player-h)]"
       >
         <ModelsBanner />
+        <ComfortBar />
         <Outlet />
       </main>
       <MiniPlayer />
@@ -157,6 +160,21 @@ export function Page({
       </h1>
       {intro && <div className="mt-1 text-muted">{intro}</div>}
       <div className="mt-5">{children}</div>
+    </div>
+  );
+}
+
+/** While comfort mode has the amber colours on, a way back from any page (lib/comfortTheme.ts). */
+function ComfortBar() {
+  const { me } = useApp();
+  const on = useComfortThemeOn();
+  if (!on || !me) return null;
+  return (
+    <div data-testid="comfort-bar" role="status" className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-soft px-4 py-2 text-sm md:mx-8">
+      <span>Softer colours for now (comfort mode).</span>
+      <button type="button" data-testid="comfort-bar-release" className="link" onClick={() => releaseComfort(me.settings.theme)}>
+        Back to my usual colours
+      </button>
     </div>
   );
 }

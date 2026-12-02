@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
 import { ConsentDialog, type Feature } from "../components/ConsentDialog";
 import { VOICES } from "../lib/tts";
-import { loadAnchor, saveAnchor } from "../lib/comfort";
+import { clearAnchor, loadAnchor, saveAnchor } from "../lib/comfort";
 import { engine } from "../lib/audioEngine";
 import { useCatalog } from "../lib/sound";
 import { Icon } from "../components/Icon";
@@ -229,7 +229,7 @@ export function Settings() {
 
       <div className="flex flex-col gap-4">
         <Section title="Theme" id="set-theme">
-          <div role="group" aria-label="Theme" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div role="group" aria-label="Theme" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {THEMES.map((t) => (
               <button
                 key={t.id}
@@ -449,6 +449,7 @@ export function Settings() {
                   kind="account"
                   onCancel={() => setConfirming(null)}
                   onDone={() => {
+                    clearAnchor(me.id); // the anchor lives in this browser; it goes with the account
                     onboarding.clear();
                     setMe(null);
                     navigate("/", { replace: true });
@@ -618,10 +619,11 @@ function ReplyLanguage() {
 /** Comfort mode (from the team's prototype) and the personal anchor, which stays on this device. */
 function ComfortSection() {
   const { me, setMe } = useApp();
-  const initial = loadAnchor() ?? { person: "", memory: "" };
+  const initial = (me && loadAnchor(me.id)) ?? { person: "", memory: "" };
   const [person, setPerson] = useState(initial.person);
   const [memory, setMemory] = useState(initial.memory);
   const [saved, setSaved] = useState("");
+  const [error, setError] = useState<string | null>(null);
   if (!me) return null;
   return (
     <Section title="Comfort mode" id="set-comfort">
@@ -631,7 +633,10 @@ function ComfortSection() {
         checked={!!me.settings.comfort_mode}
         describedBy="comfort-note"
         stateText={me.settings.comfort_mode ? "On" : "Off"}
-        onChange={(on) => void api.updateSettings({ comfort_mode: on }).then(setMe).catch(() => undefined)}
+        onChange={(on) => {
+          setError(null);
+          void api.updateSettings({ comfort_mode: on }).then(setMe).catch((e) => setError(errorText(e)));
+        }}
       />
       <p id="comfort-note" className="mt-1 text-sm text-muted">
         After a sad, anxious or stressed check-in: the matching calming sound, warm amber colours for a while (only if
@@ -659,7 +664,7 @@ function ComfortSection() {
           data-testid="anchor-save"
           className="btn-quiet btn-small"
           onClick={() => {
-            saveAnchor({ person, memory });
+            saveAnchor(me.id, { person, memory });
             setSaved("Saved on this device.");
           }}
         >
@@ -670,8 +675,14 @@ function ComfortSection() {
         </span>
       </div>
       <p className="mt-2 text-sm text-muted">
-        Your anchor is kept only in this browser. It is never sent to MindGuard and isn't in your data download.
+        Your anchor is kept only in this browser, for this account. It is never sent to MindGuard, isn't in your data
+        download, and is removed if you delete your account.
       </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-semibold">
+          {error}
+        </p>
+      )}
     </Section>
   );
 }
