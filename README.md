@@ -44,7 +44,8 @@ models, the training and evaluation pipeline, and the acceptance tests.
 | **Emotion detection** | Six labels (Happy, Sad, Angry, Anxious, Stressed, Normal) from a model trained for this app's style of message |
 | **Voice and face (optional)** | Off by default. **Voice:** tap the mic, talk, and the words appear in the box to check before sending. **Face (built, but switched off by default: it wasn't accurate enough on unseen faces):** the camera opens for about three seconds and reads your expression on the device. Each needs its own consent, the recording is never stored, no photo or video leaves the device, and your words always count for most. See [Voice and face](#voice-and-face) |
 | **Mood tracking** | A dated mood log, a 7-day mood strip, a weekly stress chart, a check-in streak, and manual check-ins (mood, stress 1-10, sleep hours) |
-| **Burnout risk** | Low / Medium / High from written rules over the last 7 days, always with the reason ("Stress has risen for 3 check-ins in a row (4 → 6 → 8)") |
+| **Comfort mode** | Optional: after a hard check-in, the matching calming sound, warm amber "Sanctuary" colours for a while, and a personal anchor you write (kept only in your browser) |
+| **Burnout risk** | Low / Medium / High from written rules over the last 7 days, always with the reason ("Stress has risen for 3 check-ins in a row (4 → 6 → 8)"), plus the paper's 0-100 strain trend on the Dashboard |
 | **One suggestion at a time** | Two-minute breathing, 5-4-3-2-1 grounding, a sleep wind-down (with one-tap Night mode), journaling, reaching out, a cool-down, a "two-minute start", or a real break plus a counsellor card at High risk |
 | **Calming sounds** | Each normal reply suggests one sound for the mood (rain, ocean waves, brown or pink noise, forest wind, steady tones), made in the browser with no audio files. Plays on a tap, or by itself if you switch that on. A mini-player on every page (pause, volume, sleep timer, stop), and Library → Sounds with every preset and a mixer you can save. Silent during crisis screens and check-in questions |
 | **Crisis support** | A full-screen crisis overlay with tap-to-call helplines, or a gentle direct check-in question when the signal is less certain (see [Safety design](#safety-design)) |
@@ -105,7 +106,7 @@ backend/                 FastAPI app (Python 3.13)
   app/data/              crisis patterns, verified crisis resources, content library, reply templates, privacy notice
   app/models/            ONNX model files (not in git; `make models` downloads them)
   scripts/               fetch_models.py, build_content.py
-  tests/                 530 unit and API tests
+  tests/                 545 unit and API tests
 frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
   src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
   src/components/        CrisisScreen, EmotionChip, RecommendationCard, CheckinExtras (mic, camera), ConsentDialog, ...
@@ -169,12 +170,12 @@ breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card
 ## Tests
 
 ```bash
-make test      # 530 backend tests (one skips while no tone model ships) and 8 frontend unit tests
+make test      # 545 backend tests (one skips while no tone model ships) and 8 frontend unit tests
 make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
 ```
 
 The **acceptance suite** (`e2e/tests/acceptance.spec.ts`) maps one-to-one to the spec's definition
-of done. All 17 pass against the production build (51 with the files below):
+of done. All 17 pass against the production build (58 with the files below):
 
 | Test | Spec criterion |
 |------|----------------|
@@ -207,6 +208,10 @@ no third-party request (the speech worker's included) and no CSP error, auto-rea
 replies get no button and are never read even with auto-reading on, the page has no long freeze while
 it speaks and Stop is immediate, and a voice that can't load shows a message.
 `frontend/src/lib/prosody.test.ts` (vitest) covers the speech text conditioning.
+`e2e/tests/comfort.spec.ts` checks comfort mode engages and releases (from Chat and from Home, and on a
+crisis), the amber colours follow to other pages with a way back and a readable chart, the anchor is in
+no request and is gone with a deleted account (a new account never sees it), Sanctuary as a chosen
+theme, and the Dashboard's strain trend.
 `e2e/tests/setup.spec.ts` checks the "running without the trained models" box appears only when the
 models are missing. `e2e/tests/exercises.spec.ts` adds two more: the "Write it down" exercise has three boxes to write
 in and saves them to the Journal, and crisis wording written there still opens the crisis screen.

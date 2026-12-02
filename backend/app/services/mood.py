@@ -83,21 +83,27 @@ def risk_dict(r: RiskResult) -> dict:
     return {"level": r.level, "insufficient": r.insufficient, "reason": r.reason, "factors": r.factors, "date": r.date.isoformat()}
 
 
+# One missed day doesn't break a streak (the team's prototype, report §5.9): a tool for hard days
+# shouldn't punish having one. The streak counts days checked in, not days elapsed.
+GRACE_DAYS = 1
+
+
 def streak(db: Session, user: User, today: date) -> dict:
     days = sorted(
         {r for r in db.scalars(select(MoodLog.date).where(MoodLog.user_id == user.id, MoodLog.checkins > 0)).all()}
     )
+    max_gap = 1 + GRACE_DAYS
     best = run = 0
     prev: date | None = None
     for d in days:
-        run = run + 1 if prev is not None and (d - prev).days == 1 else 1
+        run = run + 1 if prev is not None and (d - prev).days <= max_gap else 1
         best = max(best, run)
         prev = d
     current = 0
-    if days and (today - days[-1]).days <= 1:  # a streak survives until the end of the next day
+    if days and (today - days[-1]).days <= max_gap:
         current = 1
         for a, b in zip(reversed(days[:-1]), reversed(days[1:])):
-            if (b - a).days != 1:
+            if (b - a).days > max_gap:
                 break
             current += 1
     return {"current": current, "best": best}

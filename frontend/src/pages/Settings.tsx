@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
 import { ConsentDialog, type Feature } from "../components/ConsentDialog";
 import { VOICES } from "../lib/tts";
+import { clearAnchor, loadAnchor, saveAnchor } from "../lib/comfort";
 import { Icon } from "../components/Icon";
 import { Page } from "../components/Layout";
 import { useDocumentTitle } from "../lib/hooks";
@@ -13,6 +14,7 @@ const THEMES: { id: Theme; label: string; note: string; swatch: [string, string]
   { id: "calm", label: "Calm", note: "Sky blue and cream", swatch: ["#A8D8EA", "#FDF6EC"] },
   { id: "focus", label: "Focus", note: "Quiet, fewer colours", swatch: ["#F2F3F0", "#FDF6EC"] },
   { id: "night", label: "Night", note: "Dark blue and lavender", swatch: ["#1E2A44", "#C3B2E0"] },
+  { id: "sanctuary", label: "Sanctuary", note: "Warm amber, low light", swatch: ["#1A1410", "#E0A563"] },
 ];
 
 function Section({ title, children, id }: { title: string; children: ReactNode; id: string }) {
@@ -225,7 +227,7 @@ export function Settings() {
 
       <div className="flex flex-col gap-4">
         <Section title="Theme" id="set-theme">
-          <div role="group" aria-label="Theme" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div role="group" aria-label="Theme" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {THEMES.map((t) => (
               <button
                 key={t.id}
@@ -346,6 +348,8 @@ export function Settings() {
           </Section>
         )}
 
+        <ComfortSection />
+
         <Section title="Sounds" id="set-sounds">
           <Switch
             testid="sound-autoplay-toggle"
@@ -456,6 +460,7 @@ export function Settings() {
                   kind="account"
                   onCancel={() => setConfirming(null)}
                   onDone={() => {
+                    clearAnchor(me.id); // the anchor lives in this browser; it goes with the account
                     onboarding.clear();
                     setMe(null);
                     navigate("/", { replace: true });
@@ -603,6 +608,78 @@ function ReplyLanguage() {
       <p className="mt-2 text-sm text-muted">
         Replies are written in English letters, the way people type Hinglish or Kanglish. Crisis and safety messages are
         always shown exactly as written, in plain English.
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-semibold">
+          {error}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+
+/** Comfort mode (from the team's prototype) and the personal anchor, which stays on this device. */
+function ComfortSection() {
+  const { me, setMe } = useApp();
+  const initial = (me && loadAnchor(me.id)) ?? { person: "", memory: "" };
+  const [person, setPerson] = useState(initial.person);
+  const [memory, setMemory] = useState(initial.memory);
+  const [saved, setSaved] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  if (!me) return null;
+  return (
+    <Section title="Comfort mode" id="set-comfort">
+      <Switch
+        testid="comfort-toggle"
+        label="When a check-in sounds hard, soften things"
+        checked={!!me.settings.comfort_mode}
+        describedBy="comfort-note"
+        stateText={me.settings.comfort_mode ? "On" : "Off"}
+        onChange={(on) => {
+          setError(null);
+          void api.updateSettings({ comfort_mode: on }).then(setMe).catch((e) => setError(errorText(e)));
+        }}
+      />
+      <p id="comfort-note" className="mt-1 text-sm text-muted">
+        After a sad, anxious or stressed check-in: the matching calming sound, warm amber colours for a while (only if
+        you're on the default theme), and your anchor below. Never during a crisis screen.
+      </p>
+      <div className="mt-3 grid max-w-xl gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="anchor-person" className="label">
+            Someone who makes you feel safe
+          </label>
+          <input id="anchor-person" data-testid="anchor-person" className="field" value={person} maxLength={60}
+            onChange={(e) => setPerson(e.target.value)} placeholder="e.g. Amma" />
+        </div>
+        <div>
+          <label htmlFor="anchor-memory" className="label">
+            A good memory with them
+          </label>
+          <input id="anchor-memory" data-testid="anchor-memory" className="field" value={memory} maxLength={120}
+            onChange={(e) => setMemory(e.target.value)} placeholder="e.g. the beach trip in Gokarna" />
+        </div>
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <button
+          type="button"
+          data-testid="anchor-save"
+          className="btn-quiet btn-small"
+          onClick={() => {
+            saveAnchor(me.id, { person, memory });
+            setSaved("Saved on this device.");
+          }}
+        >
+          Save anchor
+        </button>
+        <span role="status" className="text-sm text-muted">
+          {saved}
+        </span>
+      </div>
+      <p className="mt-2 text-sm text-muted">
+        Your anchor is kept only in this browser, for this account. It is never sent to MindGuard, isn't in your data
+        download, and is removed if you delete your account.
       </p>
       {error && (
         <p role="alert" className="mt-2 text-sm font-semibold">

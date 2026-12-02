@@ -45,6 +45,7 @@ class User(Base):
     warmth: Mapped[int | None] = mapped_column(Integer)  # 0-100 register slider; None = 45 (friendly)
     speak_replies: Mapped[bool | None] = mapped_column(Boolean)  # read normal replies aloud (default off)
     tts_voice: Mapped[str | None] = mapped_column(String(16))  # Kokoro voice id; None = af_heart
+    comfort_mode: Mapped[bool | None] = mapped_column(Boolean)  # sound + amber theme on hard check-ins (default off)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 

@@ -53,6 +53,28 @@ def risk(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return moodsvc.risk_dict(r)
 
 
+@router.get("/risk/index")
+def risk_index(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """The paper's 0-100 burnout index and trend over the latest check-ins (services/burnout_index.py)."""
+    from sqlalchemy import select as _select
+
+    from app.orm import ChatMessage
+    from app.services.burnout_index import Entry, burnout_index
+
+    rows = db.scalars(
+        _select(ChatMessage)
+        .where(ChatMessage.user_id == user.id, ChatMessage.role == "user", ChatMessage.detected_emotion.is_not(None))
+        .order_by(ChatMessage.created_at.desc())
+        .limit(20)
+    ).all()
+    entries = [
+        Entry(label=m.user_label or m.detected_emotion, confidence=1.0 if m.user_label else (m.confidence or 0.0),
+              mode="combo" if m.modalities else "text")
+        for m in rows
+    ]
+    return burnout_index(entries)
+
+
 @router.get("/recommendations/latest")
 def latest_recommendation(user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Today's most recent open suggestion (user's local day), or null."""

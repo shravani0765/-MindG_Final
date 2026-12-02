@@ -58,6 +58,7 @@ were added after user testing as optional, off-by-default inputs (§4.6).
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G16 | The paper's comfort layer, burnout index and gentle streaks | Comfort mode with the amber Sanctuary theme and a device-only personal anchor; the paper's 0-100 index and trend beside the rule-based level; one missed day doesn't break a streak | §5.4, §5.5, §7.2 |
 | G15 | The paper's on-device neural speech | Kokoro-82M in the browser, every file served by MindGuard (no third-party request, tested), normal replies only, never safety messages | §3.4 |
 | G14 | The paper's Indian-language reply registers | Seven Latin-script registers × three warmth tiers on normal replies, re-checked by the guard; crisis, check and support text never changes (tested for every register and tier) | §3.3 |
 | G13 | Roadmap: a more useful Home, and sound in the exercises | Home answers in place (crisis still goes to Chat), one-tap moods, quick calm; optional chimes and backgrounds in breathing, grounding and readings | §7.1 |
@@ -317,6 +318,23 @@ sleep signal, strained. Day 4 "I don't feel like studying" → low_motivation, s
 So days 2-4 give High on day 4. **AC4** (stress rising 3 days) triggers the second
 High rule.
 
+### 5.4 Burnout index and trend (as built 2026-12-02, from the team's paper §7)
+
+Beside the rule-based level (§5.3, which stays the risk the app acts on), the Dashboard shows the
+paper's index: B = 100 · Σvᵢwᵢ / Σwᵢ over the newest 10 check-ins, wᵢ = 1/(1+0.38i) · max(cᵢ, 0.45) ·
+mᵢ (recency, confidence floored at 0.45, modality: text 1.0, a face/tone-fused message 1.15), banded
+High ≥ 70 / Moderate ≥ 45 / Low, with a dead-band trend (±0.08) against check-ins 10-19, given only
+once at least 5 of those exist (our rule: one old message can't decide a trend)
+(`services/burnout_index.py`, `GET /api/risk/index`). Burden values are the paper's; "angry", which
+the paper doesn't have, is 0.70 by our choice. A test reproduces the paper's worked example (Table 1,
+B = 67) from its own values. It is labelled a strain trend, not a diagnosis.
+
+### 5.5 Streaks
+
+One missed day doesn't break a streak (the team's prototype, report §5.9): consecutive check-in days
+may be up to two days apart, and the current streak survives until two days after the last check-in.
+The streak counts days checked in, and the personal best is kept.
+
 ## 6. Crisis detection and response
 
 ### 6.1 Layers
@@ -462,6 +480,20 @@ opens breathing and the sleep wind-down. In the exercises, optional soft chimes 
 and out and each grounding step (`exercise_sound_cues`, remembered on the account), and breathing,
 the sleep story and the body scan can play a background sound that the exercise itself stops when
 it ends (slowly, after a reading) or when the page is left.
+
+### 7.2 Comfort mode and the Sanctuary theme (as built 2026-12-02, from the team's prototype)
+
+`comfort_mode` (off by default). After a sad, anxious or stressed normal check-in, from Home or Chat
+(one shared rule, `frontend/src/lib/comfort.ts`), it starts that mood's calming sound, switches to the
+warm amber Sanctuary theme for a while (only over the default theme, and without saving it), and shows
+the user's personal anchor ("If it helps, bring Amma to mind, and that time the beach trip in
+Gokarna"). The temporary theme is one shared state (`lib/comfortTheme.ts`): the colours on screen are
+always the saved theme plus that override, so it follows the user to other pages (with a "Back to my
+usual colours" bar on every page), the stress chart is drawn in the colours actually shown, saving
+another setting keeps it, and choosing a theme ends it. A lighter check-in, that button, signing out,
+or a crisis, check or support turn gives the user's own theme back. The anchor is kept only in the
+browser's localStorage, under the account it belongs to: never sent to the server, not in the export,
+and removed when the account is deleted. Sanctuary can also be chosen as the everyday theme.
 
 ## 8. Privacy and data protection (DPDP Act 2023)
 

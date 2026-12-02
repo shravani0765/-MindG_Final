@@ -109,7 +109,7 @@ def _layer_of_kind(v: str | None, kinds: tuple[str, ...]) -> str | None:
 
 
 class SettingsPatch(BaseModel):
-    theme: Literal["calm", "focus", "night"] | None = None
+    theme: Literal["calm", "focus", "night", "sanctuary"] | None = None
     country: str | None = None
     timezone: str | None = None
     content_prefs: list[Literal["motivation", "comedy", "calm", "sleep"]] | None = None
@@ -122,6 +122,7 @@ class SettingsPatch(BaseModel):
     reply_language: str | None = None
     warmth: int | None = Field(default=None, ge=0, le=100)
     speak_replies: bool | None = None
+    comfort_mode: bool | None = None
     tts_voice: Literal["af_heart", "af_bella", "bf_emma", "am_michael"] | None = None
 
     @field_validator("reply_language")

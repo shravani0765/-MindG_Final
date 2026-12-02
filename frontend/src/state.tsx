@@ -2,15 +2,18 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useNavigate } from "react-router-dom";
 import { api, setUnauthorizedHandler } from "./api";
 import type { Me, Meta, Theme } from "./types";
+import { comfortTheme, effectiveTheme } from "./lib/comfortTheme";
 
 export const FALLBACK_DISCLAIMER =
   "MindGuard is for support, not medical diagnosis. If you feel unsafe, please seek immediate help.";
 
+/** Show the saved theme (or comfort mode's Sanctuary over the default theme, lib/comfortTheme.ts). */
 export function applyTheme(theme: Theme | undefined | null) {
-  const t: Theme = theme === "focus" || theme === "night" ? theme : "calm";
+  const t: Theme = effectiveTheme(theme);
   document.documentElement.dataset.theme = t;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", t === "night" ? "#1E2A44" : t === "focus" ? "#F2F3F0" : "#A8D8EA");
+  const colours: Record<Theme, string> = { calm: "#A8D8EA", focus: "#F2F3F0", night: "#1E2A44", sanctuary: "#1A1410" };
+  if (meta) meta.setAttribute("content", colours[t]);
 }
 
 interface AppState {
@@ -40,6 +43,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setMe = useCallback((next: Me | null) => {
     setMeState(next);
     setProbed(true);
+    if (!next) comfortTheme.set(false); // signed out: no one's comfort colours carry over
     applyTheme(next?.settings.theme);
   }, []);
 
@@ -84,6 +88,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback(
     async (theme: Theme) => {
+      comfortTheme.set(false); // choosing a theme ends comfort mode's temporary one
       applyTheme(theme); // feel instant; the server copy follows
       const updated = await api.updateSettings({ theme });
       setMe(updated);
