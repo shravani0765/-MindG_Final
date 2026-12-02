@@ -4,6 +4,7 @@ import { api, errorText } from "../api";
 import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { Disclaimer } from "../components/Disclaimer";
 import { EmotionChip } from "../components/EmotionChip";
+import { IntensityPicker } from "../components/IntensityPicker";
 import { Icon } from "../components/Icon";
 import { MoodSoundCard } from "../components/MoodSoundCard";
 import { SpeakButton } from "../components/SpeakButton";
@@ -14,7 +15,7 @@ import { timeOfDay } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
 import { engine } from "../lib/audioEngine";
-import { loadCatalog, useCatalog } from "../lib/sound";
+import { loadCatalog, presetForMood, useCatalog } from "../lib/sound";
 import { capitalize } from "../lib/format";
 import { EMOTION_LABELS, type ChatTurn, type EmotionLabel, type Recommendation, type Risk, type Streak, type Transcription } from "../types";
 
@@ -30,6 +31,7 @@ export function Home() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turn, setTurn] = useState<ChatTurn | null>(null);
+  const [intensity, setIntensity] = useState<number | null>(null);
   const [quickMood, setQuickMood] = useState<{ mood: EmotionLabel; key: number } | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
   const catalog = useCatalog();
@@ -60,7 +62,7 @@ export function Home() {
     setError(null);
     if (me?.settings.sound_autoplay) engine.prime(); // inside the click, so Chat can start the sound
     try {
-      const t = await api.chat(trimmed, extras.payload());
+      const t = await api.chat(trimmed, extras.payload(), intensity);
       // Crisis, check-in questions and support replies are handled in Chat, straight away.
       if (t.crisis || t.reply.kind === "support") {
         engine.stop(800);
@@ -69,6 +71,7 @@ export function Home() {
       }
       setTurn(t);
       setText("");
+      setIntensity(null);
       extras.clear();
       setRisk(t.risk);
       if (t.recommendation) setRec(t.recommendation);
@@ -96,7 +99,7 @@ export function Home() {
     }
   };
 
-  const quickPreset = quickMood && catalog ? catalog.presets.find((p) => p.id === catalog.moods[quickMood.mood]) : undefined;
+  const quickPreset = quickMood && catalog ? presetForMood(catalog, quickMood.mood, me?.settings.sound_moods) : undefined;
   const playFor = (presetId: string, minutes?: number) => {
     engine.prime(); // inside the tap
     void loadCatalog()
@@ -139,8 +142,9 @@ export function Home() {
               }}
               aria-describedby="home-checkin-count"
             />
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <ReadingChips readings={extras.readings} onRemove={extras.remove} />
+              <IntensityPicker value={intensity} onChange={setIntensity} />
             </div>
             <div className="mt-1 flex items-center justify-between gap-3">
               <span id="home-checkin-count" className={`text-sm tabular-nums ${tooLong ? "font-semibold text-ink" : "text-muted"}`}>

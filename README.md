@@ -106,7 +106,7 @@ backend/                 FastAPI app (Python 3.13)
   app/data/              crisis patterns, verified crisis resources, content library, reply templates, privacy notice
   app/models/            ONNX model files (not in git; `make models` downloads them)
   scripts/               fetch_models.py, build_content.py
-  tests/                 540 unit and API tests
+  tests/                 544 unit and API tests
 frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
   src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
   src/components/        CrisisScreen, EmotionChip, RecommendationCard, CheckinExtras (mic, camera), ConsentDialog, ...
@@ -170,12 +170,12 @@ breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card
 ## Tests
 
 ```bash
-make test      # 540 backend tests (one skips while no tone model ships) and 7 frontend unit tests
+make test      # 544 backend tests (one skips while no tone model ships) and 7 frontend unit tests
 make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
 ```
 
 The **acceptance suite** (`e2e/tests/acceptance.spec.ts`) maps one-to-one to the spec's definition
-of done. All 17 pass against the production build (52 with the files below):
+of done. All 17 pass against the production build (57 with the files below):
 
 | Test | Spec criterion |
 |------|----------------|
@@ -208,6 +208,10 @@ no third-party request and no CSP error, auto-reading works, and crisis replies 
 `frontend/src/lib/prosody.test.ts` (vitest) covers the speech text conditioning.
 `e2e/tests/comfort.spec.ts` checks comfort mode engages and releases (and on a crisis), the anchor never
 reaches the server, Sanctuary as a chosen theme, and the Dashboard's strain trend.
+`e2e/tests/polish.spec.ts` checks the QuickTime fallback offered when WebM can't play (and the note
+when nothing can), that how strong a check-in feels picks a lighter (1-2) or deeper (4-5) sound and
+shows in the Journal, that a sound chosen for a mood wins over the suggestion, and that the default
+volume and sleep timer follow the account.
 `e2e/tests/setup.spec.ts` checks the "running without the trained models" box appears only when the
 models are missing. `e2e/tests/exercises.spec.ts` adds two more: the "Write it down" exercise has three boxes to write
 in and saves them to the Journal, and crisis wording written there still opens the crisis screen.
@@ -468,7 +472,8 @@ All JSON under `/api` (full contract in `docs/plan.md`, interactive docs at `/ap
 - **The emotion model is punctuation-sensitive in places:** "Assignments are too much" without a
   full stop reads as Normal; with one, Stressed. Users can correct any label.
 - **The emotion weights are for non-commercial use** (see licences below).
-- Videos are WebM; older iPhones can't play them, and the player then links to the source page.
+- Videos are WebM, with Wikimedia's 360p QuickTime copy as a fallback for older iPhones (14 of 15 videos have one); a
+  device that can play neither gets a link to the source page.
 - **Face check-ins are off by default.** The face reader wasn't accurate enough on unseen faces (see
   above). If switched on it is raise-only, carries 18% at most and never touches crisis detection.
 - **No tone-of-voice reading:** none of the open models measured was good enough (see above).

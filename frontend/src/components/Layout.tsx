@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { engine } from "../lib/audioEngine";
 import { useApp } from "../state";
 import { Icon, Mark } from "./Icon";
 import { MiniPlayer } from "./MiniPlayer";
@@ -17,6 +19,13 @@ const NAV = [
  * 768px up, so every nav test id exists exactly once.
  */
 export function Layout() {
+  const { me } = useApp();
+  // The account's sound defaults follow it to any device.
+  useEffect(() => {
+    if (!me) return;
+    engine.setMaster(me.settings.sound_volume ?? 0.6);
+    engine.setDefaultTimer(me.settings.sound_timer || null);
+  }, [me?.settings.sound_volume, me?.settings.sound_timer]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="md:flex md:min-h-dvh">
       <a href="#main" className="sr-only-focusable fixed left-2 top-2 z-50 rounded-full bg-accent px-4 py-2 text-on-accent">

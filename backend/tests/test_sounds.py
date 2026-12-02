@@ -123,3 +123,33 @@ def test_a_bad_mix_is_refused(anon, bad):
 def test_exercise_sound_cues_off_by_default_and_remembered(anon):
     assert anon.get("/api/me").json()["settings"]["exercise_sound_cues"] is False
     assert anon.patch("/api/me/settings", json={"exercise_sound_cues": True}).json()["settings"]["exercise_sound_cues"] is True
+
+
+def test_strength_picks_a_deeper_or_lighter_sound_for_heavy_moods():
+    assert sound_for("stressed", [], intensity=5)["id"] == "brown-432"
+    assert sound_for("sad", [], intensity=1)["id"] == "forest-focus"
+    assert sound_for("sad", [], intensity=3)["id"] == "warm-rain-121"
+    assert sound_for("happy", [], intensity=5)["id"] == "breeze-528"  # only heavy moods change
+    assert sound_for("stressed", ["sleep"], intensity=5)["id"] == "sleep-rain"  # sleep still comes first
+
+
+def test_the_users_sound_for_a_mood_wins(anon):
+    me = anon.patch("/api/me/settings", json={"sound_moods": {"stressed": "ocean-174"}}).json()
+    assert me["settings"]["sound_moods"] == {"stressed": "ocean-174"}
+    assert sound_for("stressed", [], intensity=5, overrides={"stressed": "ocean-174"})["id"] == "ocean-174"
+    assert anon.patch("/api/me/settings", json={"sound_moods": {"furious": "ocean-174"}}).status_code == 422
+    assert anon.patch("/api/me/settings", json={"sound_moods": {"sad": "kazoo"}}).status_code == 422
+
+
+def test_intensity_is_stored_and_validated(anon):
+    r = anon.post("/api/chat", json={"text": "Assignments are too much.", "intensity": 4}).json()
+    assert r["message"]["intensity"] == 4
+    assert anon.post("/api/chat", json={"text": "ok", "intensity": 9}).status_code == 422
+
+
+def test_volume_and_timer_defaults(anon):
+    s = anon.get("/api/me").json()["settings"]
+    assert s["sound_volume"] == 0.6 and s["sound_timer"] == 0
+    s = anon.patch("/api/me/settings", json={"sound_volume": 0.3, "sound_timer": 10}).json()["settings"]
+    assert s["sound_volume"] == 0.3 and s["sound_timer"] == 10
+    assert anon.patch("/api/me/settings", json={"sound_timer": 7}).status_code == 422

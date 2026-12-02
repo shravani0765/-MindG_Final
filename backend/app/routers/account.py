@@ -50,6 +50,9 @@ def me_dict(db: Session, user: User) -> dict:
             "speak_replies": bool(user.speak_replies),
             "tts_voice": user.tts_voice or "af_heart",
             "comfort_mode": bool(user.comfort_mode),
+            "sound_moods": user.sound_moods or {},
+            "sound_volume": 0.6 if user.sound_volume is None else user.sound_volume,
+            "sound_timer": user.sound_timer or 0,
             "speech_available": (get_settings().models_dir / "tts" / "Kokoro-82M-v1.0-ONNX" / "onnx" / "model_quantized.onnx").exists(),
         },
         "consents": [
@@ -81,9 +84,11 @@ def update_settings(body: SettingsPatch, user: User = Depends(current_user), db:
     fields = body.model_fields_set
     now = datetime.now(timezone.utc)
     for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay", "exercise_sound_cues", "reply_language", "warmth",
-                 "speak_replies", "tts_voice", "comfort_mode"):
+                 "speak_replies", "tts_voice", "comfort_mode", "sound_volume", "sound_timer"):
         if name in fields and getattr(body, name) is not None:
             setattr(user, name, getattr(body, name))
+    if "sound_moods" in fields:
+        user.sound_moods = body.sound_moods or None
     if "sound_mix" in fields:
         user.sound_mix = body.sound_mix.model_dump() if body.sound_mix else None
     if "retention_days" in fields:

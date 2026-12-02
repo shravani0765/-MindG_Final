@@ -94,13 +94,23 @@ def recommend(
     return RecPlan(primary=primary, comedy_offer=COMEDY_OFFER if comedy_ok else None, counsellor=risk.level == "High")
 
 
-def sound_for(emotion: str, signals: list[str]) -> dict | None:
+HEAVY = ("sad", "angry", "anxious", "stressed")
+
+
+def sound_for(emotion: str, signals: list[str], intensity: int | None = None, overrides: dict | None = None) -> dict | None:
     """A calming sound to suggest alongside the reply (roadmap V1). Separate from the one recommendation:
-    a sound is optional background, so every mood gets one, including happy and normal. A sleep signal
-    picks a sleep-friendly preset. Never called on crisis, check or support turns (pipeline returns
-    before it)."""
+    a sound is optional background, so every mood gets one, including happy and normal.
+
+    In order: a sleep signal picks a sleep-friendly preset; then the user's own choice for this mood
+    (Settings); then, for a heavy mood, the self-rated strength (roadmap V4): 4-5 picks deep, even
+    brown noise, 1-2 something lighter; otherwise the mood's default. Never called on crisis, check or
+    support turns (pipeline returns before it)."""
     data = load_soundscapes()
     preset_id = next((data["signals"][s] for s in signals if s in data.get("signals", {})), None)
+    if preset_id is None and overrides and overrides.get(emotion):
+        preset_id = overrides[emotion]
+    if preset_id is None and intensity is not None and emotion in HEAVY:
+        preset_id = "brown-432" if intensity >= 4 else "forest-focus" if intensity <= 2 else None
     preset_id = preset_id or data["moods"].get(emotion)
     preset = next((p for p in data["presets"] if p["id"] == preset_id), None)
     return {"id": preset["id"], "label": preset["label"]} if preset else None

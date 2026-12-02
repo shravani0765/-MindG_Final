@@ -27,6 +27,8 @@ export interface Message {
   kind: "reply" | "crisis" | "support" | "check" | null;
   /** Present when a face or voice-tone reading was fused with the words (design §4.6). */
   modalities?: Modalities | null;
+  /** Optional self-rated strength, 1-5. */
+  intensity?: number | null;
 }
 
 export interface ModalityReading {
@@ -172,6 +174,11 @@ export interface Settings {
   speech_available?: boolean;
   /** On a hard check-in: the mood's sound, the amber theme for now, and the personal anchor (default off). */
   comfort_mode?: boolean;
+  /** The user's sound for each mood (overrides the defaults). */
+  sound_moods?: Record<string, string>;
+  sound_volume?: number;
+  /** Default sleep timer in minutes; 0 = none. */
+  sound_timer?: number;
 }
 
 export interface Consent {
@@ -246,6 +253,8 @@ export interface ContentItem {
   license: string | null;
   source_url: string | null;
   attribution: string | null;
+  /** iPhone-friendly QuickTime/MPEG-4 copy of a video, where Wikimedia publishes one. */
+  url_mov?: string | null;
 }
 
 export const VIDEO_TYPES = new Set(["comedy_clip", "motivational_clip", "short_film"]);

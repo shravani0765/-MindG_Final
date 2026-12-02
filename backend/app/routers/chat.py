@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api", tags=["chat"])
 
 @router.post("/chat")
 async def chat(body: ChatIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return await run_turn(db, user, body.text, datetime.now(timezone.utc), body.modalities)
+    return await run_turn(db, user, body.text, datetime.now(timezone.utc), body.modalities, body.intensity)
 
 
 @router.get("/chat/history")
