@@ -7,7 +7,7 @@ function canPlay(type: "webm" | "mov"): boolean {
   const v = document.createElement("video");
   if (typeof v.canPlayType !== "function") return false;
   if (type === "webm") return v.canPlayType('video/webm; codecs="vp9"') !== "" || v.canPlayType("video/webm") !== "";
-  return v.canPlayType("video/quicktime") !== "" || v.canPlayType("video/mp4") !== "";
+  return v.canPlayType("video/quicktime") !== ""; // the copy is served (and typed) as QuickTime
 }
 
 export function Attribution({ item }: { item: ContentItem }) {

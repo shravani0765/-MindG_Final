@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from app.services.catalog import load_soundscapes
+from app.services.emotion import LABELS as MOOD_LABELS
 from app.services.risk import RiskResult
 
 
@@ -97,6 +98,15 @@ def recommend(
 HEAVY = ("sad", "angry", "anxious", "stressed")
 
 
+def valid_sound_moods(moods: object) -> dict[str, str]:
+    """The stored per-mood sounds that still make sense: known moods mapped to presets that still
+    exist. A preset later removed from the catalogue is simply forgotten (the mood's default applies)."""
+    if not isinstance(moods, dict):
+        return {}
+    presets = {p["id"] for p in load_soundscapes()["presets"]}
+    return {k: v for k, v in moods.items() if k in MOOD_LABELS and isinstance(v, str) and v in presets}
+
+
 def sound_for(emotion: str, signals: list[str], intensity: int | None = None, overrides: dict | None = None) -> dict | None:
     """A calming sound to suggest alongside the reply (roadmap V1). Separate from the one recommendation:
     a sound is optional background, so every mood gets one, including happy and normal.
@@ -107,8 +117,8 @@ def sound_for(emotion: str, signals: list[str], intensity: int | None = None, ov
     support turns (pipeline returns before it)."""
     data = load_soundscapes()
     preset_id = next((data["signals"][s] for s in signals if s in data.get("signals", {})), None)
-    if preset_id is None and overrides and overrides.get(emotion):
-        preset_id = overrides[emotion]
+    if preset_id is None:
+        preset_id = valid_sound_moods(overrides).get(emotion)
     if preset_id is None and intensity is not None and emotion in HEAVY:
         preset_id = "brown-432" if intensity >= 4 else "forest-focus" if intensity <= 2 else None
     preset_id = preset_id or data["moods"].get(emotion)

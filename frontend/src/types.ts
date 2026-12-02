@@ -175,7 +175,7 @@ export interface Settings {
   /** On a hard check-in: the mood's sound, the amber theme for now, and the personal anchor (default off). */
   comfort_mode?: boolean;
   /** The user's sound for each mood (overrides the defaults). */
-  sound_moods?: Record<string, string>;
+  sound_moods?: Record<string, string | null>; // in a change, null goes back to the suggestion
   sound_volume?: number;
   /** Default sleep timer in minutes; 0 = none. */
   sound_timer?: number;

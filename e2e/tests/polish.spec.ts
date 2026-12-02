@@ -57,11 +57,11 @@ test("how strong it feels picks a lighter or deeper sound, and the Journal shows
   // A heavy feeling at 1/5 gets the light ambience instead of the mood's usual sound.
   await page.getByTestId("home-checkin-input").fill("Assignments are piling up and I'm really stressed about it.");
   await page.getByTestId("intensity-1").click();
-  await expect(page.getByTestId("intensity-1")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("intensity-1")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("home-checkin-send").click();
   await expect(page.getByTestId("mood-sound-label")).toHaveText("Forest wind");
   // The choice resets after sending.
-  await expect(page.getByTestId("intensity-1")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByTestId("intensity-1")).toHaveAttribute("aria-checked", "false");
 
   // At 5/5 in Chat it gets the grounding preset.
   await page.getByTestId("nav-chat").click();
@@ -122,4 +122,64 @@ test("the default volume and sleep timer follow the account", async ({ page }) =
   const minutes = (st.timerEndsAt! - Date.now()) / 60_000;
   expect(minutes).toBeGreaterThan(4.5);
   expect(minutes).toBeLessThanOrEqual(5);
+});
+
+const settings = async (page: Page) => (await (await page.request.get("/api/me")).json()).settings;
+
+test("quick changes to two moods are both kept, and the choice shows at once", async ({ page }) => {
+  await signUpAnonymous(page);
+  // Slow saves, so the second choice is made while the first is still on its way.
+  await page.route("**/api/me/settings", async (route) => {
+    await new Promise((r) => setTimeout(r, 600));
+    await route.continue();
+  });
+  await page.goto("/settings");
+  await page.getByTestId("mood-sound-sad").selectOption("night-ambience");
+  await expect(page.getByTestId("mood-sound-sad")).toHaveValue("night-ambience"); // no snap back
+  await page.getByTestId("mood-sound-angry").selectOption("pink-noise");
+  await expect(page.getByTestId("mood-sound-sad")).toHaveValue("night-ambience");
+  await expect.poll(async () => (await settings(page)).sound_moods, { timeout: 5000 }).toEqual({
+    sad: "night-ambience",
+    angry: "pink-noise",
+  });
+});
+
+test("a volume moved just before leaving Settings is still saved", async ({ page }) => {
+  await signUpAnonymous(page);
+  await page.goto("/settings");
+  await page.getByTestId("sound-volume").fill("0.2");
+  await page.getByTestId("nav-home").click(); // within the 400 ms the slider waits
+  await expect.poll(async () => (await settings(page)).sound_volume).toBeCloseTo(0.2);
+});
+
+test("No timer on the mini-player stays off when switching sounds", async ({ page }) => {
+  await signUpAnonymous(page);
+  await page.request.patch("/api/me/settings", { data: { sound_timer: 20 } });
+  await page.goto("/library");
+  await page.getByTestId("library-tab-sounds").click();
+  await page.getByTestId("sound-card-pink-noise").getByTestId("sound-card-play").click();
+  await expect.poll(async () => (await audio(page)).timerEndsAt).not.toBeNull();
+  await page.getByTestId("mini-timer").selectOption("off");
+  await expect.poll(async () => (await audio(page)).timerEndsAt).toBeNull();
+  // Another sound in the same listening session: the 20-minute default doesn't come back.
+  await page.getByTestId("sound-card-soft-bowl").getByTestId("sound-card-play").click();
+  await expect.poll(async () => (await audio(page)).presetId).toBe("soft-bowl");
+  expect((await audio(page)).timerEndsAt).toBeNull();
+  // After stopping, a new session starts with the default again.
+  await page.getByTestId("sound-card-soft-bowl").getByTestId("sound-card-stop").click();
+  await page.getByTestId("sound-card-pink-noise").getByTestId("sound-card-play").click();
+  await expect.poll(async () => (await audio(page)).timerEndsAt).not.toBeNull();
+});
+
+test("the strength picker is one tab stop with arrow keys", async ({ page }) => {
+  await signUpAnonymous(page);
+  await page.getByTestId("home-checkin-input").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("intensity-1")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("intensity-3")).toBeFocused();
+  await expect(page.getByTestId("intensity-3")).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("[data-testid^=intensity-]:focus")).toHaveCount(0);
 });

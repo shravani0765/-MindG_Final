@@ -483,10 +483,12 @@ it ends (slowly, after a reading) or when the page is left.
 
 **Polish (roadmap V4).** Settings → Sounds gathers every sound setting: autoplay, exercise cues, a
 default volume (`sound_volume`, applied on every device the account signs in on), a default sleep
-timer (`sound_timer`: 0/2/5/10/20 min, started with a fresh sound and kept when switching; exercise
-backgrounds ignore it because the exercise decides when they end), and a sound per mood
-(`sound_moods`, validated against the six labels and the catalogue). Home and Chat check-ins take an
-optional "How strong?" from 1 to 5 (`ChatMessage.intensity`). It only picks the sound for a heavy
+timer (`sound_timer`: 0/2/5/10/20 min, started with a fresh sound and kept when switching; choosing
+"No timer" on the mini-player keeps it off until the sound is stopped; exercise backgrounds ignore it
+because the exercise decides when they end), and a sound per mood (`sound_moods`, validated against
+the six labels and the catalogue, changed one mood at a time so quick changes can't overwrite each
+other; a preset later removed from the catalogue is forgotten and the mood's default applies). Home and Chat check-ins take an
+optional "How strong?" from 1 to 5 (`ChatMessage.intensity`, a radio group: one tab stop, arrow keys). It only picks the sound for a heavy
 feeling (sad, angry, anxious, stressed): 1-2 gets the light forest ambience, 4-5 the brown noise
 grounding preset. The order is a sleep signal, then the user's own choice for that mood, then
 strength, then the mood's default. It is shown in the Journal and is not fed into risk or the

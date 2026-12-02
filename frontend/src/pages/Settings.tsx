@@ -513,9 +513,17 @@ function ReplyLanguage() {
   // responses, and the server's value is only copied in while there are no unsaved changes.
   const dirty = useRef(false);
   const seq = useRef(0);
+  const latest = useRef(warmth);
+  latest.current = warmth;
   useEffect(() => {
     api.registers().then(setCat).catch(() => undefined);
   }, []);
+  useEffect(
+    () => () => {
+      if (dirty.current) void api.updateSettings({ warmth: latest.current }).then(setMe).catch(() => undefined);
+    },
+    [setMe],
+  );
   useEffect(() => {
     if (!dirty.current) setWarmth(me?.settings.warmth ?? 45);
   }, [me?.settings.warmth]);
@@ -689,9 +697,21 @@ function SoundsSection() {
   // Same pattern as the warmth slider: save 400 ms after the slider stops, ignore stale replies.
   const dirty = useRef(false);
   const seq = useRef(0);
+  const latest = useRef(volume);
+  latest.current = volume;
+  // Per-mood choices show at once and are saved one after another, in order.
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     if (!dirty.current) setVolume(me?.settings.sound_volume ?? 0.6);
   }, [me?.settings.sound_volume]);
+  // Leaving Settings straight after moving the slider still saves it.
+  useEffect(
+    () => () => {
+      if (dirty.current) void api.updateSettings({ sound_volume: latest.current }).then(setMe).catch(() => undefined);
+    },
+    [setMe],
+  );
   useEffect(() => {
     if (!dirty.current) return;
     const mine = ++seq.current;
@@ -723,10 +743,24 @@ function SoundsSection() {
     }
   };
   const setMood = (mood: string, presetId: string) => {
-    const next = { ...moods };
-    if (!presetId || presetId === catalog?.moods[mood]) delete next[mood];
-    else next[mood] = presetId;
-    void save({ sound_moods: next }, "Saved.");
+    setChosen((c) => ({ ...c, [mood]: presetId }));
+    setError(null);
+    setSaved("");
+    const value = !presetId || presetId === catalog?.moods[mood] ? null : presetId;
+    saving.current = saving.current.then(async () => {
+      try {
+        setMe(await api.updateSettings({ sound_moods: { [mood]: value } }));
+        setSaved("Saved.");
+      } catch (e) {
+        setError(errorText(e));
+      } finally {
+        setChosen((c) => {
+          if (c[mood] !== presetId) return c; // changed again since: that save will settle it
+          const { [mood]: _done, ...rest } = c;
+          return rest;
+        });
+      }
+    });
   };
 
   return (
@@ -766,6 +800,7 @@ function SoundsSection() {
             max={1}
             step={0.05}
             value={volume}
+            aria-valuetext={`${Math.round(volume * 100)}%`}
             onChange={(e) => {
               const v = Number(e.target.value);
               dirty.current = true;
@@ -810,7 +845,7 @@ function SoundsSection() {
                     id={`mood-sound-${mood}`}
                     data-testid={`mood-sound-${mood}`}
                     className="field"
-                    value={moods[mood] ?? ""}
+                    value={chosen[mood] ?? moods[mood] ?? ""}
                     onChange={(e) => setMood(mood, e.target.value)}
                   >
                     <option value="">{def ? `Suggested: ${def.label}` : "Suggested"}</option>

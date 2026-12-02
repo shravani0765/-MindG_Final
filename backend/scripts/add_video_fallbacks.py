@@ -50,13 +50,19 @@ def derivatives(titles: list[str]) -> dict[str, list[dict]]:
 def main() -> None:
     videos = json.loads(DATA.read_text(encoding="utf-8"))
     titles = {v["id"]: commons_file(v.get("url") or "") for v in videos}
-    found = derivatives([t for t in titles.values() if t])
+    wanted = [t for t in titles.values() if t]
+    found: dict[str, list] = {}
+    for i in range(0, len(wanted), 50):  # the Commons API takes at most 50 titles per request
+        found.update(derivatives(wanted[i : i + 50]))
     for v in videos:
         t = titles[v["id"]]
         derivs = found.get((t or "").replace("_", " "), [])
         mov = next((d["src"] for d in derivs if d.get("type", "").startswith(("video/quicktime", "video/mp4"))), None)
-        v["url_mov"] = mov
-        print(f"{v['id']}: {'fallback found' if mov else 'no MPEG-4 derivative'}")
+        if mov:
+            v["url_mov"] = mov
+        # A file the API didn't answer for this time keeps the fallback it already had.
+        v.setdefault("url_mov", None)
+        print(f"{v['id']}: {'fallback found' if mov else 'kept' if v['url_mov'] else 'no MPEG-4 derivative'}")
     DATA.write_text(json.dumps(videos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

@@ -122,6 +122,8 @@ export class AudioEngine {
   private suspending: Promise<void> | null = null;
   /** The account's default sleep timer (minutes), applied whenever a sound starts; null = none. */
   private defaultTimer: number | null = null;
+  /** The user chose "No timer" for what is playing now; the default stays off until sound stops. */
+  private timerDeclined = false;
   /** The last few cues played (for the browser tests): kind and time in ms. */
   private cueLog: { kind: CueKind; at: number }[] = [];
   /** performance.now() until which a cue is still ringing; the context must not suspend before then. */
@@ -250,7 +252,7 @@ export class AudioEngine {
     }
     this.live = { preset, bus, layers };
     if (opts.defaultTimer === false) this.clearTimer();
-    else if (this.defaultTimer && this.timerEndsAt == null) this.startTimer(this.defaultTimer);
+    else if (this.defaultTimer && this.timerEndsAt == null && !this.timerDeclined) this.startTimer(this.defaultTimer);
     this.notify();
   }
 
@@ -261,6 +263,7 @@ export class AudioEngine {
   stop(fadeMs = 1200): void {
     this.generation++;
     this.clearTimer();
+    this.timerDeclined = false;
     if (this.live) {
       this.retire(this.live, fadeMs / 1000);
       this.live = null;
@@ -334,6 +337,7 @@ export class AudioEngine {
   /** Fades out over the last 8 seconds and stops. null clears the timer. */
   startTimer(minutes: number | null): void {
     this.clearTimer();
+    this.timerDeclined = minutes == null;
     if (minutes == null || !this.live) {
       this.notify();
       return;
