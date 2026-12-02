@@ -341,3 +341,22 @@ def test_check_tier_no_continues(anon, monkeypatch):
     assert anon.post("/api/crisis/check", json={"answer": "no"}).json() == {"crisis": None}
     r = anon.post("/api/chat", json={"text": "I'm so stressed about exams"}).json()
     assert r["reply"]["kind"] == "reply" and r["recommendation"]["type"] == "breathing"
+
+
+def test_meta_reports_which_models_are_loaded(client, monkeypatch):
+    from app.routers import library
+    from app.services.crisis import CrisisDetector, load_patterns
+    from app.services.emotion import LexiconEmotionClassifier
+
+    monkeypatch.setattr(library, "get_emotion_classifier", lambda: LexiconEmotionClassifier())
+    monkeypatch.setattr(library, "get_crisis_detector", lambda: CrisisDetector(load_patterns()))
+    m = client.get("/api/meta").json()["models"]
+    assert m["emotion"] == "keyword" and m["crisis"] == "patterns"
+    assert isinstance(m["speech_to_text"], bool)
+
+
+def test_crisis_detector_mode_names_the_layer_behind_the_patterns():
+    from app.services.crisis import CrisisDetector, load_patterns
+
+    assert CrisisDetector(load_patterns()).mode == "patterns"
+    assert CrisisDetector(load_patterns(), classifier=object()).mode == "classifier"

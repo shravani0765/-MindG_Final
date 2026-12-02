@@ -101,7 +101,7 @@ backend/                 FastAPI app (Python 3.13)
   app/data/              crisis patterns, verified crisis resources, content library, reply templates, privacy notice
   app/models/            ONNX model files (not in git; `make models` downloads them)
   scripts/               fetch_models.py, build_content.py
-  tests/                 289 unit and API tests
+  tests/                 291 unit and API tests
 frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
   src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
   src/components/        CrisisScreen, EmotionChip, RecommendationCard, CheckinExtras (mic, camera), ConsentDialog, ...
@@ -132,14 +132,20 @@ access to this repository so the models can be downloaded.
 make setup     # backend venv + frontend and e2e node modules
 make models    # emotion and crisis models (release models-v1), MiniLM, and whisper for voice
 make dev       # API on :8000 with demo routes, Vite on :5173
+make doctor    # if anything looks off: says which models or tools are missing
 ```
+
+A step-by-step guide for a fresh Mac (GitHub sign-in, cloning, daily workflow) is in
+[`docs/SETUP.md`](docs/SETUP.md).
 
 Open **http://localhost:5173**. `make dev` runs the backend with `MINDGUARD_DEMO_MODE=1`, which
 adds `POST /api/dev/checkin` for backdated check-ins (handy for filling a week of mood history).
 Never enable that in production. Interactive API docs are at http://localhost:8000/api/docs.
 
 Without `make models` the app still runs: emotions fall back to a keyword classifier and crisis
-detection to patterns plus semantic similarity, and a warning is logged. Don't use it that way
+detection to patterns plus semantic similarity, and a warning is logged. In development a dashed
+"Running without the trained models" box says so on every page, and `GET /api/meta` reports what is
+loaded (`models.emotion`, `models.crisis`, `models.speech_to_text`). Don't use it that way
 with real people.
 
 **To try the spec's 4-day demo** (v1 §6), sign up anonymously, then in a terminal (cookie from the
@@ -159,12 +165,12 @@ breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card
 ## Tests
 
 ```bash
-make test      # backend: 289 tests (unit + API; one skips while no tone model ships), about 6 s
+make test      # backend: 291 tests (unit + API; one skips while no tone model ships), about 6 s
 make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
 ```
 
 The **acceptance suite** (`e2e/tests/acceptance.spec.ts`) maps one-to-one to the spec's definition
-of done. All 17 pass against the production build (25 with the files below):
+of done. All 17 pass against the production build (27 with the files below):
 
 | Test | Spec criterion |
 |------|----------------|
@@ -181,7 +187,8 @@ of done. All 17 pass against the production build (25 with the files below):
 | Demo scenario | The spec's 4-day example end to end |
 | G6 | Landing → first suggestion under 30 s; chat p95 under 1.5 s |
 
-`e2e/tests/exercises.spec.ts` adds two more: the "Write it down" exercise has three boxes to write
+`e2e/tests/setup.spec.ts` checks the "running without the trained models" box appears only when the
+models are missing. `e2e/tests/exercises.spec.ts` adds two more: the "Write it down" exercise has three boxes to write
 in and saves them to the Journal, and crisis wording written there still opens the crisis screen.
 
 `e2e/tests/voice-face.spec.ts`, `face-distress.spec.ts` and `face-noface.spec.ts` run Chromium with
