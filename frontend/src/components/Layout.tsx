@@ -1,4 +1,6 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { speaker } from "../lib/tts";
 import { useApp } from "../state";
 import { Icon, Mark } from "./Icon";
 import { MiniPlayer } from "./MiniPlayer";
@@ -17,6 +19,10 @@ const NAV = [
  * 768px up, so every nav test id exists exactly once.
  */
 export function Layout() {
+  // Speech belongs to a message on the page, and so does its Stop button: leaving the page stops it.
+  // (Calming sounds carry on; the mini-player controls them everywhere.)
+  const { pathname } = useLocation();
+  useEffect(() => () => speaker.stop(), [pathname]);
   return (
     <div className="md:flex md:min-h-dvh">
       <a href="#main" className="sr-only-focusable fixed left-2 top-2 z-50 rounded-full bg-accent px-4 py-2 text-on-accent">

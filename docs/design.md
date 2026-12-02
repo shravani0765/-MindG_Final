@@ -140,11 +140,20 @@ the Kannada, Telugu, Tamil, Malayalam and Marathi phrases is still to do.
 
 Normal replies can be read aloud by Kokoro-82M (Apache-2.0) running in the browser through kokoro-js
 and onnxruntime-web (WebAssembly, 8-bit model, single-threaded because the app is not
-cross-origin-isolated). Everything is served by MindGuard: the model and four English voices from
-`/models/tts` (`make models`), the WebAssembly runtime from `/ort` (copied at build time), and
-kokoro-js's voice cache is filled from there, so no text or audio leaves the device and the CSP
-(`connect-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`) allows no other origin; an end-to-end
-test records every request and fails on any third-party one. Text is conditioned for speech and paced
+cross-origin-isolated), inside a Web Worker (`frontend/src/lib/tts.worker.ts`) so the page never
+freezes while a sentence is generated and Stop or a crisis reply takes effect at once (a test fails on
+any main-thread task over 500 ms; on the main thread a sentence blocked the page for about 7 s).
+Everything is served by MindGuard: the model and four English voices from `/models/tts` (`make
+models`; always mounted, so files fetched while the server runs are served, and a missing file is a
+404 rather than the app's page), the WebAssembly runtime from `/ort` (onnxruntime-web's JSEP build,
+copied by the Vite config), and kokoro-js's voice cache is filled from there, so no text or audio
+leaves the device. The CSP (`connect-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`) allows no
+other origin, the worker itself refuses any cross-origin fetch (which also covers the dev server,
+which sends no CSP), and an end-to-end test records every request and fails on any third-party one.
+Speech is offered only on a secure page with the Cache API, Web Audio, workers and WebAssembly; a
+failure shows "The voice couldn't start" on that reply and the next try starts a fresh worker.
+Leaving the page stops speech (its Stop button is on that page), and an interrupted audio context
+(iOS) ends it rather than leaving sounds ducked. Text is conditioned for speech and paced
 by emotion (`frontend/src/lib/prosody.ts`, ported from the team's `prosody.js` without its pitch shift,
 which changed playback speed), split into breath groups and scheduled gaplessly with short ramps.
 Calming sounds duck while it speaks. "Read aloud" appears only on normal replies; "Read replies
