@@ -7,6 +7,7 @@
 // see backend/app/data/soundscapes.json.
 
 export type LayerKind = "nature" | "noise" | "tone" | "binaural";
+export type CueKind = "inhale" | "exhale" | "step";
 export interface LayerSpec {
   kind: LayerKind;
   label: string;
@@ -119,6 +120,10 @@ export class AudioEngine {
   /** Set while the crisis screen is open: nothing may start. */
   private blocked = false;
   private suspending: Promise<void> | null = null;
+  /** The last few cues played (for the browser tests): kind and time in ms. */
+  private cueLog: { kind: CueKind; at: number }[] = [];
+  /** performance.now() until which a cue is still ringing; the context must not suspend before then. */
+  private cueUntil = 0;
 
   setCatalog(c: SoundCatalog) {
     this.catalog = c;
@@ -143,6 +148,41 @@ export class AudioEngine {
       this.master.connect(this.duckGain).connect(this.analyser).connect(this.ctx.destination);
     }
     if (this.ctx.state === "suspended") void this.ctx.resume(); // inside the gesture, even if paused (iOS)
+  }
+
+  /**
+   * A short, soft chime for exercises: a rising pair on "inhale", a lower pair on "exhale", a single
+   * light tone between grounding steps. Independent of any preset that may be playing.
+   */
+  async cue(kind: CueKind): Promise<void> {
+    if (this.blocked) return;
+    this.prime();
+    const ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    if (this.suspending) await this.suspending;
+    if (ctx.state === "suspended") await ctx.resume();
+    if (this.blocked) return; // the crisis screen opened while waiting
+    const t = ctx.currentTime + 0.01;
+    const notes: [number, number][] =
+      kind === "inhale" ? [[523.25, 1], [783.99, 0.3]] : kind === "exhale" ? [[392, 1], [587.33, 0.3]] : [[659.25, 0.7]];
+    for (const [hz, level] of notes) {
+      const o = ctx.createOscillator();
+      o.frequency.value = hz;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18 * level, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g).connect(this.master);
+      o.start(t);
+      o.stop(t + 1.45);
+    }
+    this.cueLog = [...this.cueLog.slice(-49), { kind, at: performance.now() }];
+    this.cueUntil = performance.now() + 1500;
+    if (!this.live) this.scheduleIdleSuspend(1600);
+  }
+
+  cues(): { kind: CueKind; at: number }[] {
+    return this.cueLog;
   }
 
   /** While blocked (the crisis screen is open) every playing sound is silenced and play() does nothing. */
@@ -213,17 +253,23 @@ export class AudioEngine {
       this.live = null;
     }
     this.paused = false;
-    const ctx = this.ctx;
-    if (ctx) {
-      window.setTimeout(() => {
-        if (!this.live && ctx.state === "running") {
-          this.suspending = ctx.suspend().finally(() => {
-            this.suspending = null;
-          });
-        }
-      }, fadeMs + 150);
-    }
+    this.scheduleIdleSuspend(fadeMs + 150);
     this.notify();
+  }
+
+  /** Suspend the context to save power once nothing is playing and no cue is still ringing. */
+  private scheduleIdleSuspend(delayMs: number): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    window.setTimeout(() => {
+      const ringing = performance.now() < this.cueUntil;
+      if (ringing) return this.scheduleIdleSuspend(this.cueUntil - performance.now() + 50);
+      if (!this.live && ctx.state === "running") {
+        this.suspending = ctx.suspend().finally(() => {
+          this.suspending = null;
+        });
+      }
+    }, Math.max(0, delayMs));
   }
 
   async pause(): Promise<void> {
@@ -490,5 +536,6 @@ if (typeof window !== "undefined") {
     state: () => engine.state(),
     context: () => engine.contextState(),
     level: () => engine.level(),
+    cues: () => engine.cues(),
   };
 }

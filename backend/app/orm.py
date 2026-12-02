@@ -40,6 +40,7 @@ class User(Base):
     mic_permission: Mapped[bool] = mapped_column(Boolean, default=False)  # voice check-ins on
     sound_autoplay: Mapped[bool | None] = mapped_column(Boolean)  # play the suggested sound on send (default off)
     sound_mix: Mapped[dict | None] = mapped_column(JSON)  # the user's saved mix: one nature layer + one tone
+    exercise_sound_cues: Mapped[bool | None] = mapped_column(Boolean)  # chimes in breathing/grounding (default off)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 

@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { api, errorText } from "../api";
 import { Icon } from "../components/Icon";
 import { NightModeButton } from "../components/RecommendationCard";
+import { engine } from "../lib/audioEngine";
+import { loadCatalog, useCatalog } from "../lib/sound";
+import { useApp } from "../state";
 import { mmss } from "../lib/format";
 import { useDocumentTitle, useReducedMotion } from "../lib/hooks";
 import type { ContentItem } from "../types";
@@ -50,15 +53,110 @@ function useTimer(total: number, onFinish: () => void) {
   return { elapsed, running, start: () => setRunning(true), pause: () => setRunning(false), reset };
 }
 
+/**
+ * Optional sound for exercises: soft chimes (remembered on the account) and a background sound that
+ * this exercise starts and stops itself (it fades when the exercise ends or the page is left).
+ */
+function useExerciseSound() {
+  const { me, setMe } = useApp();
+  useCatalog(); // preload, so a background starts at once
+  const [cues, setCuesState] = useState(!!me?.settings.exercise_sound_cues);
+  const [background, setBackgroundState] = useState("");
+  const startedHere = useRef(false);
+
+  const setCues = (on: boolean) => {
+    setCuesState(on);
+    if (on) engine.prime(); // inside the tap, so iOS lets the chimes play later
+    api.updateSettings({ exercise_sound_cues: on }).then(setMe).catch(() => undefined);
+  };
+  const startBackground = (id = background) => {
+    if (!id) return;
+    const st = engine.state();
+    if (st.presetId === id && st.playing) return; // already going: don't restart it
+    startedHere.current = true;
+    engine.prime(); // inside the click
+    void loadCatalog()
+      .then(() => {
+        if (startedHere.current) return engine.play(id);
+      })
+      .catch(() => undefined);
+  };
+  const stopBackground = (fadeMs = 3000) => {
+    if (!startedHere.current) return;
+    startedHere.current = false;
+    engine.stop(fadeMs);
+  };
+  const setBackground = (id: string, playNow: boolean) => {
+    setBackgroundState(id);
+    if (!id) stopBackground(800);
+    else if (playNow) startBackground(id);
+  };
+  useEffect(() => () => stopBackground(800), []); // leaving the page fades out what this exercise started
+  return { cues, setCues, background, setBackground, startBackground, stopBackground };
+}
+
+type ExerciseSound = ReturnType<typeof useExerciseSound>;
+
+function SoundControls({ sound, backgrounds, cues = true }: { sound: ExerciseSound; backgrounds?: [string, string][]; cues?: boolean }) {
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+      {cues && (
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            data-testid="exercise-cues"
+            checked={sound.cues}
+            onChange={(e) => sound.setCues(e.target.checked)}
+            className="h-4 w-4 accent-[var(--accent)]"
+          />
+          Soft sound cues
+        </label>
+      )}
+      {backgrounds && (
+        <label className="inline-flex items-center gap-2">
+          <span>Background</span>
+          <select
+            data-testid="exercise-background"
+            className="rounded-lg border border-field bg-inset px-2 py-1"
+            value={sound.background}
+            onChange={(e) => sound.setBackground(e.target.value, true)}
+          >
+            {backgrounds.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
+  );
+}
+
 function Breathing({ total, onComplete }: { total: number; onComplete: () => void }) {
   const reduced = useReducedMotion();
   const [done, setDone] = useState(false);
+  const sound = useExerciseSound();
   const timer = useTimer(total, () => {
     setDone(true);
+    sound.stopBackground(4000);
     onComplete();
   });
   const t = timer.elapsed % CYCLE;
   const phase: "in" | "out" = t < IN_S ? "in" : "out";
+
+  // A chime at the start of every breath in and out, so eyes can stay closed.
+  const lastPhase = useRef<"in" | "out" | null>(null);
+  useEffect(() => {
+    if (!timer.running) {
+      lastPhase.current = null;
+      return;
+    }
+    if (phase !== lastPhase.current) {
+      lastPhase.current = phase;
+      if (sound.cues) void engine.cue(phase === "in" ? "inhale" : "exhale");
+    }
+  }, [phase, timer.running, sound.cues]);
   const count = phase === "in" ? Math.ceil(IN_S - t) || IN_S : Math.ceil(CYCLE - t) || OUT_S;
   const active = timer.running || (timer.elapsed > 0 && !done);
   const word = done ? "Well done" : !active ? "Ready when you are" : phase === "in" ? "Breathe in" : "Breathe out";
@@ -93,7 +191,15 @@ function Breathing({ total, onComplete }: { total: number; onComplete: () => voi
       </p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {!done && !timer.running && (
-          <button type="button" className="btn-primary" onClick={timer.start}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              if (sound.cues || sound.background) engine.prime(); // inside the tap (iOS)
+              if (sound.background) sound.startBackground();
+              timer.start();
+            }}
+          >
             <Icon name="play" size={18} />
             {timer.elapsed > 0 ? "Resume" : "Begin"}
           </button>
@@ -116,6 +222,14 @@ function Breathing({ total, onComplete }: { total: number; onComplete: () => voi
           </button>
         )}
       </div>
+      <SoundControls
+        sound={sound}
+        backgrounds={[
+          ["", "None"],
+          ["light-rain", "Light rain"],
+          ["steady-121", "Steady 121 Hz"],
+        ]}
+      />
     </div>
   );
 }
@@ -131,6 +245,10 @@ const GROUNDING = [
 function Grounding({ onComplete }: { onComplete: () => void }) {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  const sound = useExerciseSound();
+  const chime = () => {
+    if (sound.cues) void engine.cue("step");
+  };
   const headingRef = useRef<HTMLHeadingElement>(null);
   const s = GROUNDING[step]!;
 
@@ -189,7 +307,14 @@ function Grounding({ onComplete }: { onComplete: () => void }) {
           Back
         </button>
         {step < GROUNDING.length - 1 ? (
-          <button type="button" className="btn-primary" onClick={() => setStep((x) => x + 1)}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              chime();
+              setStep((x) => x + 1);
+            }}
+          >
             Next
           </button>
         ) : (
@@ -197,6 +322,7 @@ function Grounding({ onComplete }: { onComplete: () => void }) {
             type="button"
             className="btn-primary"
             onClick={() => {
+              chime();
               setDone(true);
               onComplete();
             }}
@@ -205,6 +331,7 @@ function Grounding({ onComplete }: { onComplete: () => void }) {
           </button>
         )}
       </div>
+      <SoundControls sound={sound} />
     </div>
   );
 }
@@ -212,9 +339,12 @@ function Grounding({ onComplete }: { onComplete: () => void }) {
 function Reading({ item, onComplete }: { item: ContentItem; onComplete: () => void }) {
   const total = item.duration_sec && item.duration_sec > 0 ? item.duration_sec : 120;
   const [done, setDone] = useState(false);
+  const sound = useExerciseSound();
+  const quiet = item.type === "story" || item.tags.includes("sleep") || item.id === "ex-body-scan";
   const finish = () => {
     if (done) return;
     setDone(true);
+    sound.stopBackground(6000); // a slow fade when the time is up
     onComplete();
   };
   const timer = useTimer(total, finish);
@@ -246,6 +376,17 @@ function Reading({ item, onComplete }: { item: ContentItem; onComplete: () => vo
           )}
         </div>
       </div>
+      {quiet && (
+        <SoundControls
+          sound={sound}
+          cues={false}
+          backgrounds={[
+            ["", "None"],
+            ["night-ambience", "Night ambience"],
+            ["sleep-rain", "Night rain"],
+          ]}
+        />
+      )}
     </div>
   );
 }

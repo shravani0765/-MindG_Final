@@ -43,6 +43,7 @@ def me_dict(db: Session, user: User) -> dict:
             "voice_available": voicesvc.get_voice_service() is not None,
             "sound_autoplay": bool(user.sound_autoplay),
             "sound_mix": user.sound_mix,
+            "exercise_sound_cues": bool(user.exercise_sound_cues),
         },
         "consents": [
             {"version": c.version, "purposes": c.purposes, "granted_at": c.granted_at.isoformat(),
@@ -72,7 +73,7 @@ def session(request: Request, db: Session = Depends(get_db)):
 def update_settings(body: SettingsPatch, user: User = Depends(current_user), db: Session = Depends(get_db)):
     fields = body.model_fields_set
     now = datetime.now(timezone.utc)
-    for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay"):
+    for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay", "exercise_sound_cues"):
         if name in fields and getattr(body, name) is not None:
             setattr(user, name, getattr(body, name))
     if "sound_mix" in fields:

@@ -48,7 +48,8 @@ models, the training and evaluation pipeline, and the acceptance tests.
 | **Crisis support** | A full-screen crisis overlay with tap-to-call helplines, or a gentle direct check-in question when the signal is less certain (see [Safety design](#safety-design)) |
 | **Library** | 70 items: original exercises, affirmations and clean jokes; a sleep story; a Seneca quote; and 15 openly licensed videos (Blender Studio shorts, NASA footage, nature time-lapses). Nothing autoplays |
 | **Journal** | Past conversations and moods, filtered by date |
-| **Exercises** | Breathing, 5-4-3-2-1 grounding, sleep wind-down, and "Write it down": three boxes (what happened, how it felt, one thing you need) saved to the Journal as a check-in |
+| **Home** | Check in and get the reply right there (with "Continue in chat"); a crisis still opens the crisis screen at once. Or tap one of six moods to log today without writing, and start rain, a steady tone, breathing or the sleep wind-down in one tap |
+| **Exercises** | Breathing, 5-4-3-2-1 grounding, sleep wind-down, and "Write it down": three boxes (what happened, how it felt, one thing you need) saved to the Journal as a check-in. Optional soft chimes on every breath and grounding step, and a background sound for breathing and the sleep readings that stops with the exercise |
 | **Settings** | Calm / Focus / Night themes, country for helplines, AI replies on or off, voice and face check-ins on or off, data retention (keep / 90 / 30 days), download all my data, delete history, delete account |
 
 The colour palette is the one from the spec (Sky Blue #A8D8EA, Sage #B5C9A4, Lavender #C3B2E0,
@@ -102,7 +103,7 @@ backend/                 FastAPI app (Python 3.13)
   app/data/              crisis patterns, verified crisis resources, content library, reply templates, privacy notice
   app/models/            ONNX model files (not in git; `make models` downloads them)
   scripts/               fetch_models.py, build_content.py
-  tests/                 314 unit and API tests
+  tests/                 315 unit and API tests
 frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
   src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
   src/components/        CrisisScreen, EmotionChip, RecommendationCard, CheckinExtras (mic, camera), ConsentDialog, ...
@@ -166,12 +167,12 @@ breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card
 ## Tests
 
 ```bash
-make test      # backend: 314 tests (unit + API; one skips while no tone model ships), about 6 s
+make test      # backend: 315 tests (unit + API; one skips while no tone model ships), about 6 s
 make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
 ```
 
 The **acceptance suite** (`e2e/tests/acceptance.spec.ts`) maps one-to-one to the spec's definition
-of done. All 17 pass against the production build (35 with the files below):
+of done. All 17 pass against the production build (43 with the files below):
 
 | Test | Spec criterion |
 |------|----------------|
@@ -193,6 +194,10 @@ that a suggested sound plays on a tap and stops to silence, autoplays only when 
 under the browser's user-gesture rule), is silenced by the crisis screen and by a check-in question,
 keeps playing across pages with the mini-player's pause, timer and stop working, that every preset
 in the Library is audible, and that a custom mix plays, adjusts live and saves to the account.
+`e2e/tests/home-exercise.spec.ts` checks the Home reply in place and "Continue in chat", that a
+crisis from Home still opens the crisis screen, one-tap moods (stored as today's mood), quick calm
+with its timer, breathing and grounding chimes (and that the choice is remembered), and that
+exercise backgrounds stop when the exercise ends or the page is left.
 `e2e/tests/setup.spec.ts` checks the "running without the trained models" box appears only when the
 models are missing. `e2e/tests/exercises.spec.ts` adds two more: the "Write it down" exercise has three boxes to write
 in and saves them to the Journal, and crisis wording written there still opens the crisis screen.

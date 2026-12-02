@@ -145,6 +145,8 @@ export interface Settings {
   sound_autoplay?: boolean;
   /** The user's saved mix from Library → Sounds. */
   sound_mix?: SoundMix | null;
+  /** Soft chimes in the breathing and grounding exercises (default off). */
+  exercise_sound_cues?: boolean;
 }
 
 export interface Consent {
