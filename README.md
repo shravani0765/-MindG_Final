@@ -108,7 +108,7 @@ backend/                 FastAPI app (Python 3.13)
                          soundscapes, privacy notice
   app/models/            ONNX model files and the speech model (not in git; `make models` downloads them)
   scripts/               fetch_models.py, doctor.py, build_content.py, add_video_fallbacks.py
-  tests/                 549 unit and API tests
+  tests/                 553 unit and API tests
 frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
   src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
   src/components/        CrisisScreen, EmotionChip, RecommendationCard, CheckinExtras (mic, camera), ConsentDialog, ...
@@ -177,12 +177,12 @@ breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card
 ## Tests
 
 ```bash
-make test      # 549 backend tests (one skips while no tone model ships) and 8 frontend unit tests
+make test      # 553 backend tests (one skips while no tone model ships) and 8 frontend unit tests
 make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
 ```
 
 The **acceptance suite** (`e2e/tests/acceptance.spec.ts`) maps one-to-one to the spec's definition
-of done. All 17 pass against the production build (64 with the files below):
+of done. All 17 pass against the production build (67 with the files below):
 
 | Test | Spec criterion |
 |------|----------------|
@@ -215,8 +215,10 @@ no third-party request (the speech worker's included) and no CSP error, auto-rea
 replies get no button and are never read even with auto-reading on, the page has no long freeze while
 it speaks and Stop is immediate, and a voice that can't load shows a message.
 `frontend/src/lib/prosody.test.ts` (vitest) covers the speech text conditioning.
-`e2e/tests/comfort.spec.ts` checks comfort mode engages and releases (and on a crisis), the anchor never
-reaches the server, Sanctuary as a chosen theme, and the Dashboard's strain trend.
+`e2e/tests/comfort.spec.ts` checks comfort mode engages and releases (from Chat and from Home, and on a
+crisis), the amber colours follow to other pages with a way back and a readable chart, the anchor is in
+no request and is gone with a deleted account (a new account never sees it), Sanctuary as a chosen
+theme, and the Dashboard's strain trend.
 `e2e/tests/polish.spec.ts` checks the QuickTime fallback offered when WebM can't play (and the note
 when nothing can), that how strong a check-in feels picks a lighter (1-2) or deeper (4-5) sound and
 shows in the Journal (the picker is one tab stop with arrow keys), that a sound chosen for a mood wins

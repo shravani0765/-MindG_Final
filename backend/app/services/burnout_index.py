@@ -7,7 +7,9 @@ B = 100 · Σ vᵢwᵢ / Σ wᵢ over the newest 10 entries, with wᵢ = rᵢ ·
   mᵢ                      modality reliability: text 1.0; a message fused with a face or tone reading
                           ("combo") 1.15, as in the paper
 Bands: High ≥ 70, Moderate ≥ 45, else Low. Trend: the same weighted mean over entries 10-19 (recency
-restarting at the window's start); Δ > 0.08 rising, Δ < −0.08 improving, else steady.
+restarting at the window's start); Δ > 0.08 rising, Δ < −0.08 improving, else steady. A trend is
+only given once the earlier window holds at least 5 entries (our rule, not the paper's), so a single old
+message can't decide it.
 
 Burden values vᵢ come from the paper for its labels. MindGuard has "angry" where the paper has
 "calm" and "fatigued"; its value, 0.70, between sad and anxious, is our choice, not the paper's.
@@ -20,6 +22,7 @@ APP_BURDEN = {"happy": 0.18, "normal": 0.42, "sad": 0.58, "angry": 0.70, "anxiou
 MODE = {"text": 1.0, "voice": 1.05, "video": 0.95, "combo": 1.15}
 WINDOW = 10
 DEAD_BAND = 0.08
+MIN_PRIOR = 5
 
 
 @dataclass(frozen=True)
@@ -43,7 +46,7 @@ def burnout_index(newest_first: list[Entry], burden: dict[str, float] = APP_BURD
     now = _weighted(recent, burden)
     if now is None:
         return {"index": None, "band": None, "trend": None, "n": 0}
-    before = _weighted(prior, burden)
+    before = _weighted(prior, burden) if len(prior) >= MIN_PRIOR else None
     trend = None
     if before is not None:
         delta = now - before

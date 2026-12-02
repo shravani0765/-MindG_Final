@@ -4,7 +4,7 @@
   "sections": [
     {
       "heading": "What we store",
-      "body": "Your check-in messages (encrypted), the emotion estimate and stress score for each, your daily mood entries, risk estimates, which suggestions you saw, and any crisis screens shown. If face check-ins are switched on and you use them, we also store how your expression read for that message (a few numbers). We never store a recording, photo or video. For an account with email: your email and a hashed password. For an anonymous account: only a hashed recovery code. We never ask for your name, phone number or exact age. If you use comfort mode, the anchor you write (a person and a memory) is kept only in your browser and is never sent to us."
+      "body": "Your check-in messages (encrypted), the emotion estimate and stress score for each, your daily mood entries, risk estimates, which suggestions you saw, and any crisis screens shown. If face check-ins are switched on and you use them, we also store how your expression read for that message (a few numbers). We never store a recording, photo or video. For an account with email: your email and a hashed password. For an anonymous account: only a hashed recovery code. We never ask for your name, phone number or exact age. If you use comfort mode, the anchor you write (a person and a memory) is kept only in your browser, for your account, is never sent to us, and is removed from the browser when you delete your account."
     },
     {
       "heading": "Why",

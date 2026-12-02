@@ -10,6 +10,7 @@ import { capitalize } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
 import { EMOTION_LABELS, type BurnoutIndex, type EmotionLabel, type MoodDay, type Risk, type Streak } from "../types";
+import { useEffectiveTheme } from "../lib/comfortTheme";
 
 // Recharts is the heaviest dependency; load it only on this page.
 const StressChart = lazy(() => import("../components/StressChart").then((m) => ({ default: m.StressChart })));
@@ -129,7 +130,8 @@ function CheckinForm({ onSaved }: { onSaved: () => void }) {
 export function Dashboard() {
   const { me } = useApp();
   const tz = me?.settings.timezone ?? "Asia/Kolkata";
-  const theme = me?.settings.theme ?? "calm";
+  // What is on screen, including comfort mode's temporary Sanctuary colours, so the chart stays readable.
+  const theme = useEffectiveTheme(me?.settings.theme);
   const [days, setDays] = useState<MoodDay[] | null>(null);
   const [streak, setStreak] = useState<Streak | null>(null);
   const [risk, setRisk] = useState<Risk | null>(null);
@@ -179,7 +181,7 @@ export function Dashboard() {
         <div className="flex min-w-0 flex-col gap-4 md:gap-5">
           <StreakCard streak={streak} />
           <RiskCard risk={risk} loading={!risk} />
-          <BurnoutIndexCard key={String(days?.length)} />
+          <BurnoutIndexCard refresh={days} />
           <CheckinForm onSaved={load} />
         </div>
       </div>
@@ -191,11 +193,12 @@ export function Dashboard() {
 const TREND_WORDS = { rising: "rising", steady: "steady", improving: "easing" } as const;
 
 /** The paper's 0-100 index over the latest check-ins, beside (never instead of) the risk level above. */
-function BurnoutIndexCard() {
+function BurnoutIndexCard({ refresh }: { refresh: unknown }) {
   const [idx, setIdx] = useState<BurnoutIndex | null>(null);
+  // Reloaded with the rest of the Dashboard (on open and after a check-in is saved).
   useEffect(() => {
-    api.riskIndex().then(setIdx).catch(() => undefined);
-  }, []);
+    if (refresh) api.riskIndex().then(setIdx).catch(() => undefined);
+  }, [refresh]);
   if (!idx || idx.index == null) return null;
   return (
     <section data-testid="burnout-index" aria-labelledby="index-title" className="mg-card p-4 md:p-5">
@@ -208,7 +211,7 @@ function BurnoutIndexCard() {
         {idx.trend && <span className="ml-2 text-base font-normal">· {TREND_WORDS[idx.trend]}</span>}
       </p>
       <p className="mt-1 text-sm text-muted">
-        Across your last {idx.n} check-ins, counting recent and clearer ones more. A trend to notice, not a diagnosis.
+        Across your last {idx.n} chat check-ins, counting recent and clearer ones more. A trend to notice, not a diagnosis.
       </p>
     </section>
   );

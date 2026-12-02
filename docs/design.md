@@ -327,7 +327,8 @@ High rule.
 Beside the rule-based level (§5.3, which stays the risk the app acts on), the Dashboard shows the
 paper's index: B = 100 · Σvᵢwᵢ / Σwᵢ over the newest 10 check-ins, wᵢ = 1/(1+0.38i) · max(cᵢ, 0.45) ·
 mᵢ (recency, confidence floored at 0.45, modality: text 1.0, a face/tone-fused message 1.15), banded
-High ≥ 70 / Moderate ≥ 45 / Low, with a dead-band trend (±0.08) against check-ins 10-19
+High ≥ 70 / Moderate ≥ 45 / Low, with a dead-band trend (±0.08) against check-ins 10-19, given only
+once at least 5 of those exist (our rule: one old message can't decide a trend)
 (`services/burnout_index.py`, `GET /api/risk/index`). Burden values are the paper's; "angry", which
 the paper doesn't have, is 0.70 by our choice. A test reproduces the paper's worked example (Table 1,
 B = 67) from its own values. It is labelled a strain trend, not a diagnosis.
@@ -502,13 +503,17 @@ allows `upload.wikimedia.org`.
 
 ### 7.2 Comfort mode and the Sanctuary theme (as built 2026-12-02, from the team's prototype)
 
-`comfort_mode` (off by default). After a sad, anxious or stressed normal check-in it starts that
-mood's calming sound, switches to the warm amber Sanctuary theme for a while (only when the user's
-own theme is the default, and without saving it), and shows the user's personal anchor ("If it helps,
-bring Amma to mind, and that time the beach trip in Gokarna"). A lighter check-in, "Back to my usual
-colours" or a crisis, check or support turn gives the user's own theme back. The anchor is kept only
-in the browser's localStorage: never sent to the server, not in the export. Sanctuary can also be
-chosen as the everyday theme.
+`comfort_mode` (off by default). After a sad, anxious or stressed normal check-in, from Home or Chat
+(one shared rule, `frontend/src/lib/comfort.ts`), it starts that mood's calming sound, switches to the
+warm amber Sanctuary theme for a while (only over the default theme, and without saving it), and shows
+the user's personal anchor ("If it helps, bring Amma to mind, and that time the beach trip in
+Gokarna"). The temporary theme is one shared state (`lib/comfortTheme.ts`): the colours on screen are
+always the saved theme plus that override, so it follows the user to other pages (with a "Back to my
+usual colours" bar on every page), the stress chart is drawn in the colours actually shown, saving
+another setting keeps it, and choosing a theme ends it. A lighter check-in, that button, signing out,
+or a crisis, check or support turn gives the user's own theme back. The anchor is kept only in the
+browser's localStorage, under the account it belongs to: never sent to the server, not in the export,
+and removed when the account is deleted. Sanctuary can also be chosen as the everyday theme.
 
 ## 8. Privacy and data protection (DPDP Act 2023)
 
