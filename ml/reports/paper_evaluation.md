@@ -51,48 +51,60 @@ RAVDESS video results for the app's face reader (raise-only use, development and
 
 ## 3. Fusion ablation (paper §6, eq. 9)
 
-MELD test set: 2329 utterances with a usable label (surprise left out; gold: happy 17%, sad 9%, angry 18%, anxious 2%, normal 54%). A face reading was available for 69% of utterances with MindGuard's reader (exactly one face in at least one frame) and 100% with the team's heuristic; the tone of voice for 100%. The tone mapping refitted on RAVDESS gives actor-disjoint macro-F1 0.549, against 0.552 in ml/reports/voice_tone_report.md (PyTorch here, the exported graph there), so it is the same candidate.
+MELD test set: 2329 utterances with a usable label (surprise left out; gold: happy 17%, sad 9%, angry 18%, anxious 2%, normal 54%). A face reading was available for 69% of utterances with MindGuard's reader (exactly one face in at least one frame) and 100% with the team's heuristic; the tone of voice for 100%. 28 utterances have fewer than three frames (a frame ffmpeg couldn't decode), and the team's per-utterance face label is a tie broken by confidence for 42. Where the archive holds two clips of an utterance (114), the one matching the annotated length is used (ml/prepare_meld.py). The tone mapping refitted on RAVDESS gives actor-disjoint macro-F1 0.549, against 0.552 in ml/reports/voice_tone_report.md (PyTorch here, the exported graph there), so it is the same candidate.
 
 | System | Macro-F1 (95% CI) | Accuracy | Change vs its words-only arm (95% CI) | Labels changed |
 |---|---|---|---|---|
 | MindGuard, words only | 0.370 (0.344-0.395) | 0.565 | - | - |
-| MindGuard, words + face (raise-only, as shipped) | 0.373 (0.347-0.399) | 0.566 | +0.003 (-0.000 to +0.008) | 0.3% |
+| MindGuard, words + face (raise-only, as shipped) | 0.373 (0.347-0.398) | 0.566 | +0.003 (-0.000 to +0.007) | 0.3% |
 | MindGuard, words + face (two-way) | 0.378 (0.351-0.403) | 0.571 | +0.008 (+0.003 to +0.013) | 1.9% |
 | MindGuard, words + tone of voice (candidate) | 0.369 (0.343-0.394) | 0.559 | -0.001 (-0.007 to +0.004) | 1.9% |
-| MindGuard, words + face + tone | 0.372 (0.345-0.397) | 0.561 | +0.002 (-0.004 to +0.007) | 2.0% |
+| MindGuard, words + face + tone | 0.371 (0.344-0.397) | 0.560 | +0.001 (-0.004 to +0.007) | 1.9% |
 | Team, lexicon only (eq. 1-3) | 0.189 (0.176-0.202) | 0.520 | - | - |
 | Team, words + voice (analyze_audio) | 0.189 (0.176-0.202) | 0.520 | identical (by construction) | 0.0% |
-| Team, eq. (9): words + face heuristic | 0.054 (0.046-0.062) | 0.063 | -0.135 (-0.150 to -0.119) | 90.5% |
-| Team, eq. (9): words + voice + face | 0.086 (0.073-0.098) | 0.083 | -0.103 (-0.112 to -0.094) | 83.7% |
+| Team, eq. (9): words + face heuristic | 0.054 (0.045-0.062) | 0.063 | -0.135 (-0.151 to -0.120) | 90.5% |
+| Team, eq. (9): words + voice + face | 0.085 (0.073-0.097) | 0.082 | -0.103 (-0.113 to -0.094) | 83.7% |
+
+Equation (9) doesn't say how its score vectors are scaled. The same arms under other readings (the voice vector is
+the transcript's text scores throughout; with the voice path unscored, as the paper's Fig. 2 has it, words + voice
++ face is simply words + face):
+
+| Reading of eq. (9) | Words + face: macro-F1, change | Words + voice + face: macro-F1, change |
+|---|---|---|
+| each normalised to sum to 1 (main) | 0.054, -0.135 (-0.151 to -0.120) | 0.085, -0.103 (-0.113 to -0.094) |
+| raw scores | 0.053, -0.135 (-0.151 to -0.120) | 0.082, -0.107 (-0.117 to -0.097) |
+| softmax | 0.054, -0.135 (-0.151 to -0.120) | 0.072, -0.117 (-0.129 to -0.104) |
+| min-max | 0.054, -0.135 (-0.151 to -0.120) | 0.189, +0.000 (+0.000 to +0.000) |
+| confidence-weighted one-hot | 0.054, -0.135 (-0.151 to -0.120) | 0.189, identical (by construction) |
 
 Per-class F1 (happy / sad / angry / anxious / normal):
 
 - MindGuard, words only: 0.441 / 0.242 / 0.312 / 0.143 / 0.711
-- MindGuard, words + face (raise-only, as shipped): 0.441 / 0.257 / 0.314 / 0.144 / 0.711
+- MindGuard, words + face (raise-only, as shipped): 0.441 / 0.257 / 0.313 / 0.143 / 0.712
 - MindGuard, words + tone of voice (candidate): 0.442 / 0.248 / 0.308 / 0.139 / 0.706
-- MindGuard, words + face + tone: 0.445 / 0.258 / 0.308 / 0.140 / 0.707
+- MindGuard, words + face + tone: 0.443 / 0.258 / 0.308 / 0.140 / 0.707
 - Team, lexicon only (eq. 1-3): 0.204 / 0.054 / 0.000 / 0.000 / 0.686
-- Team, eq. (9): words + face heuristic: 0.117 / 0.000 / 0.000 / 0.000 / 0.153
+- Team, eq. (9): words + face heuristic: 0.115 / 0.000 / 0.000 / 0.000 / 0.153
 
-- **MindGuard:** the face as shipped (raise-only) makes no measurable difference (+0.003 macro-F1, 0.3% of labels changed); two-way it helps (+0.008 macro-F1, 1.9% of labels changed); the tone candidate makes no measurable difference (-0.001 macro-F1, 1.9% of labels changed); with all three together it makes no measurable difference (+0.002 macro-F1, 2.0% of labels changed). Because words keep at least 70% of the weight, fusion can only nudge close calls: it is safe, and on this data worth very little.
-- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only. Equation (9) with the face heuristic hurts (-0.135 macro-F1, 90.5% of labels changed): the face's weight (0.95) is almost three times the words' (0.35), and the heuristic reads most frames as fatigued or stressed, so 82% of utterances come out stressed. With voice as well it hurts (-0.103 macro-F1, 83.7% of labels changed).
-- **Words:** MindGuard's text model scores 0.370 against the lexicon's 0.189 on this conversational English, outside both systems' training data; the lexicon calls 90% of utterances neutral or calm and never angry.
-- The paper asked whether fusion earns its complexity and called "it does not" a live possibility. On this data, with MindGuard's components it barely does (at best +0.008 macro-F1, from the two-way face, which is not what ships), and as specified in equation (9) it does harm. Friends clips are not selfie check-ins (several faces, studio lighting, a laugh track), so this bounds, rather than predicts, the effect in the app.
+- **MindGuard:** the face as shipped (raise-only) makes no measurable difference (+0.003 macro-F1, 0.3% of labels changed); two-way it helps (+0.008 macro-F1, 1.9% of labels changed); the tone candidate makes no measurable difference (-0.001 macro-F1, 1.9% of labels changed); with all three together it makes no measurable difference (+0.001 macro-F1, 1.9% of labels changed). Words keep at least 70% of the weight, so fusion only nudges close calls, and on this data it is worth very little. The shipped face never made a label lighter than the words alone (0 utterances), the guarantee raise-only is meant to give: this run found a gap in it (a distressed face's neutral share could tip anxious to normal), now closed in backend/app/services/fusion.py.
+- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only. Equation (9) with the face heuristic hurts (-0.135 macro-F1, 90.5% of labels changed): the face's weight (0.95) is almost three times the words' (0.35), and the heuristic reads most frames as fatigued or stressed, so 53% of utterances come out fatigued and 30% stressed (both count as stressed here). This holds under every reading of eq. (9) tried above. With voice as well it hurts (-0.103 macro-F1, 83.7% of labels changed); that arm hurts under 3 of 5 readings and makes no difference under the rest, so it depends on how eq. (9) is read.
+- **Words:** MindGuard's text model scores 0.370 against the lexicon's 0.189 on this conversational English, outside both systems' training data. 2102 of 2329 utterances contain none of the lexicon's terms, so it answers neutral for most of them, and its label set has no angry, so angry utterances (18% here) score zero by construction.
+- The paper asked whether fusion earns its complexity and called "it does not" a live possibility. On this data, with MindGuard's components it barely does (at best +0.008 macro-F1, from the two-way face, which is not what ships), and as specified in equation (9) the face makes it worse. Friends clips are not selfie check-ins (several faces, studio lighting, a laugh track), so this indicates, rather than predicts, the effect in the app.
 
 
 ## 4. Synthesis latency (paper §8.4)
 
 Kokoro-82M (q8) through kokoro-js 1.2.1 and onnxruntime-web on WASM with one thread, in the app's own speech worker, headless Chromium (HeadlessChrome/159.0.8154.6) on Apple M3, 8 cores, 16 GB, darwin 27.2.0 arm64. Cross-origin isolated: no (so no WASM threads). WebGPU: not exposed, so not measured. 20 runs per clause length after one cold start.
 
-**Cold start** (first sentence in a fresh profile: download from this server, compile, load, synthesise): 4284.9 ms.
+**Cold start** (one run: fresh profile, model fetched from this machine, compile, load, synthesise; a first use over a real network also downloads about 92 MB, not included): 4284.9 ms.
 
-| Clause length | Time to first audio, median (ms) | p95 (ms) | Real-time factor, median | p95 |
+| Clause length | Time to first audio, median (ms) | p95 (ms) | Real-time factor (RTF), median | p95 |
 |---|---|---|---|---|
 | short (26 chars, 2.05 s of audio) | 2844.9 | 3279.1 | 1.383 | 1.444 |
 | medium (97 chars, 6.125 s of audio) | 8706 | 9651.3 | 1.416 | 1.542 |
 | long (177 chars, 10.975 s of audio) | 15987.8 | 17033.9 | 1.405 | 1.549 |
 
-Time to first audio is the synthesis time of the first breath group (plus an 80 ms scheduling margin in the app). A real-time factor below 1 means each later group is ready before the previous one finishes playing. These numbers are one machine; the paper's planned hardware matrix (phones, older laptops) is still to do.
+An RTF above 1 is slower than real time: at 1.416, a second of speech takes about 1.4 s to make, so after the first breath group the app pauses between groups. Time to first audio is one breath group's synthesis time (the app adds an 80 ms scheduling margin); the app packs up to 180 characters into the first group, so a reply of several sentences waits about as long as the long row. One machine; the paper's planned hardware matrix (phones, older laptops) is still to do.
 
 ## 5. Calibration (paper eq. 3 and 7)
 
@@ -122,10 +134,13 @@ For the authors to revise in their own words:
   ablation uses MELD because RAVDESS text carries no emotion.
 - **§4 and §5**: the text lexicon mostly predicts neutral on Hinglish, and the visual heuristic is near chance on
   FER-2013; both are far less confident in reality than equations (3) and (7) state.
-- **§6 (late fusion, eq. 9)**: run as written on MELD, adding the face heuristic takes macro-F1 from 0.189 to 0.054, because the face's weight outweighs the
-  words and the heuristic reads most frames as fatigued or stressed (82% of utterances end up stressed); the voice path cannot change a label, so text+voice equals text-only.
-- **§8.4 (latency)**: on one Apple M3 with WASM, q8 and one thread, synthesis runs at 1.416x real time; a short clause starts after 2.8 s
-  (median) and a full breath group after 16.0 s. WebGPU and threads (cross-origin
-  isolation) are untested; the hardware matrix is still to do.
+- **§6 (late fusion, eq. 9)**: run on MELD, adding the face heuristic takes macro-F1 from 0.189 to 0.054 (0.053-0.054 across
+  the readings of how eq. (9) scales its scores), because the face's weight outweighs the words and the heuristic reads most frames as fatigued
+  or stressed; the voice path cannot change a label, so text+voice equals text-only. State how eq. (9) scales
+  each modality's scores, and whether voice contributes a score vector.
+- **§8.4 (latency)**: on one Apple M3 with WASM, q8 and one thread, synthesis is slower than real
+  time (real-time factor 1.416); a short clause starts after 2.8 s (median)
+  and a full breath group after 16.0 s. WebGPU and threads (cross-origin isolation) are
+  untested; the hardware matrix is still to do.
 - **Implementation (report §1, §4; paper §3, §11)**: the merged MindGuard runs on FastAPI with trained models; the
   architecture sections describe the earlier Django prototype.

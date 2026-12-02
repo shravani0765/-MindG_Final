@@ -4,12 +4,15 @@
 // app's origin exactly as frontend/src/lib/tts.ts loads it) in Chromium, against a fresh backend that
 // serves the model from backend/app/models/tts. Nothing in the app is changed or stubbed.
 //
-//   cold        the first sentence in a fresh browser profile: download from this server, compile
-//               the WebAssembly, load the model, then synthesise (what a first "Read aloud" costs)
+//   cold        one run: the first sentence in a fresh browser profile, fetching the model from this
+//               machine, compiling the WebAssembly, loading the model and synthesising. A first use over
+//               a real network also downloads about 92 MB first, which this does not include.
 //   warm        then RUNS sentences per clause length; each is one breath group, so its synthesis
 //               time is the time to first audio (the app adds an 80 ms scheduling margin)
-//   RTF         real-time factor = synthesis time / length of the audio produced (< 1 is faster than
-//               real time; the app stays ahead of playback when every later group's RTF is below 1)
+//   RTF         real-time factor = synthesis time / length of the audio produced (below 1 is faster
+//               than real time; above 1, each later breath group is not ready when the one before ends)
+//
+//   node e2e/tools/tts_bench.mjs --render-only   rewrites the text of latency.json from its numbers
 //
 // Execution provider: WASM, 8-bit (q8), one thread (the app is not cross-origin isolated, so no
 // SharedArrayBuffer). WebGPU is recorded as available or not; the app does not use it, and headless
@@ -18,7 +21,7 @@
 //
 //   node e2e/tools/tts_bench.mjs [runs=20]
 import { spawn } from "node:child_process";
-import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { cpus, platform, release, tmpdir, totalmem, arch } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +29,14 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const RESULTS = join(repo, "ml/reports/paper_eval/latency.json");
+if (process.argv[2] === "--render-only") {
+  const saved = JSON.parse(readFileSync(RESULTS, "utf8"));
+  saved.markdown = render(saved, saved.runs ?? 20);
+  writeFileSync(RESULTS, JSON.stringify(saved, null, 1) + "\n");
+  console.log(saved.markdown.join("\n"));
+  process.exit(0);
+}
 const RUNS = Number(process.argv[2] ?? 20);
 const PORT = 8767;
 const base = `http://127.0.0.1:${PORT}`;
@@ -149,6 +160,7 @@ for (const [len, runs] of Object.entries(result.warm)) {
 }
 const cpu = cpus()[0]?.model ?? "unknown";
 const out = {
+  runs: RUNS,
   provider: "wasm",
   dtype: "q8",
   threads: 1,
@@ -166,26 +178,34 @@ const out = {
     webgpu_available: env.webgpu,
   },
 };
-const rows = Object.entries(summary).map(
-  ([len, s]) =>
-    `| ${len} (${s.chars_median} chars, ${s.audio_sec_median} s of audio) | ${s.ttfa_ms_median} | ${s.ttfa_ms_p95} | ${s.rtf_median} | ${s.rtf_p95} |`,
-);
-out.markdown = [
-  `Kokoro-82M (q8) through kokoro-js 1.2.1 and onnxruntime-web on WASM with one thread, in the app's own speech worker, ` +
-    `headless Chromium (${out.environment.browser}) on ${cpu}, ${out.environment.cores} cores, ${out.environment.memory_gb} GB, ` +
-    `${out.environment.os}. Cross-origin isolated: ${env.crossOriginIsolated ? "yes" : "no"} (so no WASM threads). ` +
-    `WebGPU: ${env.webgpu ? "available but not used by the app" : "not exposed, so not measured"}. ${RUNS} runs per clause length after one cold start.`,
-  "",
-  `**Cold start** (first sentence in a fresh profile: download from this server, compile, load, synthesise): ${out.cold.ttfa_ms} ms.`,
-  "",
-  "| Clause length | Time to first audio, median (ms) | p95 (ms) | Real-time factor, median | p95 |",
-  "|---|---|---|---|---|",
-  ...rows,
-  "",
-  "Time to first audio is the synthesis time of the first breath group (plus an 80 ms scheduling margin in the app). " +
-    "A real-time factor below 1 means each later group is ready before the previous one finishes playing. These numbers are " +
-    "one machine; the paper's planned hardware matrix (phones, older laptops) is still to do.",
-];
-writeFileSync(join(repo, "ml/reports/paper_eval/latency.json"), JSON.stringify(out, null, 1) + "\n");
+out.markdown = render(out, RUNS);
+writeFileSync(RESULTS, JSON.stringify(out, null, 1) + "\n");
 console.log(out.markdown.join("\n"));
 process.exit(0);
+
+function render(out, runs) {
+  const env = out.environment;
+  const rows = Object.entries(out.warm).map(
+    ([len, s]) =>
+      `| ${len} (${s.chars_median} chars, ${s.audio_sec_median} s of audio) | ${s.ttfa_ms_median} | ${s.ttfa_ms_p95} | ${s.rtf_median} | ${s.rtf_p95} |`,
+  );
+  return [
+    `Kokoro-82M (q8) through kokoro-js 1.2.1 and onnxruntime-web on WASM with one thread, in the app's own speech worker, ` +
+      `headless Chromium (${env.browser}) on ${env.cpu}, ${env.cores} cores, ${env.memory_gb} GB, ${env.os}. ` +
+      `Cross-origin isolated: ${env.crossOriginIsolated ? "yes" : "no"} (so no WASM threads). ` +
+      `WebGPU: ${env.webgpu_available ? "available but not used by the app" : "not exposed, so not measured"}. ${runs} runs per clause length after one cold start.`,
+    "",
+    `**Cold start** (one run: fresh profile, model fetched from this machine, compile, load, synthesise; a first use over a ` +
+      `real network also downloads about 92 MB, not included): ${out.cold.ttfa_ms} ms.`,
+    "",
+    "| Clause length | Time to first audio, median (ms) | p95 (ms) | Real-time factor (RTF), median | p95 |",
+    "|---|---|---|---|---|",
+    ...rows,
+    "",
+    `An RTF above 1 is slower than real time: at ${out.warm.medium.rtf_median}, a second of speech takes about ` +
+      `${out.warm.medium.rtf_median.toFixed(1)} s to make, so after the first breath group the app pauses between groups. Time ` +
+      "to first audio is one breath group's synthesis time (the app adds an 80 ms scheduling margin); the app packs up to " +
+      "180 characters into the first group, so a reply of several sentences waits about as long as the long row. One " +
+      "machine; the paper's planned hardware matrix (phones, older laptops) is still to do.",
+  ];
+}

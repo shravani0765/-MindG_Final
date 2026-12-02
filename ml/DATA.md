@@ -192,5 +192,7 @@ published (`ml/reports/paper_evaluation.md`), with per-item predictions kept loc
 | [MELD](https://huggingface.co/datasets/declare-lab/MELD) (Poria et al. 2019), test split, 2,610 utterances | the fusion ablation (`ml/prepare_meld.py`, `ml/tone_features.py`, `ml/eval_fusion_meld.py`): transcript, three frames and 16 kHz audio per utterance | annotations GPL-3.0; clips are from the TV series Friends | local measurement only, clips and frames never redistributed |
 | RAVDESS speech (above) | refitting the tone candidate's mapping for the fusion ablation, exactly as in `ml/export_voice_tone.py` | CC BY-NC-SA 4.0 | as above |
 
-`ml/prepare_meld.py` streams `test.tar.gz` clip by clip and keeps three frames and a WAV per utterance
-(about 0.5 GB), so the 2.2 GB of video is never unpacked.
+`ml/prepare_meld.py` streams `test.tar.gz` clip by clip and keeps up to three frames and a WAV per
+utterance (about 0.5 GB), so the 2.2 GB of video is never unpacked. The archive holds two clips for 131
+utterances (one under `final_videos_test…`), and one of each pair is cut badly; the one whose length
+matches the annotated span is used, and the choice is recorded in `meld/chosen.json`.

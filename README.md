@@ -108,7 +108,7 @@ backend/                 FastAPI app (Python 3.13)
                          soundscapes, privacy notice
   app/models/            ONNX model files and the speech model (not in git; `make models` downloads them)
   scripts/               fetch_models.py, doctor.py, build_content.py, add_video_fallbacks.py
-  tests/                 553 unit and API tests
+  tests/                 555 unit and API tests
 frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
   src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
   src/components/        CrisisScreen, EmotionChip, RecommendationCard, CheckinExtras (mic, camera), ConsentDialog, ...
@@ -177,7 +177,7 @@ breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card
 ## Tests
 
 ```bash
-make test      # 553 backend tests (one skips while no tone model ships) and 8 frontend unit tests
+make test      # 555 backend tests (one skips while no tone model ships) and 8 frontend unit tests
 make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
 ```
 
@@ -336,15 +336,16 @@ models, with every mapping fixed in each script before its first run. Full resul
 |---|---|---|---|
 | Text, SentiMix Hinglish (3,000 tweets; task baseline 0.654, best 0.750) | weighted F1 | 0.347 | 0.513 |
 | Text, DravidianCodeMix Kannada / Tamil / Malayalam (not pre-registered) | weighted F1 | 0.088 / 0.076 / 0.236 | 0.272 / 0.287 / 0.344 |
-| Face, FER-2013 PrivateTest, the heuristic's 4 labels (3,173 faces) | macro-F1 | 0.185 | 0.623 (expression network) |
+| Face, FER-2013 PrivateTest, the heuristic's 4 labels (3,173 faces) | macro-F1 | 0.185 | 0.623 (expression network on face crops; 0.426 through the app's face detector) |
 | Calibration, in-domain check-ins / SentiMix / FER-2013 | ECE, 15 bins (lower is better) | 0.333 / 0.278 / 0.462 | 0.061 / 0.143 / 0.287 |
 | Fusion ablation, MELD test (2,329 utterances, 5 labels) | macro-F1, words only → words + face | 0.189 → 0.054 (eq. 9 as written) | 0.370 → 0.373 (raise-only face, as shipped) |
 
 Fusion barely moves MindGuard's results (at best +0.008 macro-F1, from a two-way face that doesn't ship; the tone
 candidate changes nothing measurable), while the paper's equation (9) lets the face heuristic swamp the words. Speech
-(the same Kokoro engine in both systems), measured in the app's worker on an Apple M3 with WASM, 8-bit and one thread:
-about 1.4× real time, so a short sentence starts after about 2.8 s and a full 180-character breath group after about
-16 s (`e2e/tools/tts_bench.mjs`).
+(the same Kokoro engine in both systems), measured in the app's worker on an Apple M3 with WASM, 8-bit and one thread,
+has a real-time factor of about 1.4, i.e. slower than real time: a short sentence starts after about 2.8 s, a reply of
+several sentences (its first 180-character breath group) after about 16 s, and longer replies pause between groups
+(`e2e/tools/tts_bench.mjs`).
 
 ```bash
 ~/.mindguard/ml/venv/bin/python ml/eval_text_sentimix.py     # text (SentiMix, DravidianCodeMix)
@@ -522,8 +523,9 @@ All JSON under `/api` (full contract in `docs/plan.md`, interactive docs at `/ap
 - **Face check-ins are off by default.** The face reader wasn't accurate enough on unseen faces (see
   above). If switched on it is raise-only, carries 18% at most and never touches crisis detection.
 - **No tone-of-voice reading:** none of the open models measured was good enough (see above).
-- **Spoken replies are slow on WebAssembly:** about 1.4× real time on an Apple M3 with one thread, so "Read aloud"
-  takes a few seconds to start and pauses between longer sentences. WebGPU, or threads (which need cross-origin
+- **Spoken replies are slow on WebAssembly:** slower than real time on an Apple M3 with one thread (real-time factor
+  about 1.4), so "Read aloud" takes about 3 s to start on a short reply and up to about 16 s on a longer one, and pauses
+  between sentences. WebGPU, or threads (which need cross-origin
   isolation, so the Wikimedia videos would have to be served differently), would be the next step.
 - **Voice needs a supported browser** (MediaRecorder: current Chrome, Edge, Firefox, Safari 14.1+)
   and is English-only; Hindi or Hinglish speech is rendered in English.

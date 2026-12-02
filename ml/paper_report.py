@@ -120,11 +120,13 @@ def fusion_bullets(f: dict | None) -> list[str]:
     if not f:
         return []
     s = f["systems"]
+    face_arms = [v["macro_f1"] for k, v in s.items() if k.startswith("theirs_face_eq9")]
     return [
-        f"- **§6 (late fusion, eq. 9)**: run as written on MELD, adding the face heuristic takes macro-F1 from "
-        f"{f3(s['theirs_text']['macro_f1'])} to {f3(s['theirs_face_eq9']['macro_f1'])}, because the face's weight outweighs the",
-        f"  words and the heuristic reads most frames as fatigued or stressed ({s['theirs_face_eq9']['predicted_share']['stressed']:.0%} of "
-        "utterances end up stressed); the voice path cannot change a label, so text+voice equals text-only.",
+        f"- **§6 (late fusion, eq. 9)**: run on MELD, adding the face heuristic takes macro-F1 from "
+        f"{f3(s['theirs_text']['macro_f1'])} to {f3(s['theirs_face_eq9']['macro_f1'])} ({f3(min(face_arms))}-{f3(max(face_arms))} across",
+        "  the readings of how eq. (9) scales its scores), because the face's weight outweighs the words and the heuristic reads most frames as fatigued",
+        "  or stressed; the voice path cannot change a label, so text+voice equals text-only. State how eq. (9) scales",
+        "  each modality's scores, and whether voice contributes a score vector.",
     ]
 
 
@@ -133,10 +135,10 @@ def latency_bullets(lat: dict | None) -> list[str]:
         return []
     w = lat["warm"]
     return [
-        f"- **§8.4 (latency)**: on one {lat['environment']['cpu']} with WASM, q8 and one thread, synthesis runs at "
-        f"{w['medium']['rtf_median']}x real time; a short clause starts after {w['short']['ttfa_ms_median'] / 1000:.1f} s",
-        f"  (median) and a full breath group after {w['long']['ttfa_ms_median'] / 1000:.1f} s. WebGPU and threads (cross-origin",
-        "  isolation) are untested; the hardware matrix is still to do.",
+        f"- **§8.4 (latency)**: on one {lat['environment']['cpu']} with WASM, q8 and one thread, synthesis is slower than real",
+        f"  time (real-time factor {w['medium']['rtf_median']}); a short clause starts after {w['short']['ttfa_ms_median'] / 1000:.1f} s (median)",
+        f"  and a full breath group after {w['long']['ttfa_ms_median'] / 1000:.1f} s. WebGPU and threads (cross-origin isolation) are",
+        "  untested; the hardware matrix is still to do.",
     ]
 
 

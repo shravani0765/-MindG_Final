@@ -9,10 +9,16 @@
   "normal": 0.5393
  },
  "coverage": {
-  "faceapi": 0.6934,
+  "faceapi": 0.693,
   "heuristic": 1.0,
   "tone": 1.0
  },
+ "frames": {
+  "fewer_than_three": 28,
+  "heuristic_ties": 42,
+  "two_clips": 114
+ },
+ "lighter_with_face": 0,
  "tone_check": {
   "ravdess_cv_macro_f1": 0.5493,
   "ravdess_cv_recall": {
@@ -26,6 +32,15 @@
   "text": 0.35,
   "face": 0.95,
   "voice": 1.1
+ },
+ "extra": {
+  "lexicon_no_term": 2102,
+  "eq9_face_raw_share": {
+   "fatigued": 0.5264,
+   "stressed": 0.2993,
+   "happy": 0.097,
+   "calm": 0.0773
+  }
  },
  "systems": {
   "ours_text": {
@@ -102,25 +117,25 @@
    ]
   },
   "ours_face": {
-   "macro_f1": 0.3733,
+   "macro_f1": 0.3731,
    "macro_f1_ci95": [
-    0.3468,
-    0.3988
+    0.3466,
+    0.3982
    ],
    "accuracy": 0.5659,
    "per_class_f1": {
     "happy": 0.4411,
     "sad": 0.2567,
-    "angry": 0.3135,
-    "anxious": 0.1439,
-    "normal": 0.7113
+    "angry": 0.3129,
+    "anxious": 0.1429,
+    "normal": 0.7118
    },
    "predicted_share": {
     "happy": 0.1155,
     "sad": 0.0545,
-    "angry": 0.061,
-    "anxious": 0.0382,
-    "normal": 0.7042,
+    "angry": 0.0614,
+    "anxious": 0.0386,
+    "normal": 0.7033,
     "stressed": 0.0266
    },
    "confusion": [
@@ -144,16 +159,16 @@
      22,
      19,
      87,
-     21,
-     247,
+     22,
+     246,
      17
     ],
     [
      2,
      5,
-     4,
+     5,
      10,
-     28,
+     27,
      1
     ],
     [
@@ -174,12 +189,12 @@
     ]
    ],
    "vs_text": {
-    "delta": 0.0033,
+    "delta": 0.0031,
     "delta_ci95": [
-     -0.0,
-     0.0077
+     -0.0003,
+     0.0075
     ],
-    "labels_changed": 0.0034
+    "labels_changed": 0.0026
    }
   },
   "ours_face_two_way": {
@@ -345,34 +360,34 @@
    }
   },
   "ours_all": {
-   "macro_f1": 0.3717,
+   "macro_f1": 0.3712,
    "macro_f1_ci95": [
-    0.3446,
-    0.3972
+    0.3442,
+    0.3969
    ],
-   "accuracy": 0.5608,
+   "accuracy": 0.5603,
    "per_class_f1": {
-    "happy": 0.4448,
+    "happy": 0.4425,
     "sad": 0.2583,
     "angry": 0.3082,
     "anxious": 0.1399,
-    "normal": 0.7072
+    "normal": 0.707
    },
    "predicted_share": {
-    "happy": 0.1267,
+    "happy": 0.1262,
     "sad": 0.0537,
     "angry": 0.0623,
     "anxious": 0.0399,
-    "normal": 0.6896,
+    "normal": 0.69,
     "stressed": 0.0279
    },
    "confusion": [
     [
-     155,
+     154,
      10,
      12,
      4,
-     220,
+     221,
      1
     ],
     [
@@ -417,12 +432,12 @@
     ]
    ],
    "vs_text": {
-    "delta": 0.0017,
+    "delta": 0.0012,
     "delta_ci95": [
-     -0.0035,
-     0.0074
+     -0.0038,
+     0.0068
     ],
-    "labels_changed": 0.0198
+    "labels_changed": 0.0193
    }
   },
   "theirs_text": {
@@ -580,35 +595,35 @@
    }
   },
   "theirs_face_eq9": {
-   "macro_f1": 0.0541,
+   "macro_f1": 0.0536,
    "macro_f1_ci95": [
-    0.0457,
-    0.0624
+    0.0447,
+    0.0619
    ],
-   "accuracy": 0.0631,
+   "accuracy": 0.0627,
    "per_class_f1": {
-    "happy": 0.1171,
+    "happy": 0.1146,
     "sad": 0.0,
     "angry": 0.0,
     "anxious": 0.0,
     "normal": 0.1532
    },
    "predicted_share": {
-    "happy": 0.0988,
+    "happy": 0.097,
     "sad": 0.0,
     "angry": 0.0,
     "anxious": 0.0,
     "normal": 0.0773,
-    "stressed": 0.824
+    "stressed": 0.8257
    },
    "confusion": [
     [
-     37,
+     36,
      0,
      0,
      0,
      29,
-     336
+     337
     ],
     [
      17,
@@ -619,11 +634,11 @@
      176
     ],
     [
-     48,
+     47,
      0,
      0,
      0,
-     22,
+     23,
      343
     ],
     [
@@ -631,16 +646,16 @@
      0,
      0,
      0,
-     4,
-     43
+     3,
+     44
     ],
     [
-     125,
+     123,
      0,
      0,
      0,
      110,
-     1021
+     1023
     ],
     [
      0,
@@ -652,44 +667,44 @@
     ]
    ],
    "vs_text": {
-    "delta": -0.1347,
+    "delta": -0.1352,
     "delta_ci95": [
-     -0.1503,
-     -0.1193
+     -0.1507,
+     -0.1199
     ],
     "labels_changed": 0.9047
    }
   },
   "theirs_all_eq9": {
-   "macro_f1": 0.0856,
+   "macro_f1": 0.0853,
    "macro_f1_ci95": [
-    0.0734,
-    0.0979
+    0.0728,
+    0.0974
    ],
-   "accuracy": 0.0829,
+   "accuracy": 0.0824,
    "per_class_f1": {
-    "happy": 0.2275,
+    "happy": 0.2259,
     "sad": 0.0551,
     "angry": 0.0,
     "anxious": 0.0,
     "normal": 0.1457
    },
    "predicted_share": {
-    "happy": 0.137,
+    "happy": 0.1353,
     "sad": 0.0198,
     "angry": 0.0,
     "anxious": 0.006,
     "normal": 0.0739,
-    "stressed": 0.7634
+    "stressed": 0.7651
    },
    "confusion": [
     [
-     82,
+     81,
      5,
      0,
      1,
      26,
-     288
+     289
     ],
     [
      27,
@@ -700,11 +715,11 @@
      159
     ],
     [
-     52,
+     51,
      15,
      0,
      1,
-     23,
+     24,
      322
     ],
     [
@@ -712,16 +727,16 @@
      1,
      0,
      0,
-     5,
-     41
+     4,
+     42
     ],
     [
-     155,
+     153,
      18,
      0,
      11,
      104,
-     968
+     970
     ],
     [
      0,
@@ -733,49 +748,709 @@
     ]
    ],
    "vs_text": {
-    "delta": -0.1032,
+    "delta": -0.1035,
     "delta_ci95": [
-     -0.1122,
-     -0.0941
+     -0.1131,
+     -0.0942
     ],
     "labels_changed": 0.8368
+   }
+  },
+  "theirs_face_eq9@raw": {
+   "macro_f1": 0.0535,
+   "macro_f1_ci95": [
+    0.0446,
+    0.0619
+   ],
+   "accuracy": 0.0627,
+   "per_class_f1": {
+    "happy": 0.1145,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.1532
+   },
+   "predicted_share": {
+    "happy": 0.0975,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.0773,
+    "stressed": 0.8252
+   },
+   "confusion": [
+    [
+     36,
+     0,
+     0,
+     0,
+     29,
+     337
+    ],
+    [
+     18,
+     0,
+     0,
+     0,
+     15,
+     175
+    ],
+    [
+     47,
+     0,
+     0,
+     0,
+     23,
+     343
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     3,
+     44
+    ],
+    [
+     123,
+     0,
+     0,
+     0,
+     110,
+     1023
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": -0.1353,
+    "delta_ci95": [
+     -0.1507,
+     -0.1199
+    ],
+    "labels_changed": 0.9043
+   }
+  },
+  "theirs_all_eq9@raw": {
+   "macro_f1": 0.0819,
+   "macro_f1_ci95": [
+    0.0695,
+    0.0941
+   ],
+   "accuracy": 0.079,
+   "per_class_f1": {
+    "happy": 0.2037,
+    "sad": 0.0571,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.1485
+   },
+   "predicted_share": {
+    "happy": 0.1267,
+    "sad": 0.0159,
+    "angry": 0.0,
+    "anxious": 0.0026,
+    "normal": 0.0739,
+    "stressed": 0.781
+   },
+   "confusion": [
+    [
+     71,
+     4,
+     0,
+     1,
+     25,
+     301
+    ],
+    [
+     23,
+     7,
+     0,
+     0,
+     14,
+     164
+    ],
+    [
+     49,
+     12,
+     0,
+     1,
+     24,
+     327
+    ],
+    [
+     3,
+     1,
+     0,
+     0,
+     3,
+     43
+    ],
+    [
+     149,
+     13,
+     0,
+     4,
+     106,
+     984
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": -0.1069,
+    "delta_ci95": [
+     -0.1175,
+     -0.0966
+    ],
+    "labels_changed": 0.8557
+   }
+  },
+  "theirs_face_eq9@softmax": {
+   "macro_f1": 0.0536,
+   "macro_f1_ci95": [
+    0.0447,
+    0.0619
+   ],
+   "accuracy": 0.0627,
+   "per_class_f1": {
+    "happy": 0.1146,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.1532
+   },
+   "predicted_share": {
+    "happy": 0.097,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.0773,
+    "stressed": 0.8257
+   },
+   "confusion": [
+    [
+     36,
+     0,
+     0,
+     0,
+     29,
+     337
+    ],
+    [
+     17,
+     0,
+     0,
+     0,
+     15,
+     176
+    ],
+    [
+     47,
+     0,
+     0,
+     0,
+     23,
+     343
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     3,
+     44
+    ],
+    [
+     123,
+     0,
+     0,
+     0,
+     110,
+     1023
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": -0.1352,
+    "delta_ci95": [
+     -0.1507,
+     -0.1199
+    ],
+    "labels_changed": 0.9047
+   }
+  },
+  "theirs_all_eq9@softmax": {
+   "macro_f1": 0.072,
+   "macro_f1_ci95": [
+    0.0616,
+    0.0823
+   ],
+   "accuracy": 0.0739,
+   "per_class_f1": {
+    "happy": 0.1856,
+    "sad": 0.0262,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.1485
+   },
+   "predicted_share": {
+    "happy": 0.1189,
+    "sad": 0.009,
+    "angry": 0.0,
+    "anxious": 0.0039,
+    "normal": 0.0739,
+    "stressed": 0.7943
+   },
+   "confusion": [
+    [
+     63,
+     4,
+     0,
+     1,
+     25,
+     309
+    ],
+    [
+     23,
+     3,
+     0,
+     0,
+     14,
+     168
+    ],
+    [
+     49,
+     5,
+     0,
+     1,
+     24,
+     334
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     3,
+     44
+    ],
+    [
+     139,
+     9,
+     0,
+     7,
+     106,
+     995
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": -0.1168,
+    "delta_ci95": [
+     -0.1291,
+     -0.104
+    ],
+    "labels_changed": 0.8682
+   }
+  },
+  "theirs_face_eq9@min_max": {
+   "macro_f1": 0.0536,
+   "macro_f1_ci95": [
+    0.0447,
+    0.0619
+   ],
+   "accuracy": 0.0627,
+   "per_class_f1": {
+    "happy": 0.1146,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.1532
+   },
+   "predicted_share": {
+    "happy": 0.097,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.0773,
+    "stressed": 0.8257
+   },
+   "confusion": [
+    [
+     36,
+     0,
+     0,
+     0,
+     29,
+     337
+    ],
+    [
+     17,
+     0,
+     0,
+     0,
+     15,
+     176
+    ],
+    [
+     47,
+     0,
+     0,
+     0,
+     23,
+     343
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     3,
+     44
+    ],
+    [
+     123,
+     0,
+     0,
+     0,
+     110,
+     1023
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": -0.1352,
+    "delta_ci95": [
+     -0.1507,
+     -0.1199
+    ],
+    "labels_changed": 0.9047
+   }
+  },
+  "theirs_all_eq9@min_max": {
+   "macro_f1": 0.1889,
+   "macro_f1_ci95": [
+    0.1759,
+    0.2024
+   ],
+   "accuracy": 0.52,
+   "per_class_f1": {
+    "happy": 0.2043,
+    "sad": 0.0545,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.6859
+   },
+   "predicted_share": {
+    "happy": 0.0459,
+    "sad": 0.021,
+    "angry": 0.0,
+    "anxious": 0.006,
+    "normal": 0.903,
+    "stressed": 0.024
+   },
+   "confusion": [
+    [
+     52,
+     6,
+     0,
+     1,
+     337,
+     6
+    ],
+    [
+     10,
+     7,
+     0,
+     1,
+     186,
+     4
+    ],
+    [
+     8,
+     15,
+     0,
+     1,
+     380,
+     9
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     48,
+     0
+    ],
+    [
+     36,
+     20,
+     0,
+     11,
+     1152,
+     37
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": 0.0001,
+    "delta_ci95": [
+     0.0,
+     0.0003
+    ],
+    "labels_changed": 0.0009
+   }
+  },
+  "theirs_face_eq9@confidence_one_hot": {
+   "macro_f1": 0.0536,
+   "macro_f1_ci95": [
+    0.0447,
+    0.0619
+   ],
+   "accuracy": 0.0627,
+   "per_class_f1": {
+    "happy": 0.1146,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.1532
+   },
+   "predicted_share": {
+    "happy": 0.097,
+    "sad": 0.0,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.0773,
+    "stressed": 0.8257
+   },
+   "confusion": [
+    [
+     36,
+     0,
+     0,
+     0,
+     29,
+     337
+    ],
+    [
+     17,
+     0,
+     0,
+     0,
+     15,
+     176
+    ],
+    [
+     47,
+     0,
+     0,
+     0,
+     23,
+     343
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     3,
+     44
+    ],
+    [
+     123,
+     0,
+     0,
+     0,
+     110,
+     1023
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": -0.1352,
+    "delta_ci95": [
+     -0.1507,
+     -0.1199
+    ],
+    "labels_changed": 0.9047
+   }
+  },
+  "theirs_all_eq9@confidence_one_hot": {
+   "macro_f1": 0.1888,
+   "macro_f1_ci95": [
+    0.1758,
+    0.2022
+   ],
+   "accuracy": 0.52,
+   "per_class_f1": {
+    "happy": 0.2039,
+    "sad": 0.0543,
+    "angry": 0.0,
+    "anxious": 0.0,
+    "normal": 0.6859
+   },
+   "predicted_share": {
+    "happy": 0.0464,
+    "sad": 0.0215,
+    "angry": 0.0,
+    "anxious": 0.006,
+    "normal": 0.903,
+    "stressed": 0.0232
+   },
+   "confusion": [
+    [
+     52,
+     6,
+     0,
+     1,
+     337,
+     6
+    ],
+    [
+     10,
+     7,
+     0,
+     1,
+     186,
+     4
+    ],
+    [
+     8,
+     16,
+     0,
+     1,
+     380,
+     8
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     48,
+     0
+    ],
+    [
+     37,
+     20,
+     0,
+     11,
+     1152,
+     36
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vs_text": {
+    "delta": -0.0,
+    "delta_ci95": [
+     0.0,
+     0.0
+    ],
+    "labels_changed": 0.0
    }
   }
  },
  "findings": [
-  "- **MindGuard:** the face as shipped (raise-only) makes no measurable difference (+0.003 macro-F1, 0.3% of labels changed); two-way it helps (+0.008 macro-F1, 1.9% of labels changed); the tone candidate makes no measurable difference (-0.001 macro-F1, 1.9% of labels changed); with all three together it makes no measurable difference (+0.002 macro-F1, 2.0% of labels changed). Because words keep at least 70% of the weight, fusion can only nudge close calls: it is safe, and on this data worth very little.",
-  "- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only. Equation (9) with the face heuristic hurts (-0.135 macro-F1, 90.5% of labels changed): the face's weight (0.95) is almost three times the words' (0.35), and the heuristic reads most frames as fatigued or stressed, so 82% of utterances come out stressed. With voice as well it hurts (-0.103 macro-F1, 83.7% of labels changed).",
-  "- **Words:** MindGuard's text model scores 0.370 against the lexicon's 0.189 on this conversational English, outside both systems' training data; the lexicon calls 90% of utterances neutral or calm and never angry.",
-  "- The paper asked whether fusion earns its complexity and called \"it does not\" a live possibility. On this data, with MindGuard's components it barely does (at best +0.008 macro-F1, from the two-way face, which is not what ships), and as specified in equation (9) it does harm. Friends clips are not selfie check-ins (several faces, studio lighting, a laugh track), so this bounds, rather than predicts, the effect in the app."
+  "- **MindGuard:** the face as shipped (raise-only) makes no measurable difference (+0.003 macro-F1, 0.3% of labels changed); two-way it helps (+0.008 macro-F1, 1.9% of labels changed); the tone candidate makes no measurable difference (-0.001 macro-F1, 1.9% of labels changed); with all three together it makes no measurable difference (+0.001 macro-F1, 1.9% of labels changed). Words keep at least 70% of the weight, so fusion only nudges close calls, and on this data it is worth very little. The shipped face never made a label lighter than the words alone (0 utterances), the guarantee raise-only is meant to give: this run found a gap in it (a distressed face's neutral share could tip anxious to normal), now closed in backend/app/services/fusion.py.",
+  "- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only. Equation (9) with the face heuristic hurts (-0.135 macro-F1, 90.5% of labels changed): the face's weight (0.95) is almost three times the words' (0.35), and the heuristic reads most frames as fatigued or stressed, so 53% of utterances come out fatigued and 30% stressed (both count as stressed here). This holds under every reading of eq. (9) tried above. With voice as well it hurts (-0.103 macro-F1, 83.7% of labels changed); that arm hurts under 3 of 5 readings and makes no difference under the rest, so it depends on how eq. (9) is read.",
+  "- **Words:** MindGuard's text model scores 0.370 against the lexicon's 0.189 on this conversational English, outside both systems' training data. 2102 of 2329 utterances contain none of the lexicon's terms, so it answers neutral for most of them, and its label set has no angry, so angry utterances (18% here) score zero by construction.",
+  "- The paper asked whether fusion earns its complexity and called \"it does not\" a live possibility. On this data, with MindGuard's components it barely does (at best +0.008 macro-F1, from the two-way face, which is not what ships), and as specified in equation (9) the face makes it worse. Friends clips are not selfie check-ins (several faces, studio lighting, a laugh track), so this indicates, rather than predicts, the effect in the app."
  ],
  "markdown": [
-  "MELD test set: 2329 utterances with a usable label (surprise left out; gold: happy 17%, sad 9%, angry 18%, anxious 2%, normal 54%). A face reading was available for 69% of utterances with MindGuard's reader (exactly one face in at least one frame) and 100% with the team's heuristic; the tone of voice for 100%. The tone mapping refitted on RAVDESS gives actor-disjoint macro-F1 0.549, against 0.552 in ml/reports/voice_tone_report.md (PyTorch here, the exported graph there), so it is the same candidate.",
+  "MELD test set: 2329 utterances with a usable label (surprise left out; gold: happy 17%, sad 9%, angry 18%, anxious 2%, normal 54%). A face reading was available for 69% of utterances with MindGuard's reader (exactly one face in at least one frame) and 100% with the team's heuristic; the tone of voice for 100%. 28 utterances have fewer than three frames (a frame ffmpeg couldn't decode), and the team's per-utterance face label is a tie broken by confidence for 42. Where the archive holds two clips of an utterance (114), the one matching the annotated length is used (ml/prepare_meld.py). The tone mapping refitted on RAVDESS gives actor-disjoint macro-F1 0.549, against 0.552 in ml/reports/voice_tone_report.md (PyTorch here, the exported graph there), so it is the same candidate.",
   "",
   "| System | Macro-F1 (95% CI) | Accuracy | Change vs its words-only arm (95% CI) | Labels changed |",
   "|---|---|---|---|---|",
   "| MindGuard, words only | 0.370 (0.344-0.395) | 0.565 | - | - |",
-  "| MindGuard, words + face (raise-only, as shipped) | 0.373 (0.347-0.399) | 0.566 | +0.003 (-0.000 to +0.008) | 0.3% |",
+  "| MindGuard, words + face (raise-only, as shipped) | 0.373 (0.347-0.398) | 0.566 | +0.003 (-0.000 to +0.007) | 0.3% |",
   "| MindGuard, words + face (two-way) | 0.378 (0.351-0.403) | 0.571 | +0.008 (+0.003 to +0.013) | 1.9% |",
   "| MindGuard, words + tone of voice (candidate) | 0.369 (0.343-0.394) | 0.559 | -0.001 (-0.007 to +0.004) | 1.9% |",
-  "| MindGuard, words + face + tone | 0.372 (0.345-0.397) | 0.561 | +0.002 (-0.004 to +0.007) | 2.0% |",
+  "| MindGuard, words + face + tone | 0.371 (0.344-0.397) | 0.560 | +0.001 (-0.004 to +0.007) | 1.9% |",
   "| Team, lexicon only (eq. 1-3) | 0.189 (0.176-0.202) | 0.520 | - | - |",
   "| Team, words + voice (analyze_audio) | 0.189 (0.176-0.202) | 0.520 | identical (by construction) | 0.0% |",
-  "| Team, eq. (9): words + face heuristic | 0.054 (0.046-0.062) | 0.063 | -0.135 (-0.150 to -0.119) | 90.5% |",
-  "| Team, eq. (9): words + voice + face | 0.086 (0.073-0.098) | 0.083 | -0.103 (-0.112 to -0.094) | 83.7% |",
+  "| Team, eq. (9): words + face heuristic | 0.054 (0.045-0.062) | 0.063 | -0.135 (-0.151 to -0.120) | 90.5% |",
+  "| Team, eq. (9): words + voice + face | 0.085 (0.073-0.097) | 0.082 | -0.103 (-0.113 to -0.094) | 83.7% |",
+  "",
+  "Equation (9) doesn't say how its score vectors are scaled. The same arms under other readings (the voice vector is",
+  "the transcript's text scores throughout; with the voice path unscored, as the paper's Fig. 2 has it, words + voice",
+  "+ face is simply words + face):",
+  "",
+  "| Reading of eq. (9) | Words + face: macro-F1, change | Words + voice + face: macro-F1, change |",
+  "|---|---|---|",
+  "| each normalised to sum to 1 (main) | 0.054, -0.135 (-0.151 to -0.120) | 0.085, -0.103 (-0.113 to -0.094) |",
+  "| raw scores | 0.053, -0.135 (-0.151 to -0.120) | 0.082, -0.107 (-0.117 to -0.097) |",
+  "| softmax | 0.054, -0.135 (-0.151 to -0.120) | 0.072, -0.117 (-0.129 to -0.104) |",
+  "| min-max | 0.054, -0.135 (-0.151 to -0.120) | 0.189, +0.000 (+0.000 to +0.000) |",
+  "| confidence-weighted one-hot | 0.054, -0.135 (-0.151 to -0.120) | 0.189, identical (by construction) |",
   "",
   "Per-class F1 (happy / sad / angry / anxious / normal):",
   "",
   "- MindGuard, words only: 0.441 / 0.242 / 0.312 / 0.143 / 0.711",
-  "- MindGuard, words + face (raise-only, as shipped): 0.441 / 0.257 / 0.314 / 0.144 / 0.711",
+  "- MindGuard, words + face (raise-only, as shipped): 0.441 / 0.257 / 0.313 / 0.143 / 0.712",
   "- MindGuard, words + tone of voice (candidate): 0.442 / 0.248 / 0.308 / 0.139 / 0.706",
-  "- MindGuard, words + face + tone: 0.445 / 0.258 / 0.308 / 0.140 / 0.707",
+  "- MindGuard, words + face + tone: 0.443 / 0.258 / 0.308 / 0.140 / 0.707",
   "- Team, lexicon only (eq. 1-3): 0.204 / 0.054 / 0.000 / 0.000 / 0.686",
-  "- Team, eq. (9): words + face heuristic: 0.117 / 0.000 / 0.000 / 0.000 / 0.153",
+  "- Team, eq. (9): words + face heuristic: 0.115 / 0.000 / 0.000 / 0.000 / 0.153",
   "",
-  "- **MindGuard:** the face as shipped (raise-only) makes no measurable difference (+0.003 macro-F1, 0.3% of labels changed); two-way it helps (+0.008 macro-F1, 1.9% of labels changed); the tone candidate makes no measurable difference (-0.001 macro-F1, 1.9% of labels changed); with all three together it makes no measurable difference (+0.002 macro-F1, 2.0% of labels changed). Because words keep at least 70% of the weight, fusion can only nudge close calls: it is safe, and on this data worth very little.",
-  "- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only. Equation (9) with the face heuristic hurts (-0.135 macro-F1, 90.5% of labels changed): the face's weight (0.95) is almost three times the words' (0.35), and the heuristic reads most frames as fatigued or stressed, so 82% of utterances come out stressed. With voice as well it hurts (-0.103 macro-F1, 83.7% of labels changed).",
-  "- **Words:** MindGuard's text model scores 0.370 against the lexicon's 0.189 on this conversational English, outside both systems' training data; the lexicon calls 90% of utterances neutral or calm and never angry.",
-  "- The paper asked whether fusion earns its complexity and called \"it does not\" a live possibility. On this data, with MindGuard's components it barely does (at best +0.008 macro-F1, from the two-way face, which is not what ships), and as specified in equation (9) it does harm. Friends clips are not selfie check-ins (several faces, studio lighting, a laugh track), so this bounds, rather than predicts, the effect in the app.",
+  "- **MindGuard:** the face as shipped (raise-only) makes no measurable difference (+0.003 macro-F1, 0.3% of labels changed); two-way it helps (+0.008 macro-F1, 1.9% of labels changed); the tone candidate makes no measurable difference (-0.001 macro-F1, 1.9% of labels changed); with all three together it makes no measurable difference (+0.001 macro-F1, 1.9% of labels changed). Words keep at least 70% of the weight, so fusion only nudges close calls, and on this data it is worth very little. The shipped face never made a label lighter than the words alone (0 utterances), the guarantee raise-only is meant to give: this run found a gap in it (a distressed face's neutral share could tip anxious to normal), now closed in backend/app/services/fusion.py.",
+  "- **The team's design:** their voice path cannot change a label, so words + voice is identical to words only. Equation (9) with the face heuristic hurts (-0.135 macro-F1, 90.5% of labels changed): the face's weight (0.95) is almost three times the words' (0.35), and the heuristic reads most frames as fatigued or stressed, so 53% of utterances come out fatigued and 30% stressed (both count as stressed here). This holds under every reading of eq. (9) tried above. With voice as well it hurts (-0.103 macro-F1, 83.7% of labels changed); that arm hurts under 3 of 5 readings and makes no difference under the rest, so it depends on how eq. (9) is read.",
+  "- **Words:** MindGuard's text model scores 0.370 against the lexicon's 0.189 on this conversational English, outside both systems' training data. 2102 of 2329 utterances contain none of the lexicon's terms, so it answers neutral for most of them, and its label set has no angry, so angry utterances (18% here) score zero by construction.",
+  "- The paper asked whether fusion earns its complexity and called \"it does not\" a live possibility. On this data, with MindGuard's components it barely does (at best +0.008 macro-F1, from the two-way face, which is not what ships), and as specified in equation (9) the face makes it worse. Friends clips are not selfie check-ins (several faces, studio lighting, a laugh track), so this indicates, rather than predicts, the effect in the app.",
   ""
  ]
 }

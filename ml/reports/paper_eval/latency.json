@@ -49,14 +49,14 @@
  "markdown": [
   "Kokoro-82M (q8) through kokoro-js 1.2.1 and onnxruntime-web on WASM with one thread, in the app's own speech worker, headless Chromium (HeadlessChrome/159.0.8154.6) on Apple M3, 8 cores, 16 GB, darwin 27.2.0 arm64. Cross-origin isolated: no (so no WASM threads). WebGPU: not exposed, so not measured. 20 runs per clause length after one cold start.",
   "",
-  "**Cold start** (first sentence in a fresh profile: download from this server, compile, load, synthesise): 4284.9 ms.",
+  "**Cold start** (one run: fresh profile, model fetched from this machine, compile, load, synthesise; a first use over a real network also downloads about 92 MB, not included): 4284.9 ms.",
   "",
-  "| Clause length | Time to first audio, median (ms) | p95 (ms) | Real-time factor, median | p95 |",
+  "| Clause length | Time to first audio, median (ms) | p95 (ms) | Real-time factor (RTF), median | p95 |",
   "|---|---|---|---|---|",
   "| short (26 chars, 2.05 s of audio) | 2844.9 | 3279.1 | 1.383 | 1.444 |",
   "| medium (97 chars, 6.125 s of audio) | 8706 | 9651.3 | 1.416 | 1.542 |",
   "| long (177 chars, 10.975 s of audio) | 15987.8 | 17033.9 | 1.405 | 1.549 |",
   "",
-  "Time to first audio is the synthesis time of the first breath group (plus an 80 ms scheduling margin in the app). A real-time factor below 1 means each later group is ready before the previous one finishes playing. These numbers are one machine; the paper's planned hardware matrix (phones, older laptops) is still to do."
+  "An RTF above 1 is slower than real time: at 1.416, a second of speech takes about 1.4 s to make, so after the first breath group the app pauses between groups. Time to first audio is one breath group's synthesis time (the app adds an 80 ms scheduling margin); the app packs up to 180 characters into the first group, so a reply of several sentences waits about as long as the long row. One machine; the paper's planned hardware matrix (phones, older laptops) is still to do."
  ]
 }
