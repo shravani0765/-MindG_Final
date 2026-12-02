@@ -11,7 +11,7 @@ from app.config import CONSENT_VERSION, DISCLAIMER, get_settings
 from app.db import get_db
 from app.orm import CrisisEvent, User
 from app.schemas import CrisisCheckIn
-from app.services.catalog import content_by_id, load_content, load_resources, supported_countries
+from app.services.catalog import content_by_id, load_content, load_resources, load_soundscapes, supported_countries
 from app.services import voice as voicesvc
 from app.services.crisis import get_crisis_detector
 from app.services.emotion import get_emotion_classifier
@@ -45,6 +45,12 @@ def model_status() -> dict:
         "crisis": get_crisis_detector().mode,
         "speech_to_text": voicesvc.get_voice_service() is not None,
     }
+
+
+@router.get("/sounds")
+def sounds():
+    """The calming-sound catalogue: layers, presets and the mood mapping. Synthesised in the browser."""
+    return load_soundscapes()
 
 
 @router.get("/content")

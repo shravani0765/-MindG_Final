@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
 import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { CrisisScreen } from "../components/CrisisScreen";
+import { MoodSoundCard } from "../components/MoodSoundCard";
 import { Disclaimer } from "../components/Disclaimer";
 import { EmotionFeedback } from "../components/EmotionChip";
 import { Icon } from "../components/Icon";
@@ -11,7 +12,8 @@ import { todayIn } from "../lib/dates";
 import { clockTime } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
-import type { ChatTurn, CrisisPayload, Message, Recommendation, Transcription } from "../types";
+import { engine } from "../lib/audioEngine";
+import type { ChatTurn, CrisisPayload, Message, Recommendation, SoundSuggestion, Transcription } from "../types";
 
 const MAX = 2000;
 
@@ -33,6 +35,9 @@ export function Chat() {
   const [rec, setRec] = useState<Recommendation | null>(null);
   const [counsellor, setCounsellor] = useState(false);
   const [comedy, setComedy] = useState<Recommendation | null>(null);
+  const [sound, setSound] = useState<{ suggestion: SoundSuggestion; autoplay: boolean; turnId: string } | null>(null);
+  const autoplayRef = useRef(false);
+  autoplayRef.current = !!me?.settings.sound_autoplay;
   const [crisis, setCrisis] = useState<CrisisPayload | null>(null);
   // Id of the assistant message that asked the check-in question, while it awaits an answer.
   const [checkFor, setCheckFor] = useState<string | null>(null);
@@ -45,11 +50,18 @@ export function Chat() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   useDocumentTitle("Chat");
 
-  const applyTurn = useCallback((turn: ChatTurn) => {
+  /** `fresh`: the turn the user just sent (not one restored from history), so the sound may autoplay. */
+  const applyTurn = useCallback((turn: ChatTurn, fresh = false) => {
     setMessages((prev) => mergeMessages(prev, [turn.message, turn.reply]));
     setRec(turn.recommendation);
     setCounsellor(turn.counsellor && !turn.crisis);
     setComedy(turn.comedy_offer);
+    const safetyTurn = !!turn.crisis || turn.reply.kind === "support";
+    // A crisis, check or support turn silences any calming sound (the crisis screen also blocks new ones).
+    if (safetyTurn) engine.stop(800);
+    setSound(
+      turn.sound && !safetyTurn ? { suggestion: turn.sound, autoplay: fresh && autoplayRef.current, turnId: turn.reply.id } : null,
+    );
     if (turn.crisis?.tier === "check") {
       setCheckFor(turn.reply.id);
       setCheckAnswered(null);
@@ -74,7 +86,7 @@ export function Chat() {
   useEffect(() => {
     const handed = (location.state as { turn?: ChatTurn } | null)?.turn;
     if (handed) {
-      applyTurn(handed);
+      applyTurn(handed, true); // sent from Home a moment ago
       navigate(location.pathname, { replace: true, state: null });
     }
     const today = todayIn(tz);
@@ -126,11 +138,12 @@ export function Chat() {
     if (!trimmed || tooLong || inputDisabled) return;
     setSending(true);
     setError(null);
+    if (autoplayRef.current) engine.prime(); // inside the click, so the browser lets the sound start later
     try {
       const turn = await api.chat(trimmed, extras.payload());
       setText("");
       extras.clear();
-      applyTurn(turn);
+      applyTurn(turn, true);
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -154,7 +167,7 @@ export function Chat() {
   return (
     <div
       className="mx-auto flex w-full max-w-content flex-col px-4 md:px-8"
-      style={{ height: "calc(100dvh - var(--top-h) - var(--nav-h) - env(safe-area-inset-bottom))" }}
+      style={{ height: "calc(100dvh - var(--top-h) - var(--nav-h) - var(--player-h) - env(safe-area-inset-bottom))" }}
     >
       <header className="flex items-baseline justify-between gap-3 pb-2 pt-1 md:pt-8">
         <h1 className="text-[1.6rem] font-semibold md:text-[2rem]">Chat</h1>
@@ -224,11 +237,12 @@ export function Chat() {
           )}
         </ol>
 
-        {!crisis && (rec || counsellor || comedy) && (
+        {!crisis && (rec || counsellor || comedy || sound) && (
           <div className="mt-2 flex flex-col gap-3">
             {rec && <RecommendationCard rec={rec} onDone={() => setRec(null)} />}
             {counsellor && <CounsellorCard />}
             {comedy && <ComedyOffer rec={comedy} onGone={() => setComedy(null)} />}
+            {sound && <MoodSoundCard key={sound.turnId} sound={sound.suggestion} autoplay={sound.autoplay} />}
           </div>
         )}
       </div>
@@ -295,6 +309,7 @@ export function Chat() {
             setCrisis(null);
             setRec(null);
             setComedy(null);
+            setSound(null);
           }}
         />
       )}

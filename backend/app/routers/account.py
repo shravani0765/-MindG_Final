@@ -41,6 +41,8 @@ def me_dict(db: Session, user: User) -> dict:
             "face_enabled": user.camera_permission and get_settings().mindguard_face_checkins,
             "face_available": get_settings().mindguard_face_checkins,
             "voice_available": voicesvc.get_voice_service() is not None,
+            "sound_autoplay": bool(user.sound_autoplay),
+            "sound_mix": user.sound_mix,
         },
         "consents": [
             {"version": c.version, "purposes": c.purposes, "granted_at": c.granted_at.isoformat(),
@@ -70,9 +72,11 @@ def session(request: Request, db: Session = Depends(get_db)):
 def update_settings(body: SettingsPatch, user: User = Depends(current_user), db: Session = Depends(get_db)):
     fields = body.model_fields_set
     now = datetime.now(timezone.utc)
-    for name in ("theme", "country", "timezone", "content_prefs", "display_name"):
+    for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay"):
         if name in fields and getattr(body, name) is not None:
             setattr(user, name, getattr(body, name))
+    if "sound_mix" in fields:
+        user.sound_mix = body.sound_mix.model_dump() if body.sound_mix else None
     if "retention_days" in fields:
         user.retention_days = body.retention_days
     if "llm_opt_in" in fields and body.llm_opt_in is not None and body.llm_opt_in != user.llm_opt_in:

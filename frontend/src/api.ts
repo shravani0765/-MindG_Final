@@ -18,6 +18,7 @@ import type {
   Streak,
   Transcription,
 } from "./types";
+import type { SoundCatalog } from "./lib/audioEngine";
 
 export class ApiError extends Error {
   constructor(
@@ -142,6 +143,7 @@ export const api = {
     }),
 
   content: () => request<{ items: ContentItem[] }>("/api/content"),
+  sounds: () => request<SoundCatalog>("/api/sounds"),
   contentItem: (id: string) => request<ContentItem>(`/api/content/${encodeURIComponent(id)}`),
 
   resources: (country: string) =>

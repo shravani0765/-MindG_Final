@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from app.services.catalog import load_soundscapes
 from app.services.risk import RiskResult
 
 
@@ -91,3 +92,15 @@ def recommend(
         and "comedy" not in dismissed_24h
     )
     return RecPlan(primary=primary, comedy_offer=COMEDY_OFFER if comedy_ok else None, counsellor=risk.level == "High")
+
+
+def sound_for(emotion: str, signals: list[str]) -> dict | None:
+    """A calming sound to suggest alongside the reply (roadmap V1). Separate from the one recommendation:
+    a sound is optional background, so every mood gets one, including happy and normal. A sleep signal
+    picks a sleep-friendly preset. Never called on crisis, check or support turns (pipeline returns
+    before it)."""
+    data = load_soundscapes()
+    preset_id = next((data["signals"][s] for s in signals if s in data.get("signals", {})), None)
+    preset_id = preset_id or data["moods"].get(emotion)
+    preset = next((p for p in data["presets"] if p["id"] == preset_id), None)
+    return {"id": preset["id"], "label": preset["label"]} if preset else None

@@ -204,7 +204,7 @@ export function Settings() {
       {/* One status line, pinned above the bottom nav so it is seen wherever the change was made. */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-4 md:bottom-6 md:left-60"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h)+var(--player-h)+env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-4 md:bottom-[calc(var(--player-h)+1.5rem)] md:left-60"
       >
         {status && !error && (
           <p className="pointer-events-auto flex items-center gap-2 rounded-full bg-positive px-4 py-2 text-sm font-semibold text-on-positive shadow-md">
@@ -307,6 +307,21 @@ export function Settings() {
             <option value="90">After 90 days</option>
             <option value="30">After 30 days</option>
           </select>
+        </Section>
+
+        <Section title="Sounds" id="set-sounds">
+          <Switch
+            testid="sound-autoplay-toggle"
+            label="Play the suggested sound when I send a check-in"
+            checked={!!s.sound_autoplay}
+            describedBy="sound-note"
+            stateText={s.sound_autoplay ? "On" : "Off"}
+            onChange={(on) => void save({ sound_autoplay: on }, on ? "Suggested sounds will play by themselves." : "Suggested sounds wait for you to press Play.")}
+          />
+          <p id="sound-note" className="mt-1 text-sm text-muted">
+            Rain, waves, soft noise and steady tones, made on your device. Off means you press Play yourself. Sounds never
+            play during a crisis screen.
+          </p>
         </Section>
 
         <Section title="Voice and face" id="set-devices">

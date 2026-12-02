@@ -110,6 +110,20 @@ export interface ChatTurn {
   comedy_offer: Recommendation | null;
   counsellor: boolean;
   risk: Risk;
+  /** A calming sound to suggest (normal turns only; null on crisis, check and support turns). */
+  sound?: SoundSuggestion | null;
+}
+
+export interface SoundMix {
+  nature: string | null;
+  nature_gain: number;
+  tone: string | null;
+  tone_gain: number;
+}
+
+export interface SoundSuggestion {
+  id: string;
+  label: string;
 }
 
 export interface Settings {
@@ -127,6 +141,10 @@ export interface Settings {
   voice_available?: boolean;
   /** Read-only: face check-ins are switched on on this server (off by default). */
   face_available?: boolean;
+  /** Play the suggested calming sound when a check-in is sent (default off). */
+  sound_autoplay?: boolean;
+  /** The user's saved mix from Library → Sounds. */
+  sound_mix?: SoundMix | null;
 }
 
 export interface Consent {
