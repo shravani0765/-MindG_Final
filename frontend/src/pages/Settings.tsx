@@ -6,7 +6,7 @@ import { Icon } from "../components/Icon";
 import { Page } from "../components/Layout";
 import { useDocumentTitle } from "../lib/hooks";
 import { onboarding, useApp } from "../state";
-import type { PrivacyNotice, Settings as SettingsT, Theme } from "../types";
+import type { PrivacyNotice, RegisterCatalogue, Settings as SettingsT, Theme } from "../types";
 
 const THEMES: { id: Theme; label: string; note: string; swatch: [string, string] }[] = [
   { id: "calm", label: "Calm", note: "Sky blue and cream", swatch: ["#A8D8EA", "#FDF6EC"] },
@@ -309,6 +309,8 @@ export function Settings() {
           </select>
         </Section>
 
+        <ReplyLanguage />
+
         <Section title="Sounds" id="set-sounds">
           <Switch
             testid="sound-autoplay-toggle"
@@ -467,5 +469,111 @@ export function Settings() {
         </div>
       </div>
     </Page>
+  );
+}
+
+
+const TIER_LABEL: Record<string, string> = { formal: "Formal", friendly: "Friendly", home: "Home comfort" };
+
+/** Reply language and warmth (design §3.3). Crisis and safety messages are never changed by it. */
+function ReplyLanguage() {
+  const { me, setMe } = useApp();
+  const [cat, setCat] = useState<RegisterCatalogue | null>(null);
+  const [warmth, setWarmth] = useState(me?.settings.warmth ?? 45);
+  const [error, setError] = useState<string | null>(null);
+  // The slider saves itself 400 ms after it stops moving. A sequence number drops out-of-order
+  // responses, and the server's value is only copied in while there are no unsaved changes.
+  const dirty = useRef(false);
+  const seq = useRef(0);
+  useEffect(() => {
+    api.registers().then(setCat).catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    if (!dirty.current) setWarmth(me?.settings.warmth ?? 45);
+  }, [me?.settings.warmth]);
+  useEffect(() => {
+    if (!dirty.current) return;
+    const mine = ++seq.current;
+    const t = window.setTimeout(async () => {
+      try {
+        const updated = await api.updateSettings({ warmth });
+        if (mine === seq.current) {
+          dirty.current = false;
+          setMe(updated);
+        }
+      } catch (e) {
+        if (mine === seq.current) setError(errorText(e));
+      }
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [warmth, setMe]);
+  if (!me || !cat) return null;
+  const lang = me.settings.reply_language ?? "en";
+  const tier = cat.tiers.find((t) => warmth <= t.max)?.id ?? "friendly";
+  const example = lang !== "en" ? cat.examples[lang]?.[tier] : null;
+
+  const save = async (patch: Partial<SettingsT>) => {
+    setError(null);
+    try {
+      setMe(await api.updateSettings(patch));
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  return (
+    <Section title="Reply language" id="set-language">
+      <label htmlFor="reply-language" className="label">
+        How MindGuard talks to you
+      </label>
+      <select
+        id="reply-language"
+        data-testid="reply-language"
+        className="field max-w-xs"
+        value={lang}
+        onChange={(e) => void save({ reply_language: e.target.value })}
+      >
+        {cat.languages.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.label}
+          </option>
+        ))}
+      </select>
+      {lang !== "en" && (
+        <div className="mt-4 max-w-md">
+          <label htmlFor="warmth" className="label">
+            Warmth: <span data-testid="warmth-tier">{TIER_LABEL[tier]}</span>
+          </label>
+          <input
+            id="warmth"
+            data-testid="warmth"
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={warmth}
+            onChange={(e) => {
+              dirty.current = true;
+              setWarmth(Number(e.target.value));
+            }}
+            className="w-full accent-[var(--accent)]"
+          />
+          {example && (
+            <p className="mt-2 text-sm" data-testid="warmth-example">
+              Replies will open like: <em>"{example}"</em>
+            </p>
+          )}
+        </div>
+      )}
+      <p className="mt-2 text-sm text-muted">
+        Replies are written in English letters, the way people type Hinglish or Kanglish. Crisis and safety messages are
+        always shown exactly as written, in plain English.
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-semibold">
+          {error}
+        </p>
+      )}
+    </Section>
   );
 }

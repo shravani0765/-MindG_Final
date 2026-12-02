@@ -47,6 +47,14 @@ def model_status() -> dict:
     }
 
 
+@router.get("/registers")
+def reply_registers():
+    """Reply languages and warmth tiers for the Settings picker, with an example opener per tier."""
+    from app.services.reply.register import catalogue
+
+    return catalogue()
+
+
 @router.get("/sounds")
 def sounds():
     """The calming-sound catalogue: layers, presets and the mood mapping. Synthesised in the browser."""

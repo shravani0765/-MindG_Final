@@ -119,6 +119,17 @@ class SettingsPatch(BaseModel):
     sound_autoplay: bool | None = None
     sound_mix: SoundMixIn | None = None  # explicit null clears the saved mix
     exercise_sound_cues: bool | None = None
+    reply_language: str | None = None
+    warmth: int | None = Field(default=None, ge=0, le=100)
+
+    @field_validator("reply_language")
+    @classmethod
+    def _lang(cls, v: str | None) -> str | None:
+        from app.services.reply.register import language_ids
+
+        if v is not None and v not in language_ids():
+            raise ValueError("unknown reply language")
+        return v
     retention_days: Literal[30, 90] | None = None  # explicit null = keep until deleted
     display_name: str | None = Field(default=None, max_length=80)
 

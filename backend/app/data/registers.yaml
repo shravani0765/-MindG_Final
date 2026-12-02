@@ -1,0 +1,268 @@
+# Reply registers: Indian-language warmth for MindGuard's replies (design §3.3).
+#
+# Re-implemented from the team's prototype, shravani0765/MindGaurd_ web/src/services/vernacular.js
+# (Shravani, Bibijan H Rajpal, Tejaswini N), with the authors' agreement; see NOTICE.
+# Latin-script code-switching (Hinglish, Kanglish, Tenglish, Tanglish, Manglish, Minglish), as people
+# type it. Three warmth tiers on a 0-100 slider: formal 0-33, friendly 34-66, home 67-100.
+# acknowledge/reassure open a reply (no question marks); invite closes it with exactly one question.
+# Never applied to crisis, check or support replies. Native-speaker review of kn/te/ta/ml/mr pending.
+languages:
+  en-IN:
+    label: Indian English
+    speech_locale: en-IN
+    phrases:
+      formal:
+        acknowledge:
+        - I understand your concern.
+        - Thank you for sharing that.
+        reassure:
+        - Let us take this one step at a time.
+        - This is manageable, and you are not behind.
+        invite:
+        - What would help most right now?
+        - Where would you like to start?
+        - What is taking up the most space today?
+      friendly:
+        acknowledge:
+        - I hear you.
+        - That sounds like a lot.
+        reassure:
+        - Take your own time, no hurry.
+        - It is completely okay to feel this.
+        invite:
+        - What feels heaviest at the moment?
+        - What is sitting on your mind most?
+        - Which bit of it is hardest right now?
+      home:
+        acknowledge:
+        - Arre, I am right here.
+        - Come, tell me properly.
+        reassure:
+        - Do not take tension, I am here na.
+        - Slowly slowly it will settle, you will see.
+        invite:
+        - Just tell me one thing that is sitting on your chest?
+        - Arre, what is the main thing bothering you?
+        - Tell me na, what is the heaviest part?
+  hi:
+    label: Hindi / Hinglish
+    speech_locale: hi-IN
+    phrases:
+      formal:
+        acknowledge:
+        - Main samajh raha hoon.
+        - Aapne bataya, achha kiya.
+        reassure:
+        - Ek ek karke dekhte hain.
+        - Yeh sambhal jayega.
+        invite:
+        - Abhi sabse zyada kya pareshan kar raha hai?
+        - Kahan se shuru karna chahenge?
+        - Aaj kya sabse zyada bhaari lag raha hai?
+      friendly:
+        acknowledge:
+        - Haan, sun raha hoon.
+        - Samajh raha hoon yaar.
+        reassure:
+        - Apna time lo, koi jaldi nahi.
+        - Aisa lagna bilkul normal hai.
+        invite:
+        - Kya cheez sabse bhaari lag rahi hai abhi?
+        - Dimaag mein sabse zyada kya chal raha hai?
+        - Konsa part sabse mushkil lag raha hai?
+      home:
+        acknowledge:
+        - Arre yaar, main hoon na.
+        - Bas, aaram se batao.
+        reassure:
+        - Tension mat le, sab theek ho jayega.
+        - Dheere dheere sab set ho jayega.
+        invite:
+        - Ek baat batao, dil pe kya rakha hai?
+        - Arre bolo na, sabse zyada kya khaa raha hai?
+        - Sach batao, kya sabse bhaari lag raha hai?
+  kn:
+    label: Kannada / Kanglish
+    speech_locale: kn-IN
+    phrases:
+      formal:
+        acknowledge:
+        - Naanu artha maadikolluttene.
+        - Helididdakke dhanyavada.
+        reassure:
+        - Ondondagi nodona.
+        - Idu sariyaguttade.
+        invite:
+        - Eega yaavudu heccu tondare kodtaide?
+        - Elli inda shuru maadona?
+        - Indu yaavudu heccu bhaara anisutte?
+      friendly:
+        acknowledge:
+        - Haudu, kelthidini.
+        - Artha aagtaide kano.
+        reassure:
+        - Nidhanavagi tagoli, aatura illa.
+        - Hige anisodu sahaja.
+        invite:
+        - Yaavudu jaasti bhaara anisutte eega?
+        - Manasalli yaavudu jaasti odaaduttide?
+        - Yaava bhaaga tumba kashta anisutte?
+      home:
+        acknowledge:
+        - Ayyo, naanu idini kano.
+        - Baa, sariyagi helu.
+        reassure:
+        - Tension beda kano, naanu idini.
+        - Nidhana nidhanavagi sari hogutte.
+        invite:
+        - Ondu vishaya helu, manasalli enidhe?
+        - Helu kano, yaavudu jaasti tinnutta ide?
+        - Nija helu, yaavudu tumba bhaara?
+  te:
+    label: Telugu / Tenglish
+    speech_locale: te-IN
+    phrases:
+      formal:
+        acknowledge:
+        - Nenu artham chesukuntunnanu.
+        - Cheppinanduku dhanyavadalu.
+        reassure:
+        - Okkoti chuddam.
+        - Idi saripotundi.
+        invite:
+        - Ippudu edi ekkuva ibbandi pedutondi?
+        - Ekkada nunchi modalu peddam?
+        - Ivvala edi ekkuva baruvuga undi?
+      friendly:
+        acknowledge:
+        - Avunu, vintunnanu.
+        - Ardham avutondi ra.
+        reassure:
+        - Nidanamga teesko, tondara ledu.
+        - Ila anipinchadam sahajam.
+        invite:
+        - Edi ekkuva baruvuga anipistondi?
+        - Manasulo edi ekkuva tirugutondi?
+        - Ee vishayam lo edi ekkuva kastam?
+      home:
+        acknowledge:
+        - Arey, nenu unnanu kada.
+        - Ra, sariggaa cheppu.
+        reassure:
+        - Tension padaku, nenu unnanu.
+        - Nidanamga anni set aipotayi.
+        invite:
+        - Oka maata cheppu, manasulo emundi?
+        - Cheppu ra, edi ekkuva tintondi?
+        - Nijam cheppu, edi ekkuva baruvu?
+  ta:
+    label: Tamil / Tanglish
+    speech_locale: ta-IN
+    phrases:
+      formal:
+        acknowledge:
+        - Naan purinjikiren.
+        - Sonnadhukku nandri.
+        reassure:
+        - Onnonna paakalam.
+        - Idhu sari aagidum.
+        invite:
+        - Ippo edhu adhigama kastama irukku?
+        - Engeyirundhu aarambikkalaam?
+        - Indha naal edhu romba bharama irukku?
+      friendly:
+        acknowledge:
+        - Aamaa, kekkuren.
+        - Purinjudhu da.
+        reassure:
+        - Nidhaanama edu, avasaram illa.
+        - Ippadi thonradhu romba sagajam.
+        invite:
+        - Edhu romba bharama irukku ippo?
+        - Manasula edhu adhigama suzhalludhu?
+        - Endha pathi romba kastama irukku?
+      home:
+        acknowledge:
+        - Adada, naan irukken da.
+        - Vaa, sariyaa sollu.
+        reassure:
+        - Tension pannadha, naan irukken.
+        - Meduvaa ellam sari aagidum.
+        invite:
+        - Oru vishayam sollu, manasula enna irukku?
+        - Sollu da, edhu romba saapdudhu?
+        - Unmaiyaa sollu, edhu romba bharam?
+  ml:
+    label: Malayalam / Manglish
+    speech_locale: ml-IN
+    phrases:
+      formal:
+        acknowledge:
+        - Enikku manassilaakunnu.
+        - Paranjathinu nandi.
+        reassure:
+        - Onnonnayi nokkaam.
+        - Ithu sheriyaakum.
+        invite:
+        - Ippol ethaanu kooduthal buddhimuttu?
+        - Evide ninnu thudangam?
+        - Innu ethaanu ettavum bharam?
+      friendly:
+        acknowledge:
+        - Athe, njan kelkkunnund.
+        - Manassilaakunnu da.
+        reassure:
+        - Sammayedukkoo, thirakku illa.
+        - Ingane thonnunnathu swabhavikam.
+        invite:
+        - Ethaanu ippo ettavum bharam?
+        - Manassil ethaanu kooduthal kathunnu?
+        - Ee karyathil ethaanu ettavum prayasam?
+      home:
+        acknowledge:
+        - Ayyo, njan ivide undallo.
+        - Vaa, nannayi parayu.
+        reassure:
+        - Tension venda, njan undu.
+        - Pathiye ellam sheriyakum.
+        invite:
+        - Oru karyam parayu, manassil entha?
+        - Parayu da, ethaanu kooduthal thinnunnu?
+        - Sathyam parayu, ethaanu ettavum bharam?
+  mr:
+    label: Marathi / Minglish
+    speech_locale: mr-IN
+    phrases:
+      formal:
+        acknowledge:
+        - Mala samajtay.
+        - Sangitlyabaddal dhanyavaad.
+        reassure:
+        - Ek ek karun baghuya.
+        - He nit hoil.
+        invite:
+        - Atta kashacha sarvat jast tras hotoy?
+        - Kuthun suruvat karayachi?
+        - Aaj kay sarvat jad vatatay?
+      friendly:
+        acknowledge:
+        - Ho, mi aikto aahe.
+        - Samajtay re.
+        reassure:
+        - Shantpane ghe, gadbad nahi.
+        - Asa vatna agdi sahajik aahe.
+        invite:
+        - Kay sarvat jad vatatay atta?
+        - Manat kay sarvat jast firtay?
+        - Konta bhag sarvat kathin vatato?
+      home:
+        acknowledge:
+        - Are, mi aahe na.
+        - Ye, nit sang.
+        reassure:
+        - Tension nako gheu, mi aahe.
+        - Hallu hallu sagla nit hoil.
+        invite:
+        - Ek sang, manat kay aahe?
+        - Sang na, kay sarvat jast khatay?
+        - Khare sang, kay sarvat jad?

@@ -6,6 +6,8 @@ with the authors' agreement:
 
 - Calming sound recipes (rain, ocean, singing bowl) in frontend/src/lib/audioEngine.ts follow
   web/src/services/audioAmbiance.js and meditationEngine.js.
+- The reply registers and their 147 phrases (backend/app/data/registers.yaml,
+  backend/app/services/reply/register.py) come from web/src/services/vernacular.js.
 
 Third-party components and data keep their own licences; see README.md "Licences and attributions"
 and ml/DATA.md.
