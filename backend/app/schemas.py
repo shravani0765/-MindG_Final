@@ -118,6 +118,7 @@ class SettingsPatch(BaseModel):
     face_enabled: bool | None = None
     sound_autoplay: bool | None = None
     sound_mix: SoundMixIn | None = None  # explicit null clears the saved mix
+    exercise_sound_cues: bool | None = None
     retention_days: Literal[30, 90] | None = None  # explicit null = keep until deleted
     display_name: str | None = Field(default=None, max_length=80)
 

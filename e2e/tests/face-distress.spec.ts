@@ -40,7 +40,7 @@ test("Home check-in: a removed face reading is not sent", async ({ page }) => {
   await expect(page.getByTestId("reading-face")).toHaveCount(0);
   await page.getByTestId("home-checkin-input").fill("Just a normal day");
   await page.getByTestId("home-checkin-send").click();
-  await expect(page).toHaveURL(/\/chat$/);
+  await expect(page.getByTestId("home-reply")).toBeVisible(); // a normal reply stays on Home
   const msgs = (await (await page.request.get("/api/chat/history")).json()).messages;
   expect(msgs.find((m: { role: string }) => m.role === "user").modalities).toBeNull();
 });

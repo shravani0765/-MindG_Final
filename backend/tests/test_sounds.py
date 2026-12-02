@@ -118,3 +118,8 @@ def test_a_saved_mix_is_validated_and_follows_the_account(anon):
 ])
 def test_a_bad_mix_is_refused(anon, bad):
     assert anon.patch("/api/me/settings", json={"sound_mix": bad}).status_code == 422
+
+
+def test_exercise_sound_cues_off_by_default_and_remembered(anon):
+    assert anon.get("/api/me").json()["settings"]["exercise_sound_cues"] is False
+    assert anon.patch("/api/me/settings", json={"exercise_sound_cues": True}).json()["settings"]["exercise_sound_cues"] is True

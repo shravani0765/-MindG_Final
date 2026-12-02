@@ -58,6 +58,7 @@ were added after user testing as optional, off-by-default inputs (§4.6).
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G13 | Roadmap: a more useful Home, and sound in the exercises | Home answers in place (crisis still goes to Chat), one-tap moods, quick calm; optional chimes and backgrounds in breathing, grounding and readings | §7.1 |
 | G12 | Roadmap from user testing: calming sounds matched to the detected mood, playable anywhere | One optional sound per normal reply, synthesised in the browser, played on a tap (autoplay is opt-in), a mini-player on every page, a Library sounds tab with a mixer, silent during crisis and check turns, no health claims | §7.1 |
 | G11 | User testing asked for multimodal input ("voice and face identify") | Optional voice check-ins (speech to text on the server; tone of voice measured and not shipped) and face check-ins (expression read in the browser, raise-only; measured below the bar on fresh actors, so off by default behind `MINDGUARD_FACE_CHECKINS`). Off by default, separate consent each, device opened only on a tap, nothing recorded is stored, words keep at least 70% of the weight, crisis detection stays text-only | §4.6 |
 
@@ -401,6 +402,16 @@ by the bar's height (`--player-h`). Library → Sounds lists every preset (filte
 tones, Sleep) and a mixer for one background layer plus one tone with separate volumes; "Save as my
 mix" stores it on the account (`sound_mix`, validated against the catalogue). Crisis, check and
 support turns stop any sound, and while the crisis screen is open the engine refuses to start one.
+
+**Home and exercises (roadmap V3).** A Home check-in now answers in place (the reply, the emotion
+chip, the suggested sound and "Continue in chat"); crisis, check and support turns still go straight
+to Chat, where the crisis screen and check card live. Six one-tap mood buttons record today's mood
+through the existing manual check-in (no text, so nothing for the crisis detector to read) and offer
+the matching sound. A quick-calm strip starts rain with a five-minute timer or a steady tone, or
+opens breathing and the sleep wind-down. In the exercises, optional soft chimes mark every breath in
+and out and each grounding step (`exercise_sound_cues`, remembered on the account), and breathing,
+the sleep story and the body scan can play a background sound that the exercise itself stops when
+it ends (slowly, after a reading) or when the page is left.
 
 ## 8. Privacy and data protection (DPDP Act 2023)
 
