@@ -115,6 +115,15 @@ def _clamp(value, minimum, maximum):
 
 def analyze(text):
     """(emotion, confidence, topic_flags), as _analyze_text_heuristics computes them."""
+    scores, topic_flags = analyze_scores(text)
+    ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+    emotion = ranked[0][0]
+    confidence = _clamp(0.58 + ((ranked[0][1] - ranked[1][1]) / 6), 0.58, 0.97)
+    return emotion, round(confidence, 2), topic_flags
+
+
+def analyze_scores(text):
+    """The raw per-emotion score vector behind analyze() (eq. 1-2), and the topic flags."""
     lowered = (text or "").strip().lower()
     scores = {emotion: 0.45 for emotion in EMOTION_SCORES.keys()}
     scores["neutral"] += 0.6
@@ -141,8 +150,24 @@ def analyze(text):
         scores["sad"] += 2.0
     if topic_flags["selfHarm"]:
         scores["stressed"] += 2.6
+    return scores, topic_flags
 
-    ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
-    emotion = ranked[0][0]
-    confidence = _clamp(0.58 + ((ranked[0][1] - ranked[1][1]) / 6), 0.58, 0.97)
-    return emotion, round(confidence, 2), topic_flags
+
+def facial_scores(signals):
+    """The score vector the team's backend gives a video check-in's facial measurements
+    (_analyze_facial_signals in their services.py, verbatim): the client's reported emotion is a
+    1.6 prior, then tension, fatigue and valence (0-100) each add to their emotions."""
+    tension = _clamp(signals.get("tension", 20.0), 0.0, 100.0)
+    fatigue = _clamp(signals.get("fatigue", 20.0), 0.0, 100.0)
+    valence = _clamp(signals.get("valence", 60.0), 0.0, 100.0)
+    reported = signals.get("emotion")
+    scores = {emotion: 0.0 for emotion in EMOTION_SCORES}
+    if reported:
+        scores[reported] += 1.6
+    scores["stressed"] += (tension / 100) * 2.4
+    scores["fatigued"] += (fatigue / 100) * 2.4
+    scores["happy"] += (valence / 100) * 1.8
+    scores["sad"] += ((100 - valence) / 100) * 1.6
+    scores["calm"] += ((100 - tension) / 100) * 1.2
+    scores["neutral"] += 0.7
+    return scores

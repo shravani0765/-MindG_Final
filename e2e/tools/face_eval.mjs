@@ -57,7 +57,7 @@ const result = await page.evaluate(
       const analyzer = new FaceEmotionAnalyzer();
       for (const name of names) {
         const r = analyzer.analyzeVideoFrame(await load(name));
-        out[name] = { emotion: r.emotion, confidence: r.confidence, lowSignal: r.lowSignal };
+        out[name] = { emotion: r.emotion, confidence: r.confidence, lowSignal: r.lowSignal, tension: r.tension, fatigue: r.fatigue, valence: r.valence };
       }
       return { backend: "canvas", out };
     }

@@ -113,7 +113,7 @@ def pending(name: str, what: str, script: str) -> list[str]:
     r = load(name)
     if r is None:
         return [f"*Not run yet: {what} (`{script}`).*", ""]
-    return r.get("_markdown", ["(results present; renderer pending)"]) + [""]
+    return r.get("markdown", ["(results present; renderer pending)"]) + [""]
 
 
 def main() -> None:
