@@ -3,14 +3,21 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
 import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { Disclaimer } from "../components/Disclaimer";
+import { EmotionChip } from "../components/EmotionChip";
+import { IntensityPicker } from "../components/IntensityPicker";
 import { Icon } from "../components/Icon";
+import { MoodSoundCard } from "../components/MoodSoundCard";
+import { SpeakButton } from "../components/SpeakButton";
 import { RecommendationCard } from "../components/RecommendationCard";
 import { RiskCard } from "../components/RiskCard";
 import { StreakCard } from "../components/StreakCard";
 import { timeOfDay } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
-import type { Recommendation, Risk, Streak, Transcription } from "../types";
+import { engine } from "../lib/audioEngine";
+import { loadCatalog, presetForMood, useCatalog } from "../lib/sound";
+import { capitalize } from "../lib/format";
+import { EMOTION_LABELS, type ChatTurn, type EmotionLabel, type Recommendation, type Risk, type Streak, type Transcription } from "../types";
 
 const MAX = 2000;
 
@@ -23,6 +30,11 @@ export function Home() {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turn, setTurn] = useState<ChatTurn | null>(null);
+  const [intensity, setIntensity] = useState<number | null>(null);
+  const [quickMood, setQuickMood] = useState<{ mood: EmotionLabel; key: number } | null>(null);
+  const [quickBusy, setQuickBusy] = useState(false);
+  const catalog = useCatalog();
   useDocumentTitle("Home");
 
   useEffect(() => {
@@ -48,13 +60,54 @@ export function Home() {
     if (!trimmed || tooLong || sending) return;
     setSending(true);
     setError(null);
+    if (me?.settings.sound_autoplay) engine.prime(); // inside the click, so Chat can start the sound
     try {
-      const turn = await api.chat(trimmed, extras.payload());
-      navigate("/chat", { state: { turn } });
+      const t = await api.chat(trimmed, extras.payload(), intensity);
+      // Crisis, check-in questions and support replies are handled in Chat, straight away.
+      if (t.crisis || t.reply.kind === "support") {
+        engine.stop(800);
+        navigate("/chat", { state: { turn: t } });
+        return;
+      }
+      setTurn(t);
+      setText("");
+      setIntensity(null);
+      extras.clear();
+      setRisk(t.risk);
+      if (t.recommendation) setRec(t.recommendation);
+      api.streak().then(setStreak).catch(() => undefined);
     } catch (err) {
       setError(errorText(err));
+    } finally {
       setSending(false);
     }
+  };
+
+  /** One tap: today's mood without writing anything (the manual check-in), plus a matching sound. */
+  const logMood = async (mood: EmotionLabel) => {
+    setQuickBusy(true);
+    setError(null);
+    try {
+      const r = await api.checkin({ mood });
+      setRisk(r.risk);
+      setQuickMood({ mood, key: Date.now() });
+      api.streak().then(setStreak).catch(() => undefined);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setQuickBusy(false);
+    }
+  };
+
+  const quickPreset = quickMood && catalog ? presetForMood(catalog, quickMood.mood, me?.settings.sound_moods) : undefined;
+  const playFor = (presetId: string, minutes?: number) => {
+    engine.prime(); // inside the tap
+    void loadCatalog()
+      .then(() => engine.play(presetId))
+      .then(() => {
+        if (minutes) engine.startTimer(minutes);
+      })
+      .catch(() => setError("Sounds couldn't load. Please try again."));
   };
 
   const name = me?.display_name ? `, ${me.display_name}` : "";
@@ -89,8 +142,9 @@ export function Home() {
               }}
               aria-describedby="home-checkin-count"
             />
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <ReadingChips readings={extras.readings} onRemove={extras.remove} />
+              <IntensityPicker value={intensity} onChange={setIntensity} />
             </div>
             <div className="mt-1 flex items-center justify-between gap-3">
               <span id="home-checkin-count" className={`text-sm tabular-nums ${tooLong ? "font-semibold text-ink" : "text-muted"}`}>
@@ -115,6 +169,80 @@ export function Home() {
           <div className="-mt-1 px-1">
             <Disclaimer compact />
           </div>
+
+          {turn && (
+            <section data-testid="home-reply" aria-label="MindGuard's reply" className="mg-card p-4 md:p-5">
+              <p className="text-sm text-muted">You said</p>
+              <p className="mt-0.5 whitespace-pre-wrap break-words">{turn.message.text}</p>
+              {turn.message.emotion && (
+                <div className="mt-2">
+                  <EmotionChip message={turn.message} />
+                </div>
+              )}
+              <p className="mt-3 whitespace-pre-wrap break-words border-l-2 border-line pl-3 text-[1.05rem]" data-testid="home-reply-text">
+                <span className="sr-only">MindGuard replied: </span>
+                {turn.reply.text}
+              </p>
+              <div className="mt-1">
+                <SpeakButton id={turn.reply.id} text={turn.reply.text} emotion={turn.message.emotion?.label} />
+              </div>
+              <button type="button" data-testid="home-continue-chat" className="btn-quiet btn-small mt-3" onClick={() => navigate("/chat")}>
+                Continue in chat
+                <Icon name="arrow" size={16} />
+              </button>
+            </section>
+          )}
+          {turn?.sound && <MoodSoundCard key={turn.reply.id} sound={turn.sound} autoplay={!!me?.settings.sound_autoplay} />}
+
+          <section data-testid="quick-moods" aria-labelledby="quick-moods-title" className="mg-card p-4 md:p-5">
+            <h2 id="quick-moods-title" className="font-serif text-xl font-semibold">
+              Or just tap how you feel
+            </h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {EMOTION_LABELS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  data-testid={`quick-mood-${m}`}
+                  disabled={quickBusy}
+                  aria-pressed={quickMood?.mood === m}
+                  onClick={() => void logMood(m)}
+                  className="min-h-[2.5rem] rounded-full border border-line px-4 text-sm font-semibold"
+                  style={{ background: `var(--mood-${m})`, color: "var(--mood-ink)" }}
+                >
+                  {capitalize(m)}
+                </button>
+              ))}
+            </div>
+            {quickMood && (
+              <p role="status" data-testid="quick-mood-status" className="mt-2 text-sm">
+                Logged as {capitalize(quickMood.mood)} for today. You can change it any time.
+              </p>
+            )}
+          </section>
+          {quickMood && quickPreset && (
+            <MoodSoundCard key={quickMood.key} sound={{ id: quickPreset.id, label: quickPreset.label }} autoplay={false} />
+          )}
+
+          <section data-testid="quick-calm" aria-labelledby="quick-calm-title">
+            <h2 id="quick-calm-title" className="mb-2 px-1 text-sm font-semibold text-muted">
+              Quick calm
+            </h2>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button type="button" data-testid="quick-calm-rain" className="mg-card p-3 text-left font-semibold" onClick={() => playFor("light-rain", 5)}>
+                Rain · 5 min
+              </button>
+              <button type="button" data-testid="quick-calm-121" className="mg-card p-3 text-left font-semibold" onClick={() => playFor("steady-121")}>
+                Steady 121 Hz
+              </button>
+              <Link to="/exercise/ex-breathing" data-testid="quick-calm-breathing" className="mg-card p-3 font-semibold">
+                4-6 breathing
+              </Link>
+              <Link to="/exercise/ex-sleep" data-testid="quick-calm-sleep" className="mg-card p-3 font-semibold">
+                Sleep wind-down
+              </Link>
+            </div>
+          </section>
 
           <section data-testid="today-suggestion" aria-labelledby="today-title" className="flex flex-col gap-2">
             <h2 id="today-title" className="sr-only">

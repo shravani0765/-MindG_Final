@@ -106,6 +106,7 @@ export function Journal() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-muted">{clockTime(user.created_at, tz)}</span>
                     {user.emotion && <EmotionChip message={user} />}
+                    {user.intensity ? <span className="text-sm text-muted">strength {user.intensity}/5</span> : null}
                     {user.crisis_level && user.crisis_level !== "none" && (
                       <span className="text-sm text-muted">Support resources were shown</span>
                     )}

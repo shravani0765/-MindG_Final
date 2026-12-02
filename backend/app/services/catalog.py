@@ -39,5 +39,13 @@ def load_content() -> list[dict]:
     return json.loads((DATA / "content.json").read_text(encoding="utf-8"))["items"]
 
 
+@lru_cache
+def load_soundscapes() -> dict:
+    """Layer catalogue, presets and the mood/signal → preset mapping (data/soundscapes.json)."""
+    data = json.loads((DATA / "soundscapes.json").read_text(encoding="utf-8"))
+    data.pop("_about", None)
+    return data
+
+
 def content_by_id(content_id: str) -> dict | None:
     return next((c for c in load_content() if c["id"] == content_id), None)

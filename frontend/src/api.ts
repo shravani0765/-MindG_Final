@@ -1,5 +1,6 @@
 // Typed client for the MindGuard API. Same-origin only: the session is an httpOnly cookie.
 import type {
+  BurnoutIndex,
   ChatModalities,
   ChatTurn,
   ContentItem,
@@ -10,6 +11,7 @@ import type {
   Meta,
   MoodDay,
   PrivacyNotice,
+  RegisterCatalogue,
   Recommendation,
   RecStatus,
   Resource,
@@ -18,6 +20,7 @@ import type {
   Streak,
   Transcription,
 } from "./types";
+import type { SoundCatalog } from "./lib/audioEngine";
 
 export class ApiError extends Error {
   constructor(
@@ -117,8 +120,11 @@ export const api = {
   updateSettings: (patch: Partial<Settings> & { display_name?: string }) =>
     request<Me>("/api/me/settings", { method: "PATCH", body: patch }),
 
-  chat: (text: string, modalities?: ChatModalities) =>
-    request<ChatTurn>("/api/chat", { method: "POST", body: modalities ? { text, modalities } : { text } }),
+  chat: (text: string, modalities?: ChatModalities, intensity?: number | null) =>
+    request<ChatTurn>("/api/chat", {
+      method: "POST",
+      body: { text, ...(modalities ? { modalities } : {}), ...(intensity ? { intensity } : {}) },
+    }),
   transcribe: (audio: Blob) => request<Transcription>("/api/voice/transcribe", { method: "POST", body: audio }),
   history: (from: string, to: string) =>
     request<{ messages: Message[] }>(`/api/chat/history?from=${from}&to=${to}`),
@@ -133,6 +139,7 @@ export const api = {
     request<{ day: MoodDay; risk: Risk }>("/api/mood/checkin", { method: "POST", body }),
   streak: () => request<Streak>("/api/mood/streak"),
   risk: () => request<Risk>("/api/risk"),
+  riskIndex: () => request<BurnoutIndex>("/api/risk/index"),
 
   latestRecommendation: () => request<{ recommendation: Recommendation | null }>("/api/recommendations/latest"),
   setRecStatus: (id: string, status: Exclude<RecStatus, "shown">) =>
@@ -142,6 +149,8 @@ export const api = {
     }),
 
   content: () => request<{ items: ContentItem[] }>("/api/content"),
+  sounds: () => request<SoundCatalog>("/api/sounds"),
+  registers: () => request<RegisterCatalogue>("/api/registers"),
   contentItem: (id: string) => request<ContentItem>(`/api/content/${encodeURIComponent(id)}`),
 
   resources: (country: string) =>

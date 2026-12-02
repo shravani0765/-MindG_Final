@@ -23,6 +23,8 @@ const PATHS: Record<string, string> = {
   mic: "M12 4.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V7A2.5 2.5 0 0 1 12 4.5ZM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3",
   camera: "M4.5 8h3l1.5-2h6l1.5 2h3v10.5h-15V8ZM12 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z",
   stop: "M7.5 7.5h9v9h-9z",
+  pause: "M8.5 6v12M15.5 6v12",
+  volume: "M5 9.5h3l4-3.5v12l-4-3.5H5zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11",
 };
 
 export function Icon({ name, size = 22, className = "" }: { name: keyof typeof PATHS | string; size?: number; className?: string }) {

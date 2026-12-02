@@ -58,6 +58,12 @@ were added after user testing as optional, off-by-default inputs (§4.6).
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G17 | Roadmap polish: iPhone video, sound settings in one place, how strong it feels | A QuickTime fallback for Library videos; Settings → Sounds gathers autoplay, exercise cues, default volume and sleep timer and a sound per mood; an optional 1-5 strength on check-ins that only picks a lighter or deeper sound, shown in the Journal, never used for risk | §7.1 |
+| G16 | The paper's comfort layer, burnout index and gentle streaks | Comfort mode with the amber Sanctuary theme and a device-only personal anchor; the paper's 0-100 index and trend beside the rule-based level; one missed day doesn't break a streak | §5.4, §5.5, §7.2 |
+| G15 | The paper's on-device neural speech | Kokoro-82M in the browser, every file served by MindGuard (no third-party request, tested), normal replies only, never safety messages | §3.4 |
+| G14 | The paper's Indian-language reply registers | Seven Latin-script registers × three warmth tiers on normal replies, re-checked by the guard; crisis, check and support text never changes (tested for every register and tier) | §3.3 |
+| G13 | Roadmap: a more useful Home, and sound in the exercises | Home answers in place (crisis still goes to Chat), one-tap moods, quick calm; optional chimes and backgrounds in breathing, grounding and readings | §7.1 |
+| G12 | Roadmap from user testing: calming sounds matched to the detected mood, playable anywhere | One optional sound per normal reply, synthesised in the browser, played on a tap (autoplay is opt-in), a mini-player on every page, a Library sounds tab with a mixer, silent during crisis and check turns, no health claims | §7.1 |
 | G11 | User testing asked for multimodal input ("voice and face identify") | Optional voice check-ins (speech to text on the server; tone of voice measured and not shipped) and face check-ins (expression read in the browser, raise-only; measured below the bar on fresh actors, so off by default behind `MINDGUARD_FACE_CHECKINS`). Off by default, separate consent each, device opened only on a tap, nothing recorded is stored, words keep at least 70% of the weight, crisis detection stays text-only | §4.6 |
 
 ## 3. Architecture
@@ -109,6 +115,54 @@ Vite proxies `/api` to the backend.
   **post-check**: no diagnosis terms, no "I understand exactly", at most one question,
   at most 70 words. If the check fails, the call times out (6 s) or errors, the built-in
   reply is used. When enabled, the LLM also runs as crisis layer 3.
+
+### 3.3 Reply registers (as built 2026-12-02, from the team's prototype)
+
+Replies can carry the user's own register: Indian English, Hinglish, Kanglish, Tenglish, Tanglish,
+Manglish or Minglish, in Latin script as people type them, at a warmth from 0 to 100 (formal 0-33,
+friendly 34-66, home comfort 67-100). The 147 phrases come from the team's prototype
+(`data/registers.yaml`, see `NOTICE`). `services/reply/register.py` puts one opener in front of the
+reply, rotated by the user's total number of check-ins, and, at the home tier, swaps a built-in
+reply's known closing question (matched exactly from its template id) for a rotated invite in that
+register, so the reply still asks exactly one question. Free-form replies (Claude) are never cut:
+they only get the opener. The result is checked by the reply guard again, and the original reply is
+used if it fails. Registers are skipped altogether when the person may be in distress (High risk, a
+hopelessness signal) or the reply points to help (helpline, counsellor, emergency), so casual warmth
+never softens those. Settings: `reply_language` (default "en", replies
+as written) and `warmth` (default 45).
+
+**Safety interlock.** The register is applied in `pipeline.py` only on the normal reply path; the
+crisis, check and support replies return before it, so they are always the fixed, reviewed English
+text. Tests check, for all seven registers at warmth 0, 50 and 100, that those replies are
+byte-identical and that the helplines stay Indian, and that every phrase obeys the reply rules
+(no diagnosis words; openers have no question; invites have exactly one). Native-speaker review of
+the Kannada, Telugu, Tamil, Malayalam and Marathi phrases is still to do.
+
+### 3.4 Spoken replies (as built 2026-12-02, from the team's prototype)
+
+Normal replies can be read aloud by Kokoro-82M (Apache-2.0) running in the browser through kokoro-js
+and onnxruntime-web (WebAssembly, 8-bit model, single-threaded because the app is not
+cross-origin-isolated), inside a Web Worker (`frontend/src/lib/tts.worker.ts`) so the page never
+freezes while a sentence is generated and Stop or a crisis reply takes effect at once (a test fails on
+any main-thread task over 500 ms; on the main thread a sentence blocked the page for about 7 s).
+Everything is served by MindGuard: the model and four English voices from `/models/tts` (`make
+models`; always mounted, so files fetched while the server runs are served, and a missing file is a
+404 rather than the app's page), the WebAssembly runtime from `/ort` (onnxruntime-web's JSEP build,
+copied by the Vite config), and kokoro-js's voice cache is filled from there, so no text or audio
+leaves the device. The CSP (`connect-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`) allows no
+other origin, the worker itself refuses any cross-origin fetch (which also covers the dev server,
+which sends no CSP), and an end-to-end test records every request and fails on any third-party one.
+Speech is offered only on a secure page with the Cache API, Web Audio, workers and WebAssembly; a
+failure shows "The voice couldn't start" on that reply and the next try starts a fresh worker.
+Leaving the page stops speech (its Stop button is on that page), and an interrupted audio context
+(iOS) ends it rather than leaving sounds ducked. Text is conditioned for speech and paced
+by emotion (`frontend/src/lib/prosody.ts`, ported from the team's `prosody.js` without its pitch shift,
+which changed playback speed), split into breath groups and scheduled gaplessly with short ramps.
+Calming sounds duck while it speaks. "Read aloud" appears only on normal replies; "Read replies
+aloud" (`speak_replies`, off by default) reads each new one, and `tts_voice` picks the voice. Crisis,
+check and support messages are never spoken automatically, and the crisis screen stops speech.
+kokoro-js 1.2.1 supports English voices only, so register phrases are read in Latin script by an
+English voice. The first use downloads about 90 MB once.
 
 ## 4. Emotion detection
 
@@ -265,6 +319,22 @@ sleep signal, strained. Day 4 "I don't feel like studying" → low_motivation, s
 So days 2-4 give High on day 4. **AC4** (stress rising 3 days) triggers the second
 High rule.
 
+### 5.4 Burnout index and trend (as built 2026-12-02, from the team's paper §7)
+
+Beside the rule-based level (§5.3, which stays the risk the app acts on), the Dashboard shows the
+paper's index: B = 100 · Σvᵢwᵢ / Σwᵢ over the newest 10 check-ins, wᵢ = 1/(1+0.38i) · max(cᵢ, 0.45) ·
+mᵢ (recency, confidence floored at 0.45, modality: text 1.0, a face/tone-fused message 1.15), banded
+High ≥ 70 / Moderate ≥ 45 / Low, with a dead-band trend (±0.08) against check-ins 10-19
+(`services/burnout_index.py`, `GET /api/risk/index`). Burden values are the paper's; "angry", which
+the paper doesn't have, is 0.70 by our choice. A test reproduces the paper's worked example (Table 1,
+B = 67) from its own values. It is labelled a strain trend, not a diagnosis.
+
+### 5.5 Streaks
+
+One missed day doesn't break a streak (the team's prototype, report §5.9): consecutive check-in days
+may be up to two days apart, and the current streak survives until two days after the last check-in.
+The streak counts days checked in, and the personal best is kept.
+
 ## 6. Crisis detection and response
 
 ### 6.1 Layers
@@ -370,6 +440,72 @@ Stressed or Anxious, risk is Medium or High, there was no crisis event in 72 h, 
 there is no hopelessness or isolation signal today. At High risk it comes after the
 counsellor card. After a clip, a breathing exercise is offered. A suggestion the
 user dismissed is not repeated within 24 h.
+
+### 7.1 Calming sounds (as built 2026-12-02, roadmap V1)
+
+Every normal reply also carries one optional sound (`sound` in the turn), chosen by mood: sad → warm
+rain + 121 Hz tone; angry → ocean + 174 Hz; anxious → brown noise + 432 Hz; stressed → light rain;
+happy → morning breeze + 528 Hz; normal → forest wind; a sleep signal picks heavy rain for sleep. It
+is separate from the one recommendation, so happy and normal still get no intervention card. Crisis,
+check and support turns carry no sound, and the crisis screen fades any playing sound to silence.
+
+The sounds are synthesised in the browser (`frontend/src/lib/audioEngine.ts`, Web Audio): noise
+shaped by filters and slow LFOs, sine tones and binaural pairs. There are no audio files and nothing
+leaves the device. Rain, ocean and the bowl follow the team's original prototype (see `NOTICE`).
+Every start, switch and stop fades; the engine has per-layer volume, a fading sleep timer and
+ducking for speech. The catalogue is `backend/app/data/soundscapes.json` (`GET /api/sounds`).
+
+Sounds play only on a tap, unless the user switches on "Play the suggested sound when I send a
+check-in" (`sound_autoplay`, off by default); the send click primes the audio context so browsers
+allow it. **No health claims:** nature sounds and soft noise have modest evidence for relaxation
+(Buxton et al. 2021, PNAS: g = −0.60 for stress), while claims for specific frequencies such as 528
+or 432 Hz rest on very small studies (528 Hz: n = 9). The tones and binaural beats are therefore
+labelled as plain tones, and a test keeps health-claim words out of the catalogue and the sound UI.
+
+**Mini-player and Library (roadmap V2).** While a sound plays or is paused, a bar above the phone nav
+(or at the bottom of the content column) shows its name with pause/resume, volume, a sleep timer
+(2/5/10/20 min, fading over the last 8 s) and stop, on every page; the engine is a single shared
+instance, so the sound survives navigation, and page padding, the chat composer and toasts move up
+by the bar's height (`--player-h`). Library → Sounds lists every preset (filters: Nature, Steady
+tones, Sleep) and a mixer for one background layer plus one tone with separate volumes; "Save as my
+mix" stores it on the account (`sound_mix`, validated against the catalogue). Crisis, check and
+support turns stop any sound, and while the crisis screen is open the engine refuses to start one.
+
+**Home and exercises (roadmap V3).** A Home check-in now answers in place (the reply, the emotion
+chip, the suggested sound and "Continue in chat"); crisis, check and support turns still go straight
+to Chat, where the crisis screen and check card live. Six one-tap mood buttons record today's mood
+through the existing manual check-in (no text, so nothing for the crisis detector to read) and offer
+the matching sound. A quick-calm strip starts rain with a five-minute timer or a steady tone, or
+opens breathing and the sleep wind-down. In the exercises, optional soft chimes mark every breath in
+and out and each grounding step (`exercise_sound_cues`, remembered on the account), and breathing,
+the sleep story and the body scan can play a background sound that the exercise itself stops when
+it ends (slowly, after a reading) or when the page is left.
+
+**Polish (roadmap V4).** Settings → Sounds gathers every sound setting: autoplay, exercise cues, a
+default volume (`sound_volume`, applied on every device the account signs in on), a default sleep
+timer (`sound_timer`: 0/2/5/10/20 min, started with a fresh sound and kept when switching; choosing
+"No timer" on the mini-player keeps it off until the sound is stopped; exercise backgrounds ignore it
+because the exercise decides when they end), and a sound per mood (`sound_moods`, validated against
+the six labels and the catalogue, changed one mood at a time so quick changes can't overwrite each
+other; a preset later removed from the catalogue is forgotten and the mood's default applies). Home and Chat check-ins take an
+optional "How strong?" from 1 to 5 (`ChatMessage.intensity`, a radio group: one tab stop, arrow keys). It only picks the sound for a heavy
+feeling (sad, angry, anxious, stressed): 1-2 gets the light forest ambience, 4-5 the brown noise
+grounding preset. The order is a sleep signal, then the user's own choice for that mood, then
+strength, then the mood's default. It is shown in the Journal and is not fed into risk or the
+burnout index, because a self-rated strength has not been validated here. Library videos carry
+Wikimedia's 360p QuickTime derivative (`url_mov`, found by `backend/scripts/add_video_fallbacks.py`)
+as a second source after the WebM, for iPhones and iPads that can't decode VP9; `media-src` already
+allows `upload.wikimedia.org`.
+
+### 7.2 Comfort mode and the Sanctuary theme (as built 2026-12-02, from the team's prototype)
+
+`comfort_mode` (off by default). After a sad, anxious or stressed normal check-in it starts that
+mood's calming sound, switches to the warm amber Sanctuary theme for a while (only when the user's
+own theme is the default, and without saving it), and shows the user's personal anchor ("If it helps,
+bring Amma to mind, and that time the beach trip in Gokarna"). A lighter check-in, "Back to my usual
+colours" or a crisis, check or support turn gives the user's own theme back. The anchor is kept only
+in the browser's localStorage: never sent to the server, not in the export. Sanctuary can also be
+chosen as the everyday theme.
 
 ## 8. Privacy and data protection (DPDP Act 2023)
 

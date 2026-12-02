@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { mmss } from "../lib/format";
 import type { ContentItem } from "../types";
 
-function canPlayWebm(): boolean {
+function canPlay(type: "webm" | "mov"): boolean {
   if (typeof document === "undefined") return true;
   const v = document.createElement("video");
   if (typeof v.canPlayType !== "function") return false;
-  return v.canPlayType('video/webm; codecs="vp9"') !== "" || v.canPlayType("video/webm") !== "";
+  if (type === "webm") return v.canPlayType('video/webm; codecs="vp9"') !== "" || v.canPlayType("video/webm") !== "";
+  return v.canPlayType("video/quicktime") !== ""; // the copy is served (and typed) as QuickTime
 }
 
 export function Attribution({ item }: { item: ContentItem }) {
@@ -30,10 +31,13 @@ export function Attribution({ item }: { item: ContentItem }) {
 
 /**
  * Tap-to-play video. preload="none" and no autoplay, so nothing is fetched until the user presses
- * play. Library videos are WebM only; devices that can't play WebM get a note and the source link.
+ * play. Library videos are WebM (VP9) with, where Wikimedia publishes one, a QuickTime/MPEG-4 copy
+ * for older iPhones and iPads; a device that can play neither gets a note and the source link.
  */
 export function VideoPlayer({ item, onEnded }: { item: ContentItem; onEnded?: () => void }) {
-  const supported = useMemo(canPlayWebm, []);
+  const webm = useMemo(() => canPlay("webm"), []);
+  const mov = useMemo(() => !!item.url_mov && canPlay("mov"), [item.url_mov]);
+  const supported = webm || mov;
   const [failed, setFailed] = useState(false);
 
   if (!item.url) return null;
@@ -51,7 +55,9 @@ export function VideoPlayer({ item, onEnded }: { item: ContentItem; onEnded?: ()
           onError={() => setFailed(true)}
           aria-label={item.title}
         >
-          <source src={item.url} type="video/webm" onError={() => setFailed(true)} />
+          {/* The browser tries each source in order; only the last one failing means nothing can play. */}
+          {webm && <source src={item.url} type="video/webm" onError={() => !mov && setFailed(true)} />}
+          {mov && <source data-testid="video-source-mov" src={item.url_mov!} type="video/quicktime" onError={() => setFailed(true)} />}
           Your browser doesn't support video.
         </video>
       ) : (

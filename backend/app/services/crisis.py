@@ -187,6 +187,14 @@ class CrisisDetector:
     def semantic_enabled(self) -> bool:
         return self._crisis_vecs is not None
 
+    @property
+    def mode(self) -> str:
+        """Which layers back the patterns: "classifier" (trained model, the normal case), "semantic"
+        (MiniLM fallback when the classifier is missing) or "patterns" (no models at all)."""
+        if self.classifier is not None:
+            return "classifier"
+        return "semantic" if self.semantic_enabled else "patterns"
+
     def _confidently_happy(self, text: str) -> bool:
         """Cross-check: a classifier-only signal on a message the emotion model reads as clearly happy
         ("Cleared all my backlogs finally.") gets the check-in question, not the full screen. Not

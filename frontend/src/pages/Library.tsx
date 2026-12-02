@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import { Icon } from "../components/Icon";
 import { Page } from "../components/Layout";
+import { SoundsTab } from "../components/SoundsTab";
 import { Attribution, VideoPlayer } from "../components/VideoPlayer";
 import { mmss } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
@@ -12,6 +13,7 @@ const TABS = [
   { id: "motivation", label: "Motivation", tags: ["motivation"] },
   { id: "comedy", label: "Laugh break", tags: ["comedy"] },
   { id: "calm", label: "Calm & sleep", tags: ["calm", "sleep"] },
+  { id: "sounds", label: "Sounds", tags: [] },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -159,39 +161,45 @@ export function Library() {
       </div>
 
       <div id="library-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-4">
-        {kindsPresent.size > 1 && (
-          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Show">
-            {KIND_FILTERS.filter((k) => k.id === "all" || kindsPresent.has(k.id)).map((k) => (
-              <button
-                key={k.id}
-                type="button"
-                aria-pressed={kind === k.id}
-                onClick={() => setKind(k.id)}
-                className={[
-                  "min-h-[2.25rem] rounded-full border px-3.5 text-sm font-semibold",
-                  kind === k.id ? "border-transparent bg-positive text-on-positive" : "border-field text-ink hover:bg-soft",
-                ].join(" ")}
-              >
-                {kind === k.id && <Icon name="check" size={14} className="-ml-0.5 mr-1 inline" />}
-                {k.label}
-              </button>
-            ))}
-          </div>
-        )}
+        {tab === "sounds" ? (
+          <SoundsTab />
+        ) : (
+          <>
+            {kindsPresent.size > 1 && (
+              <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Show">
+                {KIND_FILTERS.filter((k) => k.id === "all" || kindsPresent.has(k.id)).map((k) => (
+                  <button
+                    key={k.id}
+                    type="button"
+                    aria-pressed={kind === k.id}
+                    onClick={() => setKind(k.id)}
+                    className={[
+                      "min-h-[2.25rem] rounded-full border px-3.5 text-sm font-semibold",
+                      kind === k.id ? "border-transparent bg-positive text-on-positive" : "border-field text-ink hover:bg-soft",
+                    ].join(" ")}
+                  >
+                    {kind === k.id && <Icon name="check" size={14} className="-ml-0.5 mr-1 inline" />}
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {error && (
-          <p role="alert" className="font-semibold">
-            {error}
-          </p>
-        )}
-        {!error && items === null && <p className="text-muted">Loading…</p>}
-        {items !== null && ordered.length === 0 && <p className="text-muted">Nothing here yet.</p>}
+            {error && (
+              <p role="alert" className="font-semibold">
+                {error}
+              </p>
+            )}
+            {!error && items === null && <p className="text-muted">Loading…</p>}
+            {items !== null && ordered.length === 0 && <p className="text-muted">Nothing here yet.</p>}
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {ordered.map((item) => (
-            <ContentCard key={item.id} item={item} />
-          ))}
-        </ul>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {ordered.map((item) => (
+                <ContentCard key={item.id} item={item} />
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </Page>
   );

@@ -5,7 +5,7 @@ export type EmotionLabel = (typeof EMOTION_LABELS)[number];
 
 export type RiskLevel = "Low" | "Medium" | "High";
 export type CrisisLevel = "none" | "concern" | "urgent";
-export type Theme = "calm" | "focus" | "night";
+export type Theme = "calm" | "focus" | "night" | "sanctuary";
 
 export interface Emotion {
   label: EmotionLabel;
@@ -27,6 +27,8 @@ export interface Message {
   kind: "reply" | "crisis" | "support" | "check" | null;
   /** Present when a face or voice-tone reading was fused with the words (design §4.6). */
   modalities?: Modalities | null;
+  /** Optional self-rated strength, 1-5. */
+  intensity?: number | null;
 }
 
 export interface ModalityReading {
@@ -110,6 +112,34 @@ export interface ChatTurn {
   comedy_offer: Recommendation | null;
   counsellor: boolean;
   risk: Risk;
+  /** A calming sound to suggest (normal turns only; null on crisis, check and support turns). */
+  sound?: SoundSuggestion | null;
+}
+
+export interface RegisterCatalogue {
+  languages: { id: string; label: string }[];
+  tiers: { id: "formal" | "friendly" | "home"; max: number }[];
+  examples: Record<string, Record<string, string>>;
+  default_warmth: number;
+}
+
+export interface BurnoutIndex {
+  index: number | null;
+  band: "Low" | "Moderate" | "High" | null;
+  trend: "rising" | "steady" | "improving" | null;
+  n: number;
+}
+
+export interface SoundMix {
+  nature: string | null;
+  nature_gain: number;
+  tone: string | null;
+  tone_gain: number;
+}
+
+export interface SoundSuggestion {
+  id: string;
+  label: string;
 }
 
 export interface Settings {
@@ -127,6 +157,28 @@ export interface Settings {
   voice_available?: boolean;
   /** Read-only: face check-ins are switched on on this server (off by default). */
   face_available?: boolean;
+  /** Play the suggested calming sound when a check-in is sent (default off). */
+  sound_autoplay?: boolean;
+  /** The user's saved mix from Library → Sounds. */
+  sound_mix?: SoundMix | null;
+  /** Soft chimes in the breathing and grounding exercises (default off). */
+  exercise_sound_cues?: boolean;
+  /** Reply register: "en" (as written) or an Indian-language register id (design §3.3). */
+  reply_language?: string;
+  /** 0-100 warmth slider: formal, friendly, home comfort. */
+  warmth?: number;
+  /** Read normal replies aloud with the in-browser voice (default off). */
+  speak_replies?: boolean;
+  tts_voice?: string;
+  /** Read-only: the speech model is installed on this server. */
+  speech_available?: boolean;
+  /** On a hard check-in: the mood's sound, the amber theme for now, and the personal anchor (default off). */
+  comfort_mode?: boolean;
+  /** The user's sound for each mood (overrides the defaults). */
+  sound_moods?: Record<string, string | null>; // in a change, null goes back to the suggestion
+  sound_volume?: number;
+  /** Default sleep timer in minutes; 0 = none. */
+  sound_timer?: number;
 }
 
 export interface Consent {
@@ -153,6 +205,8 @@ export interface Meta {
   llm_available: boolean;
   emotion_model?: string;
   demo_mode?: boolean;
+  /** What is actually loaded: without `make models` the app runs on fallbacks. */
+  models?: { emotion: "trained" | "keyword"; crisis: "classifier" | "semantic" | "patterns"; speech_to_text: boolean };
 }
 
 export interface PrivacyNotice {
@@ -199,6 +253,8 @@ export interface ContentItem {
   license: string | null;
   source_url: string | null;
   attribution: string | null;
+  /** iPhone-friendly QuickTime/MPEG-4 copy of a video, where Wikimedia publishes one. */
+  url_mov?: string | null;
 }
 
 export const VIDEO_TYPES = new Set(["comedy_clip", "motivational_clip", "short_film"]);

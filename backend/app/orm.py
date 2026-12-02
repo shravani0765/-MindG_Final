@@ -38,6 +38,17 @@ class User(Base):
     retention_days: Mapped[int | None] = mapped_column(Integer)
     camera_permission: Mapped[bool] = mapped_column(Boolean, default=False)  # face check-ins on (design §4.6)
     mic_permission: Mapped[bool] = mapped_column(Boolean, default=False)  # voice check-ins on
+    sound_autoplay: Mapped[bool | None] = mapped_column(Boolean)  # play the suggested sound on send (default off)
+    sound_mix: Mapped[dict | None] = mapped_column(JSON)  # the user's saved mix: one nature layer + one tone
+    exercise_sound_cues: Mapped[bool | None] = mapped_column(Boolean)  # chimes in breathing/grounding (default off)
+    reply_language: Mapped[str | None] = mapped_column(String(8))  # register id from data/registers.yaml; None = plain English
+    warmth: Mapped[int | None] = mapped_column(Integer)  # 0-100 register slider; None = 45 (friendly)
+    speak_replies: Mapped[bool | None] = mapped_column(Boolean)  # read normal replies aloud (default off)
+    tts_voice: Mapped[str | None] = mapped_column(String(16))  # Kokoro voice id; None = af_heart
+    comfort_mode: Mapped[bool | None] = mapped_column(Boolean)  # sound + amber theme on hard check-ins (default off)
+    sound_moods: Mapped[dict | None] = mapped_column(JSON)  # the user's sound for each mood, overriding the defaults
+    sound_volume: Mapped[float | None] = mapped_column(Float)  # default volume 0-1 (None = 0.6)
+    sound_timer: Mapped[int | None] = mapped_column(Integer)  # default sleep timer in minutes (None/0 = none)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
@@ -81,6 +92,7 @@ class ChatMessage(Base):
     reply_kind: Mapped[str | None] = mapped_column(String(10))
     template_id: Mapped[str | None] = mapped_column(String(64))
     modalities: Mapped[dict | None] = mapped_column(JSON)  # face/voice breakdown when used (design §4.6)
+    intensity: Mapped[int | None] = mapped_column(Integer)  # optional self-rated strength 1-5 (roadmap V4)
 
 
 class MoodLog(Base):

@@ -11,7 +11,9 @@ from app.config import CONSENT_VERSION, DISCLAIMER, get_settings
 from app.db import get_db
 from app.orm import CrisisEvent, User
 from app.schemas import CrisisCheckIn
-from app.services.catalog import content_by_id, load_content, load_resources, supported_countries
+from app.services.catalog import content_by_id, load_content, load_resources, load_soundscapes, supported_countries
+from app.services import voice as voicesvc
+from app.services.crisis import get_crisis_detector
 from app.services.emotion import get_emotion_classifier
 
 router = APIRouter(prefix="/api", tags=["library"])
@@ -31,7 +33,32 @@ def meta():
         "llm_available": get_settings().llm_available,
         "emotion_model": get_emotion_classifier().name,
         "demo_mode": get_settings().mindguard_demo_mode,
+        "models": model_status(),
     }
+
+
+def model_status() -> dict:
+    """What is actually loaded. Without `make models` the app still runs, on fallbacks: the emotion
+    model on a keyword list and crisis detection on patterns (plus MiniLM if present)."""
+    return {
+        "emotion": "trained" if get_emotion_classifier().name.startswith("onnx:") else "keyword",
+        "crisis": get_crisis_detector().mode,
+        "speech_to_text": voicesvc.get_voice_service() is not None,
+    }
+
+
+@router.get("/registers")
+def reply_registers():
+    """Reply languages and warmth tiers for the Settings picker, with an example opener per tier."""
+    from app.services.reply.register import catalogue
+
+    return catalogue()
+
+
+@router.get("/sounds")
+def sounds():
+    """The calming-sound catalogue: layers, presets and the mood mapping. Synthesised in the browser."""
+    return load_soundscapes()
 
 
 @router.get("/content")

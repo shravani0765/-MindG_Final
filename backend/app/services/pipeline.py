@@ -2,9 +2,10 @@
 
 import asyncio
 import random
+import re
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -15,14 +16,16 @@ from app.services.catalog import load_content, load_resources, primary_helpline
 from app.services.crisis import CrisisResult, escalate, get_crisis_detector
 from app.services.emotion import fuse_signals, get_emotion_classifier
 from app.services.fusion import fuse_modalities
-from app.services.recommend import RecItem, recommend
+from app.services.recommend import RecItem, recommend, sound_for
 from app.services.reply import ReplyContext, claude, generate_reply, llm_enabled
-from app.services.reply.builtin import CHECK_REPLY, CRISIS_REPLY, support_reply
+from app.services.reply.builtin import CHECK_REPLY, CRISIS_REPLY, support_reply, template_question
+from app.services.reply.register import apply_register
 from app.services.risk import local_date
 from app.services.signals import detect_signals
 from app.services.stress import message_stress
 
 SUPPORT_MODE_HOURS = 12
+HELP_WORDS = re.compile(r"\b(helpline|crisis line|tele-?manas|14416|counsell?or|therapist|emergency|112|988)\b", re.I)
 COMEDY_BLOCK_HOURS = 72
 
 
@@ -43,6 +46,7 @@ def message_dict(m: ChatMessage) -> dict:
         "provider": m.reply_provider,
         "kind": m.reply_kind,
         "modalities": m.modalities if m.role == "user" else None,
+        "intensity": m.intensity if m.role == "user" else None,
     }
 
 
@@ -103,7 +107,7 @@ def _assistant(db: Session, user: User, text: str, now: datetime, day, provider:
     return m
 
 
-async def run_turn(db: Session, user: User, text: str, now: datetime, modalities=None) -> dict:
+async def run_turn(db: Session, user: User, text: str, now: datetime, modalities=None, intensity: int | None = None) -> dict:
     """`modalities` (schemas.ModalitiesIn) carries optional face / voice-tone readings. Each is used only
     if the user has that feature switched on; crisis detection never looks at them."""
     day = local_date(now, user.timezone)
@@ -145,7 +149,8 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
         if llm_level in ("concern", "urgent"):
             crisis = escalate(crisis, CrisisResult(level=llm_level, layer="llm", tier="screen"))
 
-    user_msg = ChatMessage(user_id=user.id, role="user", text_enc=encrypt(text), created_at=now, local_date=day)
+    user_msg = ChatMessage(user_id=user.id, role="user", text_enc=encrypt(text), created_at=now, local_date=day,
+                           intensity=intensity)
     db.add(user_msg)
 
     if crisis.tier == "screen":
@@ -162,6 +167,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
             "message": message_dict(user_msg), "reply": message_dict(reply),
             "crisis": crisis_payload(crisis.level, user.country),
             "recommendation": None, "comedy_offer": None, "counsellor": True, "risk": moodsvc.risk_dict(risk),
+            "sound": None,
         }
 
     user_msg.detected_emotion = emotion.label
@@ -187,6 +193,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
             "message": message_dict(user_msg), "reply": message_dict(reply),
             "crisis": crisis_payload(crisis.level, user.country, tier="check"),
             "recommendation": None, "comedy_offer": None, "counsellor": False, "risk": moodsvc.risk_dict(risk),
+            "sound": None,
         }
 
     if support_mode:
@@ -197,6 +204,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
         return {
             "message": message_dict(user_msg), "reply": message_dict(reply), "crisis": None,
             "recommendation": None, "comedy_offer": None, "counsellor": True, "risk": moodsvc.risk_dict(risk),
+            "sound": None,
         }
 
     plan = recommend(
@@ -214,11 +222,24 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
             text=text, emotion=emotion, signals=signals, risk_level=risk.level, history=history,
             llm_opt_in=use_llm, recent_template_ids=[m.template_id for m in prior if m.template_id][-3:],
         ))
-    reply = _assistant(db, user, out.text, now, day, out.provider, "reply", out.template_id)
+    # The user's register (language and warmth) is applied here, to normal replies only: the crisis,
+    # check and support paths above have already returned with their fixed text. It is also skipped
+    # when the person may be in distress (High risk, hopelessness) or the reply points to help, so
+    # casual warmth never softens that.
+    if risk.level == "High" or "hopelessness" in signals or HELP_WORDS.search(out.text):
+        text_out = out.text
+    else:
+        turn_index = db.scalar(
+            select(func.count()).select_from(ChatMessage).where(ChatMessage.user_id == user.id, ChatMessage.role == "user")
+        ) or 0
+        question = template_question(out.template_id) if out.provider == "builtin" else None
+        text_out = apply_register(out.text, user.reply_language, user.warmth, turn_index, question)
+    reply = _assistant(db, user, text_out, now, day, out.provider, "reply", out.template_id)
     db.commit()
     return {
         "message": message_dict(user_msg), "reply": message_dict(reply), "crisis": None,
         "recommendation": rec_dict(rec) if rec else None,
+        "sound": sound_for(emotion.label, signals, intensity, user.sound_moods),
         "comedy_offer": rec_dict(comedy) if comedy else None,
         "counsellor": plan.counsellor, "risk": moodsvc.risk_dict(risk),
     }

@@ -2,16 +2,21 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
 import { ConsentDialog, type Feature } from "../components/ConsentDialog";
+import { VOICES } from "../lib/tts";
+import { loadAnchor, saveAnchor } from "../lib/comfort";
+import { engine } from "../lib/audioEngine";
+import { useCatalog } from "../lib/sound";
 import { Icon } from "../components/Icon";
 import { Page } from "../components/Layout";
 import { useDocumentTitle } from "../lib/hooks";
 import { onboarding, useApp } from "../state";
-import type { PrivacyNotice, Settings as SettingsT, Theme } from "../types";
+import type { PrivacyNotice, RegisterCatalogue, Settings as SettingsT, Theme } from "../types";
 
 const THEMES: { id: Theme; label: string; note: string; swatch: [string, string] }[] = [
   { id: "calm", label: "Calm", note: "Sky blue and cream", swatch: ["#A8D8EA", "#FDF6EC"] },
   { id: "focus", label: "Focus", note: "Quiet, fewer colours", swatch: ["#F2F3F0", "#FDF6EC"] },
   { id: "night", label: "Night", note: "Dark blue and lavender", swatch: ["#1E2A44", "#C3B2E0"] },
+  { id: "sanctuary", label: "Sanctuary", note: "Warm amber, low light", swatch: ["#1A1410", "#E0A563"] },
 ];
 
 function Section({ title, children, id }: { title: string; children: ReactNode; id: string }) {
@@ -204,7 +209,7 @@ export function Settings() {
       {/* One status line, pinned above the bottom nav so it is seen wherever the change was made. */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-4 md:bottom-6 md:left-60"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h)+var(--player-h)+env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-4 md:bottom-[calc(var(--player-h)+1.5rem)] md:left-60"
       >
         {status && !error && (
           <p className="pointer-events-auto flex items-center gap-2 rounded-full bg-positive px-4 py-2 text-sm font-semibold text-on-positive shadow-md">
@@ -308,6 +313,46 @@ export function Settings() {
             <option value="30">After 30 days</option>
           </select>
         </Section>
+
+        <ReplyLanguage />
+
+        {s.speech_available && (
+          <Section title="Spoken replies" id="set-speech">
+            <Switch
+              testid="speak-replies-toggle"
+              label="Read replies aloud"
+              checked={!!s.speak_replies}
+              describedBy="speech-note"
+              stateText={s.speak_replies ? "On" : "Off"}
+              onChange={(on) => void save({ speak_replies: on }, on ? "Replies will be read aloud." : "Replies won't be read aloud.")}
+            />
+            <label htmlFor="tts-voice" className="label mt-3">
+              Voice
+            </label>
+            <select
+              id="tts-voice"
+              data-testid="tts-voice"
+              className="field max-w-xs"
+              value={s.tts_voice ?? "af_heart"}
+              onChange={(e) => void save({ tts_voice: e.target.value }, "Voice changed.")}
+            >
+              {VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+            <p id="speech-note" className="mt-2 text-sm text-muted">
+              The voice runs on your device; no text or audio is sent anywhere. The first time, it downloads about 90 MB
+              from MindGuard. Every normal reply also has a "Read aloud" button. Safety messages are never read out
+              automatically.
+            </p>
+          </Section>
+        )}
+
+        <ComfortSection />
+
+        <SoundsSection />
 
         <Section title="Voice and face" id="set-devices">
           <div className="space-y-4">
@@ -452,5 +497,382 @@ export function Settings() {
         </div>
       </div>
     </Page>
+  );
+}
+
+
+const TIER_LABEL: Record<string, string> = { formal: "Formal", friendly: "Friendly", home: "Home comfort" };
+
+/** Reply language and warmth (design §3.3). Crisis and safety messages are never changed by it. */
+function ReplyLanguage() {
+  const { me, setMe } = useApp();
+  const [cat, setCat] = useState<RegisterCatalogue | null>(null);
+  const [warmth, setWarmth] = useState(me?.settings.warmth ?? 45);
+  const [error, setError] = useState<string | null>(null);
+  // The slider saves itself 400 ms after it stops moving. A sequence number drops out-of-order
+  // responses, and the server's value is only copied in while there are no unsaved changes.
+  const dirty = useRef(false);
+  const seq = useRef(0);
+  const latest = useRef(warmth);
+  latest.current = warmth;
+  useEffect(() => {
+    api.registers().then(setCat).catch(() => undefined);
+  }, []);
+  useEffect(
+    () => () => {
+      if (dirty.current) void api.updateSettings({ warmth: latest.current }).then(setMe).catch(() => undefined);
+    },
+    [setMe],
+  );
+  useEffect(() => {
+    if (!dirty.current) setWarmth(me?.settings.warmth ?? 45);
+  }, [me?.settings.warmth]);
+  useEffect(() => {
+    if (!dirty.current) return;
+    const mine = ++seq.current;
+    const t = window.setTimeout(async () => {
+      try {
+        const updated = await api.updateSettings({ warmth });
+        if (mine === seq.current) {
+          dirty.current = false;
+          setMe(updated);
+        }
+      } catch (e) {
+        if (mine === seq.current) setError(errorText(e));
+      }
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [warmth, setMe]);
+  if (!me || !cat) return null;
+  const lang = me.settings.reply_language ?? "en";
+  const tier = cat.tiers.find((t) => warmth <= t.max)?.id ?? "friendly";
+  const example = lang !== "en" ? cat.examples[lang]?.[tier] : null;
+
+  const save = async (patch: Partial<SettingsT>) => {
+    setError(null);
+    try {
+      setMe(await api.updateSettings(patch));
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  return (
+    <Section title="Reply language" id="set-language">
+      <label htmlFor="reply-language" className="label">
+        How MindGuard talks to you
+      </label>
+      <select
+        id="reply-language"
+        data-testid="reply-language"
+        className="field max-w-xs"
+        value={lang}
+        onChange={(e) => void save({ reply_language: e.target.value })}
+      >
+        {cat.languages.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.label}
+          </option>
+        ))}
+      </select>
+      {lang !== "en" && (
+        <div className="mt-4 max-w-md">
+          <label htmlFor="warmth" className="label">
+            Warmth: <span data-testid="warmth-tier">{TIER_LABEL[tier]}</span>
+          </label>
+          <input
+            id="warmth"
+            data-testid="warmth"
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={warmth}
+            onChange={(e) => {
+              dirty.current = true;
+              setWarmth(Number(e.target.value));
+            }}
+            className="w-full accent-[var(--accent)]"
+          />
+          {example && (
+            <p className="mt-2 text-sm" data-testid="warmth-example">
+              Replies will open like: <em>"{example}"</em>
+            </p>
+          )}
+        </div>
+      )}
+      <p className="mt-2 text-sm text-muted">
+        Replies are written in English letters, the way people type Hinglish or Kanglish. Crisis and safety messages are
+        always shown exactly as written, in plain English.
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-semibold">
+          {error}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+
+/** Comfort mode (from the team's prototype) and the personal anchor, which stays on this device. */
+function ComfortSection() {
+  const { me, setMe } = useApp();
+  const initial = loadAnchor() ?? { person: "", memory: "" };
+  const [person, setPerson] = useState(initial.person);
+  const [memory, setMemory] = useState(initial.memory);
+  const [saved, setSaved] = useState("");
+  if (!me) return null;
+  return (
+    <Section title="Comfort mode" id="set-comfort">
+      <Switch
+        testid="comfort-toggle"
+        label="When a check-in sounds hard, soften things"
+        checked={!!me.settings.comfort_mode}
+        describedBy="comfort-note"
+        stateText={me.settings.comfort_mode ? "On" : "Off"}
+        onChange={(on) => void api.updateSettings({ comfort_mode: on }).then(setMe).catch(() => undefined)}
+      />
+      <p id="comfort-note" className="mt-1 text-sm text-muted">
+        After a sad, anxious or stressed check-in: the matching calming sound, warm amber colours for a while (only if
+        you're on the default theme), and your anchor below. Never during a crisis screen.
+      </p>
+      <div className="mt-3 grid max-w-xl gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="anchor-person" className="label">
+            Someone who makes you feel safe
+          </label>
+          <input id="anchor-person" data-testid="anchor-person" className="field" value={person} maxLength={60}
+            onChange={(e) => setPerson(e.target.value)} placeholder="e.g. Amma" />
+        </div>
+        <div>
+          <label htmlFor="anchor-memory" className="label">
+            A good memory with them
+          </label>
+          <input id="anchor-memory" data-testid="anchor-memory" className="field" value={memory} maxLength={120}
+            onChange={(e) => setMemory(e.target.value)} placeholder="e.g. the beach trip in Gokarna" />
+        </div>
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <button
+          type="button"
+          data-testid="anchor-save"
+          className="btn-quiet btn-small"
+          onClick={() => {
+            saveAnchor({ person, memory });
+            setSaved("Saved on this device.");
+          }}
+        >
+          Save anchor
+        </button>
+        <span role="status" className="text-sm text-muted">
+          {saved}
+        </span>
+      </div>
+      <p className="mt-2 text-sm text-muted">
+        Your anchor is kept only in this browser. It is never sent to MindGuard and isn't in your data download.
+      </p>
+    </Section>
+  );
+}
+
+const MOODS = ["sad", "angry", "anxious", "stressed", "happy", "normal"] as const;
+const MOOD_LABEL: Record<(typeof MOODS)[number], string> = {
+  sad: "Sad",
+  angry: "Angry",
+  anxious: "Anxious",
+  stressed: "Stressed",
+  happy: "Happy",
+  normal: "Okay",
+};
+const TIMERS = [0, 2, 5, 10, 20] as const;
+
+/** Every sound setting in one place: autoplay, exercise cues, default volume and timer, and a sound per mood. */
+function SoundsSection() {
+  const { me, setMe } = useApp();
+  const catalog = useCatalog();
+  const [volume, setVolume] = useState(me?.settings.sound_volume ?? 0.6);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState("");
+  // Same pattern as the warmth slider: save 400 ms after the slider stops, ignore stale replies.
+  const dirty = useRef(false);
+  const seq = useRef(0);
+  const latest = useRef(volume);
+  latest.current = volume;
+  // Per-mood choices show at once and are saved one after another, in order.
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    if (!dirty.current) setVolume(me?.settings.sound_volume ?? 0.6);
+  }, [me?.settings.sound_volume]);
+  // Leaving Settings straight after moving the slider still saves it.
+  useEffect(
+    () => () => {
+      if (dirty.current) void api.updateSettings({ sound_volume: latest.current }).then(setMe).catch(() => undefined);
+    },
+    [setMe],
+  );
+  useEffect(() => {
+    if (!dirty.current) return;
+    const mine = ++seq.current;
+    const t = window.setTimeout(async () => {
+      try {
+        const updated = await api.updateSettings({ sound_volume: volume });
+        if (mine === seq.current) {
+          dirty.current = false;
+          setMe(updated);
+        }
+      } catch (e) {
+        if (mine === seq.current) setError(errorText(e));
+      }
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [volume, setMe]);
+  if (!me) return null;
+  const s = me.settings;
+  const moods = s.sound_moods ?? {};
+
+  const save = async (patch: Partial<SettingsT>, msg = "Saved.") => {
+    setError(null);
+    setSaved("");
+    try {
+      setMe(await api.updateSettings(patch));
+      setSaved(msg);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  const setMood = (mood: string, presetId: string) => {
+    setChosen((c) => ({ ...c, [mood]: presetId }));
+    setError(null);
+    setSaved("");
+    const value = !presetId || presetId === catalog?.moods[mood] ? null : presetId;
+    saving.current = saving.current.then(async () => {
+      try {
+        setMe(await api.updateSettings({ sound_moods: { [mood]: value } }));
+        setSaved("Saved.");
+      } catch (e) {
+        setError(errorText(e));
+      } finally {
+        setChosen((c) => {
+          if (c[mood] !== presetId) return c; // changed again since: that save will settle it
+          const { [mood]: _done, ...rest } = c;
+          return rest;
+        });
+      }
+    });
+  };
+
+  return (
+    <Section title="Sounds" id="set-sounds">
+      <Switch
+        testid="sound-autoplay-toggle"
+        label="Play the suggested sound when I send a check-in"
+        checked={!!s.sound_autoplay}
+        describedBy="sound-note"
+        stateText={s.sound_autoplay ? "On" : "Off"}
+        onChange={(on) => void save({ sound_autoplay: on }, on ? "Suggested sounds will play by themselves." : "Suggested sounds wait for you to press Play.")}
+      />
+      <p id="sound-note" className="mt-1 text-sm text-muted">
+        Rain, waves, soft noise and steady tones, made on your device. Off means you press Play yourself. Sounds never
+        play during a crisis screen.
+      </p>
+      <div className="mt-3">
+        <Switch
+          testid="exercise-cues-toggle"
+          label="Soft chimes and background sound in exercises"
+          checked={!!s.exercise_sound_cues}
+          stateText={s.exercise_sound_cues ? "On" : "Off"}
+          onChange={(on) => void save({ exercise_sound_cues: on })}
+        />
+      </div>
+
+      <div className="mt-4 grid max-w-xl gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="sound-volume" className="label">
+            Volume: <span data-testid="sound-volume-value">{Math.round(volume * 100)}%</span>
+          </label>
+          <input
+            id="sound-volume"
+            data-testid="sound-volume"
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={volume}
+            aria-valuetext={`${Math.round(volume * 100)}%`}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              dirty.current = true;
+              setVolume(v);
+              engine.setMaster(v);
+            }}
+            className="w-full accent-[var(--accent)]"
+          />
+        </div>
+        <div>
+          <label htmlFor="sound-timer" className="label">
+            Stop sounds after
+          </label>
+          <select
+            id="sound-timer"
+            data-testid="sound-timer"
+            className="field"
+            value={s.sound_timer ?? 0}
+            onChange={(e) => void save({ sound_timer: Number(e.target.value) })}
+          >
+            {TIMERS.map((m) => (
+              <option key={m} value={m}>
+                {m === 0 ? "Don't stop by itself" : `${m} minutes`}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {catalog && (
+        <fieldset className="mt-4">
+          <legend className="label">The sound for each mood</legend>
+          <div className="grid max-w-xl gap-3 sm:grid-cols-2">
+            {MOODS.map((mood) => {
+              const def = catalog.presets.find((p) => p.id === catalog.moods[mood]);
+              return (
+                <div key={mood} className="flex items-center gap-2">
+                  <label htmlFor={`mood-sound-${mood}`} className="w-20 shrink-0 text-sm font-semibold">
+                    {MOOD_LABEL[mood]}
+                  </label>
+                  <select
+                    id={`mood-sound-${mood}`}
+                    data-testid={`mood-sound-${mood}`}
+                    className="field"
+                    value={chosen[mood] ?? moods[mood] ?? ""}
+                    onChange={(e) => setMood(mood, e.target.value)}
+                  >
+                    <option value="">{def ? `Suggested: ${def.label}` : "Suggested"}</option>
+                    {catalog.presets.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            Used when MindGuard suggests a sound after a check-in. How strong it feels (1-5) only picks between a lighter
+            and a deeper sound when you leave a mood on Suggested.
+          </p>
+        </fieldset>
+      )}
+      <p role="status" className="mt-2 min-h-5 text-sm text-muted">
+        {saved}
+      </p>
+      {error && (
+        <p role="alert" className="mt-1 text-sm font-semibold">
+          {error}
+        </p>
+      )}
+    </Section>
   );
 }

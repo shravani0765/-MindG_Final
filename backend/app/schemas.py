@@ -5,7 +5,7 @@ from datetime import date
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 from app.services.emotion import LABELS
 from app.services.fusion import FACE_LABELS, VOICE_LABELS
@@ -77,14 +77,86 @@ class LoginIn(BaseModel):
     recovery_code: str | None = None
 
 
+class SoundMixIn(BaseModel):
+    """A saved mix (Library → Sounds): one nature or noise layer and one tone, each with its own volume."""
+
+    model_config = ConfigDict(extra="forbid")
+    nature: str | None = None
+    nature_gain: float = Field(default=0.8, ge=0, le=1)
+    tone: str | None = None
+    tone_gain: float = Field(default=0.15, ge=0, le=1)
+
+    @field_validator("nature")
+    @classmethod
+    def _nature(cls, v):
+        return _layer_of_kind(v, ("nature", "noise"))
+
+    @field_validator("tone")
+    @classmethod
+    def _tone(cls, v):
+        return _layer_of_kind(v, ("tone", "binaural"))
+
+
+def _layer_of_kind(v: str | None, kinds: tuple[str, ...]) -> str | None:
+    if v is None:
+        return None
+    from app.services.catalog import load_soundscapes
+
+    layer = load_soundscapes()["layers"].get(v)
+    if layer is None or layer["kind"] not in kinds:
+        raise ValueError(f"unknown {' or '.join(kinds)} layer")
+    return v
+
+
 class SettingsPatch(BaseModel):
-    theme: Literal["calm", "focus", "night"] | None = None
+    theme: Literal["calm", "focus", "night", "sanctuary"] | None = None
     country: str | None = None
     timezone: str | None = None
     content_prefs: list[Literal["motivation", "comedy", "calm", "sleep"]] | None = None
     llm_opt_in: bool | None = None
     voice_enabled: bool | None = None
     face_enabled: bool | None = None
+    sound_autoplay: bool | None = None
+    sound_mix: SoundMixIn | None = None  # explicit null clears the saved mix
+    exercise_sound_cues: bool | None = None
+    reply_language: str | None = None
+    warmth: int | None = Field(default=None, ge=0, le=100)
+    speak_replies: bool | None = None
+    comfort_mode: bool | None = None
+    # Merged one mood at a time (a null value goes back to the suggestion); explicit null clears all.
+    sound_moods: dict[str, str | None] | None = None
+    sound_volume: float | None = Field(default=None, ge=0, le=1)
+
+    @field_validator("sound_volume", "warmth", mode="before")
+    @classmethod
+    def _no_bools(cls, v):
+        if isinstance(v, bool):  # JSON true would otherwise be stored as 1
+            raise ValueError("must be a number")
+        return v
+    sound_timer: Literal[0, 2, 5, 10, 20] | None = None
+
+    @field_validator("sound_moods")
+    @classmethod
+    def _sound_moods(cls, v: dict[str, str | None] | None) -> dict[str, str | None] | None:
+        if v is None:
+            return None
+        from app.services.catalog import load_soundscapes
+
+        presets = {p["id"] for p in load_soundscapes()["presets"]}
+        bad = [k for k, p in v.items() if k not in LABELS or (p is not None and p not in presets)]
+        if bad:
+            raise ValueError(f"unknown mood or sound: {', '.join(bad)}")
+        return v
+    tts_voice: Literal["af_heart", "af_bella", "bf_emma", "am_michael"] | None = None
+
+    @field_validator("reply_language")
+    @classmethod
+    def _lang(cls, v: str | None) -> str | None:
+        from app.services.reply.register import language_ids
+
+        if v is not None and v not in language_ids():
+            raise ValueError("unknown reply language")
+        return v
     retention_days: Literal[30, 90] | None = None  # explicit null = keep until deleted
     display_name: str | None = Field(default=None, max_length=80)
 
@@ -132,6 +204,7 @@ class ModalitiesIn(BaseModel):
 class ChatIn(BaseModel):
     text: str
     modalities: ModalitiesIn | None = None
+    intensity: StrictInt | None = Field(default=None, ge=1, le=5)  # optional "how strong is it", 1-5
 
     @field_validator("text")
     @classmethod

@@ -88,6 +88,34 @@
   --shadow: none;
 }
 
+/* Sanctuary: warm amber for hard moments (the team's prototype palette). Comfort mode switches to it
+   for a while; it can also be chosen as the everyday theme. */
+:root[data-theme="sanctuary"] {
+  color-scheme: dark;
+  --bg-shell: #1a1410;
+  --bg-card: #2a2019;
+  --bg-inset: #1f1813;
+  --bg-soft: #3a2c22;
+  --bg-nav: #15100c;
+  --ink: #f4e6d6;
+  --ink-muted: #d6c2ad;
+  --line: #4a3a2e;
+  --line-strong: #a88e74;
+  --accent: #e0a563;
+  --on-accent: #1a1410;
+  --positive: #c8b88a;
+  --on-positive: #1a1410;
+  --highlight: #ffd9b3;
+  --on-highlight: #1a1410;
+  --lavender: #d9b38c;
+  --crisis: #c62828;
+  --on-crisis: #ffffff;
+  --ring: #e0a563;
+  --chart-line: #e0a563;
+  --chart-grid: #4a3a2e;
+  --shadow: none;
+}
+
 /* Mood tints: the label inside the tile is the identity; the tint only supports it. */
 :root {
   --mood-ink: #1c3341;
@@ -101,6 +129,8 @@
   --top-h: 3.25rem;
   --nav-h: 4rem;
   --nav-h-mobile: 4rem;
+  /* Height of the sound mini-player while it is showing (set by MiniPlayer), else 0. */
+  --player-h: 0px;
 }
 @media (min-width: 768px) {
   :root {

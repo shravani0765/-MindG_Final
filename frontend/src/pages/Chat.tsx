@@ -3,6 +3,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
 import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { CrisisScreen } from "../components/CrisisScreen";
+import { MoodSoundCard } from "../components/MoodSoundCard";
+import { IntensityPicker } from "../components/IntensityPicker";
+import { SpeakButton } from "../components/SpeakButton";
+import { speaker } from "../lib/tts";
+import { anchorLine, COMFORT_EMOTIONS, engageComfort, loadAnchor, releaseComfort } from "../lib/comfort";
 import { Disclaimer } from "../components/Disclaimer";
 import { EmotionFeedback } from "../components/EmotionChip";
 import { Icon } from "../components/Icon";
@@ -11,7 +16,8 @@ import { todayIn } from "../lib/dates";
 import { clockTime } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
-import type { ChatTurn, CrisisPayload, Message, Recommendation, Transcription } from "../types";
+import { engine } from "../lib/audioEngine";
+import type { ChatTurn, CrisisPayload, Message, Recommendation, SoundSuggestion, Theme, Transcription } from "../types";
 
 const MAX = 2000;
 
@@ -33,11 +39,20 @@ export function Chat() {
   const [rec, setRec] = useState<Recommendation | null>(null);
   const [counsellor, setCounsellor] = useState(false);
   const [comedy, setComedy] = useState<Recommendation | null>(null);
+  const [sound, setSound] = useState<{ suggestion: SoundSuggestion; autoplay: boolean; turnId: string } | null>(null);
+  const autoplayRef = useRef(false);
+  autoplayRef.current = !!me?.settings.sound_autoplay;
+  const comfortRef = useRef<{ on: boolean; theme: Theme }>({ on: false, theme: "calm" });
+  comfortRef.current = { on: !!me?.settings.comfort_mode, theme: me?.settings.theme ?? "calm" };
+  const [comfort, setComfort] = useState<{ line: string | null } | null>(null);
+  const speakRef = useRef<{ on: boolean; voice?: string }>({ on: false });
+  speakRef.current = { on: !!me?.settings.speak_replies && !!me?.settings.speech_available, voice: me?.settings.tts_voice };
   const [crisis, setCrisis] = useState<CrisisPayload | null>(null);
   // Id of the assistant message that asked the check-in question, while it awaits an answer.
   const [checkFor, setCheckFor] = useState<string | null>(null);
   const [checkAnswered, setCheckAnswered] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [intensity, setIntensity] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,11 +60,38 @@ export function Chat() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   useDocumentTitle("Chat");
 
-  const applyTurn = useCallback((turn: ChatTurn) => {
+  /** `fresh`: the turn the user just sent (not one restored from history), so the sound may autoplay. */
+  const applyTurn = useCallback((turn: ChatTurn, fresh = false) => {
     setMessages((prev) => mergeMessages(prev, [turn.message, turn.reply]));
     setRec(turn.recommendation);
     setCounsellor(turn.counsellor && !turn.crisis);
     setComedy(turn.comedy_offer);
+    const safetyTurn = !!turn.crisis || turn.reply.kind === "support";
+    // A crisis, check or support turn silences any calming sound and speech (the crisis screen also
+    // blocks new ones). Only normal replies are ever read aloud.
+    if (safetyTurn) {
+      engine.stop(800);
+      speaker.stop();
+      releaseComfort(comfortRef.current.theme);
+      setComfort(null);
+    } else if (fresh && speakRef.current.on && turn.reply.kind === "reply") {
+      void speaker.speak(turn.reply.id, turn.reply.text, { emotion: turn.message.emotion?.label, voice: speakRef.current.voice });
+    }
+    // Comfort mode: a hard check-in brings the mood's sound, the amber theme for now and the anchor;
+    // a lighter one gives the usual colours back.
+    const label = turn.message.emotion?.label;
+    if (fresh && !safetyTurn && comfortRef.current.on && label) {
+      if (COMFORT_EMOTIONS.includes(label)) {
+        engageComfort(comfortRef.current.theme, autoplayRef.current ? null : turn.sound?.id);
+        setComfort({ line: anchorLine(loadAnchor()) });
+      } else {
+        releaseComfort(comfortRef.current.theme);
+        setComfort(null);
+      }
+    }
+    setSound(
+      turn.sound && !safetyTurn ? { suggestion: turn.sound, autoplay: fresh && autoplayRef.current, turnId: turn.reply.id } : null,
+    );
     if (turn.crisis?.tier === "check") {
       setCheckFor(turn.reply.id);
       setCheckAnswered(null);
@@ -74,7 +116,7 @@ export function Chat() {
   useEffect(() => {
     const handed = (location.state as { turn?: ChatTurn } | null)?.turn;
     if (handed) {
-      applyTurn(handed);
+      applyTurn(handed, true); // sent from Home a moment ago
       navigate(location.pathname, { replace: true, state: null });
     }
     const today = todayIn(tz);
@@ -126,11 +168,15 @@ export function Chat() {
     if (!trimmed || tooLong || inputDisabled) return;
     setSending(true);
     setError(null);
+    if (autoplayRef.current) engine.prime(); // inside the click, so the browser lets the sound start later
+    if (speakRef.current.on) speaker.prime();
+    if (comfortRef.current.on) engine.prime();
     try {
-      const turn = await api.chat(trimmed, extras.payload());
+      const turn = await api.chat(trimmed, extras.payload(), intensity);
       setText("");
+      setIntensity(null);
       extras.clear();
-      applyTurn(turn);
+      applyTurn(turn, true);
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -154,7 +200,7 @@ export function Chat() {
   return (
     <div
       className="mx-auto flex w-full max-w-content flex-col px-4 md:px-8"
-      style={{ height: "calc(100dvh - var(--top-h) - var(--nav-h) - env(safe-area-inset-bottom))" }}
+      style={{ height: "calc(100dvh - var(--top-h) - var(--nav-h) - var(--player-h) - env(safe-area-inset-bottom))" }}
     >
       <header className="flex items-baseline justify-between gap-3 pb-2 pt-1 md:pt-8">
         <h1 className="text-[1.6rem] font-semibold md:text-[2rem]">Chat</h1>
@@ -176,7 +222,7 @@ export function Chat() {
         )}
 
         <ol role="log" aria-live="polite" aria-label="Conversation" className="flex flex-col gap-4 py-2">
-          {messages.map((m) =>
+          {messages.map((m, i) =>
             m.role === "user" ? (
               <li key={m.id} data-testid="msg-user" className="flex flex-col items-end">
                 <p className="sr-only">You said:</p>
@@ -218,17 +264,41 @@ export function Chat() {
                     </p>
                   )}
                 </div>
-                {m.provider === "claude" && <span className="mt-1 text-xs text-muted">AI reply</span>}
+                <span className="mt-1 flex flex-wrap items-center gap-2">
+                  {m.kind === "reply" && (
+                    // Read at the pace of the feeling it answers, as when it is read aloud by itself.
+                    <SpeakButton id={m.id} text={m.text} emotion={messages[i - 1]?.role === "user" ? messages[i - 1]!.emotion?.label : null} />
+                  )}
+                  {m.provider === "claude" && <span className="text-xs text-muted">AI reply</span>}
+                </span>
               </li>
             ),
           )}
         </ol>
 
-        {!crisis && (rec || counsellor || comedy) && (
+        {!crisis && (rec || counsellor || comedy || sound || comfort) && (
           <div className="mt-2 flex flex-col gap-3">
             {rec && <RecommendationCard rec={rec} onDone={() => setRec(null)} />}
             {counsellor && <CounsellorCard />}
             {comedy && <ComedyOffer rec={comedy} onGone={() => setComedy(null)} />}
+            {sound && <MoodSoundCard key={sound.turnId} sound={sound.suggestion} autoplay={sound.autoplay} />}
+            {comfort && (
+              <section data-testid="comfort-card" aria-label="Comfort mode" className="mg-card p-4 md:p-5">
+                <p className="eyebrow">Comfort mode</p>
+                <p className="mt-1">{comfort.line ?? "Take this slowly. The softer colours and the sound are here for a while."}</p>
+                <button
+                  type="button"
+                  data-testid="comfort-release"
+                  className="btn-quiet btn-small mt-3"
+                  onClick={() => {
+                    releaseComfort(comfortRef.current.theme);
+                    setComfort(null);
+                  }}
+                >
+                  Back to my usual colours
+                </button>
+              </section>
+            )}
           </div>
         )}
       </div>
@@ -237,7 +307,12 @@ export function Chat() {
         <label htmlFor="chat-input" className="sr-only">
           Your message
         </label>
-        <ReadingChips readings={extras.readings} onRemove={extras.remove} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <ReadingChips readings={extras.readings} onRemove={extras.remove} />
+          <span className="ml-auto pb-1.5">
+            <IntensityPicker value={intensity} onChange={setIntensity} compact />
+          </span>
+        </div>
         <div className="flex items-end gap-2">
           <textarea
             id="chat-input"
@@ -295,6 +370,7 @@ export function Chat() {
             setCrisis(null);
             setRec(null);
             setComedy(null);
+            setSound(null);
           }}
         />
       )}
