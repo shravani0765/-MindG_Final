@@ -13,7 +13,7 @@ import { timeOfDay } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
 import { engine } from "../lib/audioEngine";
-import { useCatalog } from "../lib/sound";
+import { loadCatalog, useCatalog } from "../lib/sound";
 import { capitalize } from "../lib/format";
 import { EMOTION_LABELS, type ChatTurn, type EmotionLabel, type Recommendation, type Risk, type Streak, type Transcription } from "../types";
 
@@ -97,9 +97,13 @@ export function Home() {
 
   const quickPreset = quickMood && catalog ? catalog.presets.find((p) => p.id === catalog.moods[quickMood.mood]) : undefined;
   const playFor = (presetId: string, minutes?: number) => {
-    void engine.play(presetId).then(() => {
-      if (minutes) engine.startTimer(minutes);
-    });
+    engine.prime(); // inside the tap
+    void loadCatalog()
+      .then(() => engine.play(presetId))
+      .then(() => {
+        if (minutes) engine.startTimer(minutes);
+      })
+      .catch(() => setError("Sounds couldn't load. Please try again."));
   };
 
   const name = me?.display_name ? `, ${me.display_name}` : "";

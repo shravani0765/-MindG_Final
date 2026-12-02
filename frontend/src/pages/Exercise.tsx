@@ -66,10 +66,13 @@ function useExerciseSound() {
 
   const setCues = (on: boolean) => {
     setCuesState(on);
+    if (on) engine.prime(); // inside the tap, so iOS lets the chimes play later
     api.updateSettings({ exercise_sound_cues: on }).then(setMe).catch(() => undefined);
   };
   const startBackground = (id = background) => {
     if (!id) return;
+    const st = engine.state();
+    if (st.presetId === id && st.playing) return; // already going: don't restart it
     startedHere.current = true;
     engine.prime(); // inside the click
     void loadCatalog()
@@ -192,6 +195,7 @@ function Breathing({ total, onComplete }: { total: number; onComplete: () => voi
             type="button"
             className="btn-primary"
             onClick={() => {
+              if (sound.cues || sound.background) engine.prime(); // inside the tap (iOS)
               if (sound.background) sound.startBackground();
               timer.start();
             }}

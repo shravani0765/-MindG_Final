@@ -36,6 +36,23 @@ test("a crisis check-in from Home still opens the crisis screen straight away", 
   await expect(page.getByTestId("home-reply")).toHaveCount(0);
 });
 
+test("a check-in question from Home goes to Chat's check card", async ({ page }) => {
+  await signUpAnonymous(page);
+  await page.route("**/api/chat", async (route) => {
+    const res = await route.fetch();
+    const turn = await res.json();
+    turn.reply.kind = "check";
+    turn.crisis = { level: "concern", tier: "check", country: "IN", resources: [] };
+    turn.sound = null;
+    await route.fulfill({ response: res, json: turn });
+  });
+  await page.getByTestId("home-checkin-input").fill("sometimes I just want to vanish");
+  await page.getByTestId("home-checkin-send").click();
+  await expect(page).toHaveURL(/\/chat$/);
+  await expect(page.getByTestId("check-card")).toBeVisible();
+  await expect(page.getByTestId("home-reply")).toHaveCount(0);
+});
+
 test("one tap logs today's mood and offers a matching sound", async ({ page }) => {
   await signUpAnonymous(page);
   await page.getByTestId("quick-mood-sad").click();
@@ -84,6 +101,9 @@ test("sleep story: night rain in the background fades when you finish", async ({
   await page.goto("/exercise/story-night-train");
   await page.getByTestId("exercise-background").selectOption("sleep-rain");
   await expect.poll(async () => (await audio(page)).playing).toBe(true);
+  await expect.poll(async () => (await audio(page)).level, { timeout: 5000 }).toBeGreaterThan(0.001);
   await page.getByRole("button", { name: "I'm done" }).click();
-  await expect.poll(async () => (await audio(page)).playing, { timeout: 12_000 }).toBe(false);
+  await page.waitForTimeout(1500);
+  expect((await audio(page)).level).toBeGreaterThan(0.0003); // still fading, not cut off
+  await expect.poll(async () => (await audio(page)).level, { timeout: 12_000 }).toBeLessThan(0.0005);
 });
