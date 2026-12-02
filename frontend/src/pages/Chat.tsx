@@ -4,6 +4,8 @@ import { api, errorText } from "../api";
 import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { CrisisScreen } from "../components/CrisisScreen";
 import { MoodSoundCard } from "../components/MoodSoundCard";
+import { SpeakButton } from "../components/SpeakButton";
+import { speaker } from "../lib/tts";
 import { Disclaimer } from "../components/Disclaimer";
 import { EmotionFeedback } from "../components/EmotionChip";
 import { Icon } from "../components/Icon";
@@ -38,6 +40,8 @@ export function Chat() {
   const [sound, setSound] = useState<{ suggestion: SoundSuggestion; autoplay: boolean; turnId: string } | null>(null);
   const autoplayRef = useRef(false);
   autoplayRef.current = !!me?.settings.sound_autoplay;
+  const speakRef = useRef<{ on: boolean; voice?: string }>({ on: false });
+  speakRef.current = { on: !!me?.settings.speak_replies && !!me?.settings.speech_available, voice: me?.settings.tts_voice };
   const [crisis, setCrisis] = useState<CrisisPayload | null>(null);
   // Id of the assistant message that asked the check-in question, while it awaits an answer.
   const [checkFor, setCheckFor] = useState<string | null>(null);
@@ -57,8 +61,14 @@ export function Chat() {
     setCounsellor(turn.counsellor && !turn.crisis);
     setComedy(turn.comedy_offer);
     const safetyTurn = !!turn.crisis || turn.reply.kind === "support";
-    // A crisis, check or support turn silences any calming sound (the crisis screen also blocks new ones).
-    if (safetyTurn) engine.stop(800);
+    // A crisis, check or support turn silences any calming sound and speech (the crisis screen also
+    // blocks new ones). Only normal replies are ever read aloud.
+    if (safetyTurn) {
+      engine.stop(800);
+      speaker.stop();
+    } else if (fresh && speakRef.current.on && turn.reply.kind === "reply") {
+      void speaker.speak(turn.reply.id, turn.reply.text, { emotion: turn.message.emotion?.label, voice: speakRef.current.voice });
+    }
     setSound(
       turn.sound && !safetyTurn ? { suggestion: turn.sound, autoplay: fresh && autoplayRef.current, turnId: turn.reply.id } : null,
     );
@@ -139,6 +149,7 @@ export function Chat() {
     setSending(true);
     setError(null);
     if (autoplayRef.current) engine.prime(); // inside the click, so the browser lets the sound start later
+    if (speakRef.current.on) speaker.prime();
     try {
       const turn = await api.chat(trimmed, extras.payload());
       setText("");
@@ -189,7 +200,7 @@ export function Chat() {
         )}
 
         <ol role="log" aria-live="polite" aria-label="Conversation" className="flex flex-col gap-4 py-2">
-          {messages.map((m) =>
+          {messages.map((m, i) =>
             m.role === "user" ? (
               <li key={m.id} data-testid="msg-user" className="flex flex-col items-end">
                 <p className="sr-only">You said:</p>
@@ -231,7 +242,13 @@ export function Chat() {
                     </p>
                   )}
                 </div>
-                {m.provider === "claude" && <span className="mt-1 text-xs text-muted">AI reply</span>}
+                <span className="mt-1 flex flex-wrap items-center gap-2">
+                  {m.kind === "reply" && (
+                    // Read at the pace of the feeling it answers, as when it is read aloud by itself.
+                    <SpeakButton id={m.id} text={m.text} emotion={messages[i - 1]?.role === "user" ? messages[i - 1]!.emotion?.label : null} />
+                  )}
+                  {m.provider === "claude" && <span className="text-xs text-muted">AI reply</span>}
+                </span>
               </li>
             ),
           )}

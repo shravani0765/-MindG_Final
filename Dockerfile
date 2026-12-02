@@ -6,6 +6,9 @@
 FROM node:24-slim AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
+# onnxruntime-node arrives through transformers.js (only the browser runtime is used); without this
+# its install script downloads CUDA binaries from GitHub on linux/x64, so offline builds would fail.
+ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build

@@ -26,10 +26,19 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()",
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; media-src 'self' https://upload.wikimedia.org; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; "
+        # 'wasm-unsafe-eval': the in-browser speech model (onnxruntime-web) compiles WebAssembly. Every
+        # file it needs is served from this origin (/ort, /models/tts); nothing is fetched elsewhere.
+        "style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self' data:; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     ),
 }
+
+
+class OptionalStaticFiles(StaticFiles):
+    """Static files from a directory that may not exist yet: until it does, every file is a 404."""
+
+    async def check_config(self) -> None:  # Starlette would raise (a 500) for a missing directory
+        return None
 
 
 def purge_expired(now: datetime | None = None) -> int:
@@ -118,6 +127,12 @@ def create_app() -> FastAPI:
     async def api_not_found(path: str):
         return JSONResponse({"detail": "Not found"}, status_code=404)
 
+    # Spoken replies: the Kokoro model and voices, served from here so the browser never needs a
+    # third-party fetch (frontend/src/lib/tts.worker.ts). Always mounted, so models fetched after
+    # start-up are served without a restart, and a missing file is a 404, never the app's index.html
+    # (which the browser would otherwise cache as the model's config).
+    app.mount("/models/tts", OptionalStaticFiles(directory=settings.models_dir / "tts", check_dir=False), name="tts")
+
     dist = settings.frontend_dist
     if (dist / "index.html").exists():
         if (dist / "assets").exists():
@@ -128,6 +143,9 @@ def create_app() -> FastAPI:
             candidate = (dist / path).resolve()
             if path and candidate.is_file() and dist.resolve() in candidate.parents:
                 return FileResponse(candidate)
+            if path.startswith(("models/", "ort/", "assets/")):
+                # A missing runtime or model file must fail as itself, not load the app's HTML.
+                return JSONResponse({"detail": "Not found"}, status_code=404)
             return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app

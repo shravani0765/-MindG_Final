@@ -6,6 +6,7 @@ import { Disclaimer } from "../components/Disclaimer";
 import { EmotionChip } from "../components/EmotionChip";
 import { Icon } from "../components/Icon";
 import { MoodSoundCard } from "../components/MoodSoundCard";
+import { SpeakButton } from "../components/SpeakButton";
 import { RecommendationCard } from "../components/RecommendationCard";
 import { RiskCard } from "../components/RiskCard";
 import { StreakCard } from "../components/StreakCard";
@@ -178,6 +179,9 @@ export function Home() {
                 <span className="sr-only">MindGuard replied: </span>
                 {turn.reply.text}
               </p>
+              <div className="mt-1">
+                <SpeakButton id={turn.reply.id} text={turn.reply.text} emotion={turn.message.emotion?.label} />
+              </div>
               <button type="button" data-testid="home-continue-chat" className="btn-quiet btn-small mt-3" onClick={() => navigate("/chat")}>
                 Continue in chat
                 <Icon name="arrow" size={16} />
