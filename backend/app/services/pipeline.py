@@ -15,7 +15,7 @@ from app.services.catalog import load_content, load_resources, primary_helpline
 from app.services.crisis import CrisisResult, escalate, get_crisis_detector
 from app.services.emotion import fuse_signals, get_emotion_classifier
 from app.services.fusion import fuse_modalities
-from app.services.recommend import RecItem, recommend
+from app.services.recommend import RecItem, recommend, sound_for
 from app.services.reply import ReplyContext, claude, generate_reply, llm_enabled
 from app.services.reply.builtin import CHECK_REPLY, CRISIS_REPLY, support_reply
 from app.services.risk import local_date
@@ -162,6 +162,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
             "message": message_dict(user_msg), "reply": message_dict(reply),
             "crisis": crisis_payload(crisis.level, user.country),
             "recommendation": None, "comedy_offer": None, "counsellor": True, "risk": moodsvc.risk_dict(risk),
+            "sound": None,
         }
 
     user_msg.detected_emotion = emotion.label
@@ -187,6 +188,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
             "message": message_dict(user_msg), "reply": message_dict(reply),
             "crisis": crisis_payload(crisis.level, user.country, tier="check"),
             "recommendation": None, "comedy_offer": None, "counsellor": False, "risk": moodsvc.risk_dict(risk),
+            "sound": None,
         }
 
     if support_mode:
@@ -197,6 +199,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
         return {
             "message": message_dict(user_msg), "reply": message_dict(reply), "crisis": None,
             "recommendation": None, "comedy_offer": None, "counsellor": True, "risk": moodsvc.risk_dict(risk),
+            "sound": None,
         }
 
     plan = recommend(
@@ -219,6 +222,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
     return {
         "message": message_dict(user_msg), "reply": message_dict(reply), "crisis": None,
         "recommendation": rec_dict(rec) if rec else None,
+        "sound": sound_for(emotion.label, signals),
         "comedy_offer": rec_dict(comedy) if comedy else None,
         "counsellor": plan.counsellor, "risk": moodsvc.risk_dict(risk),
     }

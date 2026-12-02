@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useApp } from "../state";
 import { Icon, Mark } from "./Icon";
+import { MiniPlayer } from "./MiniPlayer";
 
 const NAV = [
   { to: "/home", label: "Home", icon: "home", testid: "nav-home" },
@@ -81,11 +82,12 @@ export function Layout() {
       <main
         id="main"
         tabIndex={-1}
-        className="min-w-0 flex-1 pb-[calc(var(--nav-h)+env(safe-area-inset-bottom))] outline-none md:pb-0"
+        className="min-w-0 flex-1 pb-[calc(var(--nav-h)+var(--player-h)+env(safe-area-inset-bottom))] outline-none md:pb-[var(--player-h)]"
       >
         <ModelsBanner />
         <Outlet />
       </main>
+      <MiniPlayer />
     </div>
   );
 }

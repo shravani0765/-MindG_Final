@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { api } from "../api";
+import { engine } from "../lib/audioEngine";
 import type { CrisisPayload } from "../types";
 import { ResourceList } from "./ResourceList";
 
@@ -16,6 +17,13 @@ export function CrisisScreen({ crisis, onClose }: { crisis: CrisisPayload; onClo
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [closing, setClosing] = useState(false);
+
+  // Any calming sound fades out, and none can start while this screen is open: it and the people on
+  // it need full attention.
+  useEffect(() => {
+    engine.block();
+    return () => engine.unblock();
+  }, []);
 
   useEffect(() => {
     const root = document.getElementById("root");

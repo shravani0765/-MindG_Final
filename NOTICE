@@ -1,0 +1,11 @@
+MindGuard
+
+Parts of this project re-implement modules from the team's earlier prototype,
+shravani0765/MindGaurd_ (Shravani, Bibijan H Rajpal, Tejaswini N; B.N.M. Institute of Technology),
+with the authors' agreement:
+
+- Calming sound recipes (rain, ocean, singing bowl) in frontend/src/lib/audioEngine.ts follow
+  web/src/services/audioAmbiance.js and meditationEngine.js.
+
+Third-party components and data keep their own licences; see README.md "Licences and attributions"
+and ml/DATA.md.

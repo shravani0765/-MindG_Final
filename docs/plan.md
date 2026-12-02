@@ -49,7 +49,8 @@ Each line has its pinning test in the owning task (B3, B2, B4, B6, B5).
 {"id":"uuid","type":"breathing","title":"…","body":"…","content_id":"ex-breathing"|null,"status":"shown"}
 // POST /api/chat → 200   (reply.kind "check" = the direct check-in question; crisis.tier "check")
 {"message":Message,"reply":Message,"crisis":null|{"level":"urgent","tier":"screen"|"check","country":"IN","resources":[Resource]},
- "recommendation":Recommendation|null,"comedy_offer":Recommendation|null,"counsellor":bool,"risk":Risk}
+ "recommendation":Recommendation|null,"comedy_offer":Recommendation|null,"counsellor":bool,"risk":Risk,
+ "sound":{"id":str,"label":str}|null}   (sound: normal turns only, never crisis/check/support)
 // GET /api/me
 {"id","email":null,"display_name":null,"anonymous":true,"settings":{"theme":"calm","country":"IN","timezone":"Asia/Kolkata",
  "content_prefs":[],"llm_opt_in":false,"retention_days":null,"camera_permission":false,"mic_permission":false},

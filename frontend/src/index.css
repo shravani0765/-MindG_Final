@@ -101,6 +101,8 @@
   --top-h: 3.25rem;
   --nav-h: 4rem;
   --nav-h-mobile: 4rem;
+  /* Height of the sound mini-player while it is showing (set by MiniPlayer), else 0. */
+  --player-h: 0px;
 }
 @media (min-width: 768px) {
   :root {

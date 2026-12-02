@@ -77,6 +77,37 @@ class LoginIn(BaseModel):
     recovery_code: str | None = None
 
 
+class SoundMixIn(BaseModel):
+    """A saved mix (Library → Sounds): one nature or noise layer and one tone, each with its own volume."""
+
+    model_config = ConfigDict(extra="forbid")
+    nature: str | None = None
+    nature_gain: float = Field(default=0.8, ge=0, le=1)
+    tone: str | None = None
+    tone_gain: float = Field(default=0.15, ge=0, le=1)
+
+    @field_validator("nature")
+    @classmethod
+    def _nature(cls, v):
+        return _layer_of_kind(v, ("nature", "noise"))
+
+    @field_validator("tone")
+    @classmethod
+    def _tone(cls, v):
+        return _layer_of_kind(v, ("tone", "binaural"))
+
+
+def _layer_of_kind(v: str | None, kinds: tuple[str, ...]) -> str | None:
+    if v is None:
+        return None
+    from app.services.catalog import load_soundscapes
+
+    layer = load_soundscapes()["layers"].get(v)
+    if layer is None or layer["kind"] not in kinds:
+        raise ValueError(f"unknown {' or '.join(kinds)} layer")
+    return v
+
+
 class SettingsPatch(BaseModel):
     theme: Literal["calm", "focus", "night"] | None = None
     country: str | None = None
@@ -85,6 +116,8 @@ class SettingsPatch(BaseModel):
     llm_opt_in: bool | None = None
     voice_enabled: bool | None = None
     face_enabled: bool | None = None
+    sound_autoplay: bool | None = None
+    sound_mix: SoundMixIn | None = None  # explicit null clears the saved mix
     retention_days: Literal[30, 90] | None = None  # explicit null = keep until deleted
     display_name: str | None = Field(default=None, max_length=80)
 

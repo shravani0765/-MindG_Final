@@ -58,6 +58,7 @@ were added after user testing as optional, off-by-default inputs (§4.6).
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G12 | Roadmap from user testing: calming sounds matched to the detected mood, playable anywhere | One optional sound per normal reply, synthesised in the browser, played on a tap (autoplay is opt-in), a mini-player on every page, a Library sounds tab with a mixer, silent during crisis and check turns, no health claims | §7.1 |
 | G11 | User testing asked for multimodal input ("voice and face identify") | Optional voice check-ins (speech to text on the server; tone of voice measured and not shipped) and face check-ins (expression read in the browser, raise-only; measured below the bar on fresh actors, so off by default behind `MINDGUARD_FACE_CHECKINS`). Off by default, separate consent each, device opened only on a tap, nothing recorded is stored, words keep at least 70% of the weight, crisis detection stays text-only | §4.6 |
 
 ## 3. Architecture
@@ -370,6 +371,36 @@ Stressed or Anxious, risk is Medium or High, there was no crisis event in 72 h, 
 there is no hopelessness or isolation signal today. At High risk it comes after the
 counsellor card. After a clip, a breathing exercise is offered. A suggestion the
 user dismissed is not repeated within 24 h.
+
+### 7.1 Calming sounds (as built 2026-12-02, roadmap V1)
+
+Every normal reply also carries one optional sound (`sound` in the turn), chosen by mood: sad → warm
+rain + 121 Hz tone; angry → ocean + 174 Hz; anxious → brown noise + 432 Hz; stressed → light rain;
+happy → morning breeze + 528 Hz; normal → forest wind; a sleep signal picks heavy rain for sleep. It
+is separate from the one recommendation, so happy and normal still get no intervention card. Crisis,
+check and support turns carry no sound, and the crisis screen fades any playing sound to silence.
+
+The sounds are synthesised in the browser (`frontend/src/lib/audioEngine.ts`, Web Audio): noise
+shaped by filters and slow LFOs, sine tones and binaural pairs. There are no audio files and nothing
+leaves the device. Rain, ocean and the bowl follow the team's original prototype (see `NOTICE`).
+Every start, switch and stop fades; the engine has per-layer volume, a fading sleep timer and
+ducking for speech. The catalogue is `backend/app/data/soundscapes.json` (`GET /api/sounds`).
+
+Sounds play only on a tap, unless the user switches on "Play the suggested sound when I send a
+check-in" (`sound_autoplay`, off by default); the send click primes the audio context so browsers
+allow it. **No health claims:** nature sounds and soft noise have modest evidence for relaxation
+(Buxton et al. 2021, PNAS: g = −0.60 for stress), while claims for specific frequencies such as 528
+or 432 Hz rest on very small studies (528 Hz: n = 9). The tones and binaural beats are therefore
+labelled as plain tones, and a test keeps health-claim words out of the catalogue and the sound UI.
+
+**Mini-player and Library (roadmap V2).** While a sound plays or is paused, a bar above the phone nav
+(or at the bottom of the content column) shows its name with pause/resume, volume, a sleep timer
+(2/5/10/20 min, fading over the last 8 s) and stop, on every page; the engine is a single shared
+instance, so the sound survives navigation, and page padding, the chat composer and toasts move up
+by the bar's height (`--player-h`). Library → Sounds lists every preset (filters: Nature, Steady
+tones, Sleep) and a mixer for one background layer plus one tone with separate volumes; "Save as my
+mix" stores it on the account (`sound_mix`, validated against the catalogue). Crisis, check and
+support turns stop any sound, and while the crisis screen is open the engine refuses to start one.
 
 ## 8. Privacy and data protection (DPDP Act 2023)
 

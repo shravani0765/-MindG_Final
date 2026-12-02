@@ -10,6 +10,7 @@ import { StreakCard } from "../components/StreakCard";
 import { timeOfDay } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
+import { engine } from "../lib/audioEngine";
 import type { Recommendation, Risk, Streak, Transcription } from "../types";
 
 const MAX = 2000;
@@ -48,6 +49,7 @@ export function Home() {
     if (!trimmed || tooLong || sending) return;
     setSending(true);
     setError(null);
+    if (me?.settings.sound_autoplay) engine.prime(); // inside the click, so Chat can start the sound
     try {
       const turn = await api.chat(trimmed, extras.payload());
       navigate("/chat", { state: { turn } });

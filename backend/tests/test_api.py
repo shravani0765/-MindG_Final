@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import text as sql
 
 ONBOARD = {"age_confirmed": True, "consent_version": "2026-12-01", "timezone": "Asia/Kolkata"}
-CONTRACT_KEYS = {"message", "reply", "crisis", "recommendation", "comedy_offer", "counsellor", "risk"}
+CONTRACT_KEYS = {"message", "reply", "crisis", "recommendation", "comedy_offer", "counsellor", "risk", "sound"}
 
 
 def today_ist() -> date:

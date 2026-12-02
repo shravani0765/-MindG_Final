@@ -38,6 +38,8 @@ class User(Base):
     retention_days: Mapped[int | None] = mapped_column(Integer)
     camera_permission: Mapped[bool] = mapped_column(Boolean, default=False)  # face check-ins on (design §4.6)
     mic_permission: Mapped[bool] = mapped_column(Boolean, default=False)  # voice check-ins on
+    sound_autoplay: Mapped[bool | None] = mapped_column(Boolean)  # play the suggested sound on send (default off)
+    sound_mix: Mapped[dict | None] = mapped_column(JSON)  # the user's saved mix: one nature layer + one tone
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
