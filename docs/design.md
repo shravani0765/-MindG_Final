@@ -155,7 +155,10 @@ which sends no CSP), and an end-to-end test records every request and fails on a
 Speech is offered only on a secure page with the Cache API, Web Audio, workers and WebAssembly; a
 failure shows "The voice couldn't start" on that reply and the next try starts a fresh worker.
 Leaving the page stops speech (its Stop button is on that page), and an interrupted audio context
-(iOS) ends it rather than leaving sounds ducked. Text is conditioned for speech and paced
+(iOS) ends it rather than leaving sounds ducked. Measured on an Apple M3 (`e2e/tools/tts_bench.mjs`,
+`ml/reports/paper_evaluation.md` §4): one WASM thread is slower than real time (real-time factor
+about 1.4), so a short sentence starts after about 2.8 s, a full 180-character breath group (the first
+group of a longer reply) after about 16 s, and longer replies pause between groups; WebGPU or threads (cross-origin isolation) would be needed to make it fluent. Text is conditioned for speech and paced
 by emotion (`frontend/src/lib/prosody.ts`, ported from the team's `prosody.js` without its pitch shift,
 which changed playback speed), split into breath groups and scheduled gaplessly with short ramps.
 Calming sounds duck while it speaks. "Read aloud" appears only on normal replies; "Read replies
@@ -254,7 +257,9 @@ or a better reader can be measured with the same script.
 fearful→anxious; surprised has no counterpart and is dropped). Labels a modality cannot observe
 (face: stressed; voice: anxious, stressed) take the text model's probability, so a modality never
 votes on something it cannot see. Face is raise-only: a reading whose top label is not sad, angry or
-anxious is ignored. The fused distribution is a weighted average of words 0.70, face
+anxious is ignored, and so is one that would leave the label lighter than the words alone (happy <
+normal < any heavy feeling), since a distressed face's neutral share could otherwise tip a close
+anxious/normal call to normal (found by the MELD fusion ablation, `ml/reports/paper_evaluation.md`). The fused distribution is a weighted average of words 0.70, face
 0.15 and tone 0.15, renormalised over the inputs present; as shipped (no tone model) that is words
 0.82, face 0.18. Each extra input's weight is also scaled by its coverage, the share of its reading
 that maps to an app label, so a face that reads 94% "surprised" counts for 6% of a face's weight. The

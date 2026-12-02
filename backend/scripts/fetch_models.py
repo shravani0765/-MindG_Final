@@ -9,7 +9,7 @@
 - whisper/  Systran/faster-whisper-base (MIT), speech to text for voice check-ins.
 - tts/      onnx-community/Kokoro-82M-v1.0-ONNX (Apache-2.0): the 8-bit model (92 MB), tokenizer and
             four English voices, served by the backend at /models/tts so spoken replies need no
-            third-party fetch. Add --tts-bench for the fp16 model used only by the latency benchmark.
+            third-party fetch.
 Tone of voice: no model is shipped (none cleared the bar in ml/reports/voice_tone_report.md), so
 voice check-ins give a transcript only. ml/export_voice_tone.py writes backend/app/models/voice_tone/
 itself if a candidate ever clears it.
@@ -64,14 +64,12 @@ TTS_REPO = "onnx-community/Kokoro-82M-v1.0-ONNX"
 TTS_VOICES = ("af_heart", "af_bella", "bf_emma", "am_michael")
 
 
-def fetch_tts(force: bool, bench: bool = False) -> None:
+def fetch_tts(force: bool) -> None:
     from huggingface_hub import snapshot_download
 
     dest = MODELS / "tts" / "Kokoro-82M-v1.0-ONNX"
     files = ["config.json", "tokenizer.json", "tokenizer_config.json", "onnx/model_quantized.onnx",
              *[f"voices/{v}.bin" for v in TTS_VOICES]]
-    if bench:
-        files.append("onnx/model_fp16.onnx")
     if all((dest / f).exists() for f in files) and not force:
         print(f"tts: present at {dest}")
         return
@@ -106,7 +104,6 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--only", choices=["emotion", "crisis", "minilm", "whisper", "tts"])
-    ap.add_argument("--tts-bench", action="store_true", help="also fetch the fp16 TTS model for the latency benchmark")
     args = ap.parse_args()
     for name in ("emotion", "crisis"):
         if args.only in (None, name):
@@ -116,7 +113,7 @@ def main() -> None:
     if args.only in (None, "whisper"):
         fetch_whisper(args.force)
     if args.only in (None, "tts"):
-        fetch_tts(args.force, args.tts_bench)
+        fetch_tts(args.force)
 
 
 if __name__ == "__main__":

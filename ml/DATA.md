@@ -176,3 +176,23 @@ Not trained by us; chosen and measured. See `ml/reports/voice_tone_report.md`.
 | [RAVDESS](https://zenodo.org/records/1188976) video-only speech clips, actors 01-06 and 13-16 | measuring the face reader (`ml/eval_face.py`); one frame of actor 06 is the e2e fixture `face_sad.mjpeg` | CC BY-NC-SA 4.0 | non-commercial; the fixture frame carries the same licence and attribution |
 
 The face expression network is used as published (nothing fitted). See `ml/reports/face_report.md`.
+
+## Evaluating the team's paper (added 2026-12-02)
+
+Test sets for the ICIDA 2026 paper's own protocol (§15), run on the team's estimators and on ours. Used
+only for measurement, kept under `MINDGUARD_ML_HOME/raw`, never committed; only aggregate numbers are
+published (`ml/reports/paper_evaluation.md`), with per-item predictions kept locally
+(`MINDGUARD_ML_HOME/paper_eval`). Nothing is trained or tuned on them.
+
+| source | used for | licence | restriction that matters |
+|---|---|---|---|
+| [SentiMix](https://zenodo.org/records/3974927) (SemEval-2020 Task 9, Patwa et al. 2020), Hinglish test, 3,000 tweets | text, the pre-registered set (`ml/eval_text_sentimix.py`) | CC BY 4.0 | attribution |
+| [DravidianCodeMix](https://zenodo.org/records/4750858) (Chakravarthi et al.), Kannada, Tamil and Malayalam test sets | text, for the app's other registers (not pre-registered, flagged as such) | CC BY 4.0 | attribution |
+| FER-2013 (Goodfellow et al. 2013), PrivateTest, 3,589 faces; Hugging Face mirror `DerrickUnleashed/FER-2013`, md5 checked | the visual estimator (`ml/eval_face_fer.py`) | unclear (Kaggle challenge data) | local use and aggregate numbers only; no images published |
+| [MELD](https://huggingface.co/datasets/declare-lab/MELD) (Poria et al. 2019), test split, 2,610 utterances | the fusion ablation (`ml/prepare_meld.py`, `ml/tone_features.py`, `ml/eval_fusion_meld.py`): transcript, three frames and 16 kHz audio per utterance | annotations GPL-3.0; clips are from the TV series Friends | local measurement only, clips and frames never redistributed |
+| RAVDESS speech (above) | refitting the tone candidate's mapping for the fusion ablation, exactly as in `ml/export_voice_tone.py` | CC BY-NC-SA 4.0 | as above |
+
+`ml/prepare_meld.py` streams `test.tar.gz` clip by clip and keeps up to three frames and a WAV per
+utterance (about 0.5 GB), so the 2.2 GB of video is never unpacked. The archive holds two clips for 131
+utterances (one under `final_videos_test…`), and one of each pair is cut badly; the one whose length
+matches the annotated span is used, and the choice is recorded in `meld/chosen.json`.

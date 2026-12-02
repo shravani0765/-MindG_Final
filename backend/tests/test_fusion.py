@@ -77,6 +77,23 @@ def test_a_distressed_face_adds_weight():
     assert fused.label == "sad" and parts["face"]["label"] == "sad"
 
 
+def test_a_distressed_face_never_makes_the_label_lighter():
+    # Seen on MELD: the face's top label is sad, but its neutral share tipped a close anxious/normal
+    # call to normal. Raise-only means it is dropped and the words decide.
+    text = _text(anxious=0.394, normal=0.364, sad=0.08, stressed=0.08, angry=0.042, happy=0.04)
+    fused, parts = fuse_modalities(text, face=_face(sad=0.45, neutral=0.40, happy=0.15), voice=None)
+    assert fused == text and parts is None
+    # With a voice reading as well, only the face is dropped.
+    fused, parts = fuse_modalities(text, face=_face(sad=0.45, neutral=0.40, happy=0.15), voice=_voice(ang=0.6, neu=0.4))
+    assert parts is not None and "face" not in parts and "voice" in parts
+
+
+def test_a_distressed_face_may_still_raise():
+    text = _text(normal=0.5, sad=0.4, happy=0.1)
+    fused, parts = fuse_modalities(text, face=_face(sad=1.0), voice=None)
+    assert fused.label == "sad" and parts["face"]["label"] == "sad"
+
+
 def test_face_and_voice_decide_when_words_are_unsure():
     text = _text(normal=0.34, sad=0.33, stressed=0.33)
     fused, parts = fuse_modalities(text, face=_face(sad=0.9, neutral=0.1), voice=_voice(sad=0.8, neu=0.2))

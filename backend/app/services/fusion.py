@@ -8,7 +8,8 @@ Each modality gives a probability distribution over its own classes:
 Face and voice are mapped onto the app's labels. Labels a modality cannot observe (face has no
 "stressed"; voice has no "anxious" or "stressed") take the text model's probability, so a modality
 never votes on something it cannot see. A face reading counts only when it reads distress (sad,
-angry or anxious): it can raise concern, never lower it. The fused distribution is a weighted average in which the
+angry or anxious), and only if the result is not lighter than the words alone (happy < normal < any
+heavy feeling): it can raise concern, never lower it. The fused distribution is a weighted average in which the
 words always carry at least 70% of the weight (people smile at cameras; tone is a rough guess). Crisis detection never uses face or voice.
 """
 
@@ -30,6 +31,14 @@ DISTRESS = frozenset({"sad", "angry", "anxious"})
 RAISE_ONLY = frozenset({"face"})
 WEIGHTS = {"text": 0.7, "face": 0.15, "voice": 0.15}  # words: 70% with both, 82% with one
 MIN_EVIDENCE = 0.05  # a reading that puts less mass than this on mappable classes is ignored
+# How light a label is, for the raise-only check: every other label (sad, angry, anxious, stressed) is 2.
+# A distressed face still carries some neutral mass, which could otherwise tip a close call from
+# anxious to normal (seen on MELD, ml/reports/paper_evaluation.md); such a face is dropped instead.
+LIGHTNESS = {"happy": 0, "normal": 1}
+
+
+def _heaviness(label: str) -> int:
+    return LIGHTNESS.get(label, 2)
 
 
 def _mapped(raw: dict[str, float], mapping: dict[str, str]) -> tuple[dict[str, float], float] | None:
@@ -71,6 +80,18 @@ def _summary(probs: dict[str, float]) -> dict:
     return {"label": label, "confidence": round(probs[label], 4), "probs": {k: round(v, 4) for k, v in probs.items()}}
 
 
+def _combine(text: EmotionResult, readings: dict[str, dict[str, float]], coverage: dict[str, float]) -> tuple[EmotionResult, dict[str, float]]:
+    weights = {"text": WEIGHTS["text"], **{k: WEIGHTS[k] * coverage[k] for k in readings}}
+    total = sum(weights.values())
+    weights = {k: v / total for k, v in weights.items()}
+    fused = np.zeros(len(LABELS))
+    fused += weights["text"] * np.array([text.probs[k] for k in LABELS])
+    for name, partial in readings.items():
+        full = _defer_to_text(partial, text.probs)
+        fused += weights[name] * np.array([full[k] for k in LABELS])
+    return EmotionResult.from_probs(_round_probs(fused / fused.sum())), weights
+
+
 def fuse_modalities(
     text: EmotionResult, face: dict[str, float] | None, voice: dict[str, float] | None
 ) -> tuple[EmotionResult, dict | None]:
@@ -85,17 +106,12 @@ def fuse_modalities(
         readings[name], coverage[name] = m
     if not readings:
         return text, None
-
-    weights = {"text": WEIGHTS["text"], **{k: WEIGHTS[k] * coverage[k] for k in readings}}
-    total = sum(weights.values())
-    weights = {k: v / total for k, v in weights.items()}
-
-    fused = np.zeros(len(LABELS))
-    fused += weights["text"] * np.array([text.probs[k] for k in LABELS])
-    for name, partial in readings.items():
-        full = _defer_to_text(partial, text.probs)
-        fused += weights[name] * np.array([full[k] for k in LABELS])
-    result = EmotionResult.from_probs(_round_probs(fused / fused.sum()))
+    result, weights = _combine(text, readings, coverage)
+    if any(n in RAISE_ONLY for n in readings) and _heaviness(result.label) < _heaviness(text.label):
+        readings = {k: v for k, v in readings.items() if k not in RAISE_ONLY}
+        if not readings:
+            return text, None
+        result, weights = _combine(text, readings, coverage)
 
     parts: dict = {"text": _summary(text.probs), "weights": {k: round(v, 4) for k, v in weights.items()}}
     for name, partial in readings.items():
