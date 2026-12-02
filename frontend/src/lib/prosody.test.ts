@@ -12,6 +12,7 @@ describe("conditionForSpeech", () => {
 
   it("keeps hyphenated words and ranges but pauses at spaced dashes", () => {
     expect(conditionForSpeech("Do 4-6 breathing")).toBe("Do 4-6 breathing.");
+    expect(conditionForSpeech("Walk for 5–10 minutes")).toBe("Walk for 5 to 10 minutes.");
     expect(conditionForSpeech("You carried it alone — what would help?")).toBe("You carried it alone, what would help?");
   });
 
@@ -34,6 +35,16 @@ describe("breathGroups", () => {
     expect(groups[0]).toBe("One short sentence. Another short one.");
     expect(groups).toHaveLength(2);
     expect(groups.join(" ")).toBe(conditionForSpeech(text));
+  });
+
+  it("never breaks decimals, abbreviations or web addresses at a group boundary", () => {
+    const filler = "B".repeat(170);
+    for (const tricky of ["Rest for 2.5 minutes.", "Try something small, e.g. a walk.", "Visit telemanas.mohfw.gov.in today."]) {
+      const groups = breathGroups(`${filler}. ${tricky}`, 180);
+      expect(groups.join(" ")).toBe(conditionForSpeech(`${filler}. ${tricky}`));
+      expect(groups.at(-1)).toBe(tricky);
+    }
+    expect(breathGroups("Rest for 2.5 minutes. Then stand.", 20)).toEqual(["Rest for 2.5 minutes.", "Then stand."]);
   });
 
   it("keeps a trailing fragment without punctuation", () => {

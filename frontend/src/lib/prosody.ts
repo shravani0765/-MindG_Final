@@ -47,6 +47,7 @@ export function conditionForSpeech(text: string): string {
     .replace(MARKDOWN_NOISE, " ")
     .replace(/\.{2,}/g, ELLIPSIS_PAUSE)
     .replace(/…/g, ELLIPSIS_PAUSE)
+    .replace(/(\d)\s*[–—]\s*(\d)/g, "$1 to $2")
     .replace(/\s+[-–—]{1,2}\s+|\s*[–—]\s*/g, ", ")
     .replace(BREATH_CONNECTIVES, ", $1")
     .replace(/\s+/g, " ")
@@ -63,7 +64,8 @@ export function conditionForSpeech(text: string): string {
 export function breathGroups(text: string, maxChars = 180): string[] {
   const conditioned = conditionForSpeech(text);
   if (!conditioned) return [];
-  const sentences = conditioned.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) ?? [conditioned];
+  // A sentence ends at . ! or ? followed by a space, so "2.5", "e.g. this" and web addresses stay whole.
+  const sentences = conditioned.split(/(?<=[.!?])\s+/);
   const groups: string[] = [];
   let buffer = "";
   for (const raw of sentences) {

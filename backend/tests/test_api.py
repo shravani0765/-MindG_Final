@@ -373,8 +373,13 @@ def test_speech_settings(anon):
 
 def test_csp_allows_webassembly_from_this_origin_only(client):
     csp = client.get("/api/health").headers["content-security-policy"]
-    assert "script-src 'self' 'wasm-unsafe-eval'" in csp
-    assert "connect-src 'self'" in csp  # the speech model and voices come from this server, nowhere else
+    directives = {d.split()[0]: d.split()[1:] for d in (x.strip() for x in csp.split(";")) if d}
+    assert directives["script-src"] == ["'self'", "'wasm-unsafe-eval'"]
+    # The speech model, voices and runtime come from this server, nowhere else; the speech worker
+    # falls back to script-src (no worker-src or child-src that could widen it).
+    assert directives["connect-src"] == ["'self'"]
+    assert directives["default-src"] == ["'self'"]
+    assert "worker-src" not in directives and "child-src" not in directives
 
 
 def test_tts_files_are_served_when_installed(client):
@@ -387,3 +392,40 @@ def test_tts_files_are_served_when_installed(client):
         pytest.skip("speech model not installed")
     r = client.get("/models/tts/Kokoro-82M-v1.0-ONNX/config.json")
     assert r.status_code == 200 and r.json()
+
+
+def test_tts_files_fetched_after_startup_are_served_and_missing_ones_404(fresh_db, tmp_path, monkeypatch):
+    """Runs without the real model: a fake model directory and a fake built frontend."""
+    from fastapi.testclient import TestClient
+
+    from app.config import get_settings
+    from app.main import create_app
+
+    dist = tmp_path / "dist"
+    (dist / "ort").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><title>MindGuard</title>")
+    monkeypatch.setenv("MODELS_DIR", str(tmp_path / "models"))
+    monkeypatch.setenv("FRONTEND_DIST", str(dist))
+    get_settings.cache_clear()
+    try:
+        c = TestClient(create_app())
+        url = "/models/tts/Kokoro-82M-v1.0-ONNX/config.json"
+        # Not installed yet (no tts directory at all): a 404, never the app's HTML.
+        r = c.get(url)
+        assert r.status_code == 404 and "html" not in r.headers.get("content-type", "")
+        assert c.get("/models/tts/Kokoro-82M-v1.0-ONNX/voices/af_heart.bin").status_code == 404
+        # `make models` while the server runs: served at once, no restart.
+        cfg = tmp_path / "models" / "tts" / "Kokoro-82M-v1.0-ONNX" / "config.json"
+        cfg.parent.mkdir(parents=True)
+        cfg.write_text('{"model_type": "style_text_to_speech_2"}')
+        r = c.get(url)
+        assert r.status_code == 200 and r.json()["model_type"] == "style_text_to_speech_2"
+        # Encoded traversal reaches the mount undecoded by the client, and stays inside it.
+        r = c.get("/models/tts/%2e%2e/%2e%2e/config.py")
+        assert r.status_code == 404 and "html" not in r.headers.get("content-type", "")
+        # A missing speech runtime file is a 404 too; app routes still get the page.
+        r = c.get("/ort/ort-wasm-simd-threaded.jsep.mjs")
+        assert r.status_code == 404 and "html" not in r.headers.get("content-type", "")
+        assert c.get("/settings").text.startswith("<!doctype html>")
+    finally:
+        get_settings.cache_clear()

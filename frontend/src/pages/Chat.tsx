@@ -219,7 +219,7 @@ export function Chat() {
         )}
 
         <ol role="log" aria-live="polite" aria-label="Conversation" className="flex flex-col gap-4 py-2">
-          {messages.map((m) =>
+          {messages.map((m, i) =>
             m.role === "user" ? (
               <li key={m.id} data-testid="msg-user" className="flex flex-col items-end">
                 <p className="sr-only">You said:</p>
@@ -262,7 +262,10 @@ export function Chat() {
                   )}
                 </div>
                 <span className="mt-1 flex flex-wrap items-center gap-2">
-                  {m.kind === "reply" && <SpeakButton id={m.id} text={m.text} />}
+                  {m.kind === "reply" && (
+                    // Read at the pace of the feeling it answers, as when it is read aloud by itself.
+                    <SpeakButton id={m.id} text={m.text} emotion={messages[i - 1]?.role === "user" ? messages[i - 1]!.emotion?.label : null} />
+                  )}
                   {m.provider === "claude" && <span className="text-xs text-muted">AI reply</span>}
                 </span>
               </li>
