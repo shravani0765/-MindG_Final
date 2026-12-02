@@ -120,6 +120,10 @@ export class AudioEngine {
   /** Set while the crisis screen is open: nothing may start. */
   private blocked = false;
   private suspending: Promise<void> | null = null;
+  /** The account's default sleep timer (minutes), applied whenever a sound starts; null = none. */
+  private defaultTimer: number | null = null;
+  /** The user chose "No timer" for what is playing now; the default stays off until sound stops. */
+  private timerDeclined = false;
   /** The last few cues played (for the browser tests): kind and time in ms. */
   private cueLog: { kind: CueKind; at: number }[] = [];
   /** performance.now() until which a cue is still ringing; the context must not suspend before then. */
@@ -208,7 +212,12 @@ export class AudioEngine {
     return Math.sqrt(sum / buf.length);
   }
 
-  async play(presetOrId: Preset | string): Promise<void> {
+  /**
+   * Start a preset (cross-fading from the current one). The account's default sleep timer starts with
+   * a fresh sound; switching sounds keeps a running timer. Exercises pass `defaultTimer: false`,
+   * because their own timer decides when the background ends.
+   */
+  async play(presetOrId: Preset | string, opts: { defaultTimer?: boolean } = {}): Promise<void> {
     const preset = typeof presetOrId === "string" ? this.preset(presetOrId) : presetOrId;
     if (!preset || this.blocked) return;
     const gen = ++this.generation;
@@ -242,12 +251,19 @@ export class AudioEngine {
       layers.set(pl.id, { id: pl.id, gain, built, level: pl.gain });
     }
     this.live = { preset, bus, layers };
+    if (opts.defaultTimer === false) this.clearTimer();
+    else if (this.defaultTimer && this.timerEndsAt == null && !this.timerDeclined) this.startTimer(this.defaultTimer);
     this.notify();
+  }
+
+  setDefaultTimer(minutes: number | null): void {
+    this.defaultTimer = minutes && minutes > 0 ? minutes : null;
   }
 
   stop(fadeMs = 1200): void {
     this.generation++;
     this.clearTimer();
+    this.timerDeclined = false;
     if (this.live) {
       this.retire(this.live, fadeMs / 1000);
       this.live = null;
@@ -321,6 +337,7 @@ export class AudioEngine {
   /** Fades out over the last 8 seconds and stops. null clears the timer. */
   startTimer(minutes: number | null): void {
     this.clearTimer();
+    this.timerDeclined = minutes == null;
     if (minutes == null || !this.live) {
       this.notify();
       return;

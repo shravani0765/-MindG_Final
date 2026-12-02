@@ -4,6 +4,8 @@ import { api, errorText } from "../api";
 import { ConsentDialog, type Feature } from "../components/ConsentDialog";
 import { VOICES } from "../lib/tts";
 import { clearAnchor, loadAnchor, saveAnchor } from "../lib/comfort";
+import { engine } from "../lib/audioEngine";
+import { useCatalog } from "../lib/sound";
 import { Icon } from "../components/Icon";
 import { Page } from "../components/Layout";
 import { useDocumentTitle } from "../lib/hooks";
@@ -350,20 +352,7 @@ export function Settings() {
 
         <ComfortSection />
 
-        <Section title="Sounds" id="set-sounds">
-          <Switch
-            testid="sound-autoplay-toggle"
-            label="Play the suggested sound when I send a check-in"
-            checked={!!s.sound_autoplay}
-            describedBy="sound-note"
-            stateText={s.sound_autoplay ? "On" : "Off"}
-            onChange={(on) => void save({ sound_autoplay: on }, on ? "Suggested sounds will play by themselves." : "Suggested sounds wait for you to press Play.")}
-          />
-          <p id="sound-note" className="mt-1 text-sm text-muted">
-            Rain, waves, soft noise and steady tones, made on your device. Off means you press Play yourself. Sounds never
-            play during a crisis screen.
-          </p>
-        </Section>
+        <SoundsSection />
 
         <Section title="Voice and face" id="set-devices">
           <div className="space-y-4">
@@ -525,9 +514,17 @@ function ReplyLanguage() {
   // responses, and the server's value is only copied in while there are no unsaved changes.
   const dirty = useRef(false);
   const seq = useRef(0);
+  const latest = useRef(warmth);
+  latest.current = warmth;
   useEffect(() => {
     api.registers().then(setCat).catch(() => undefined);
   }, []);
+  useEffect(
+    () => () => {
+      if (dirty.current) void api.updateSettings({ warmth: latest.current }).then(setMe).catch(() => undefined);
+    },
+    [setMe],
+  );
   useEffect(() => {
     if (!dirty.current) setWarmth(me?.settings.warmth ?? 45);
   }, [me?.settings.warmth]);
@@ -683,6 +680,207 @@ function ComfortSection() {
       </p>
       {error && (
         <p role="alert" className="mt-2 text-sm font-semibold">
+          {error}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+const MOODS = ["sad", "angry", "anxious", "stressed", "happy", "normal"] as const;
+const MOOD_LABEL: Record<(typeof MOODS)[number], string> = {
+  sad: "Sad",
+  angry: "Angry",
+  anxious: "Anxious",
+  stressed: "Stressed",
+  happy: "Happy",
+  normal: "Okay",
+};
+const TIMERS = [0, 2, 5, 10, 20] as const;
+
+/** Every sound setting in one place: autoplay, exercise cues, default volume and timer, and a sound per mood. */
+function SoundsSection() {
+  const { me, setMe } = useApp();
+  const catalog = useCatalog();
+  const [volume, setVolume] = useState(me?.settings.sound_volume ?? 0.6);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState("");
+  // Same pattern as the warmth slider: save 400 ms after the slider stops, ignore stale replies.
+  const dirty = useRef(false);
+  const seq = useRef(0);
+  const latest = useRef(volume);
+  latest.current = volume;
+  // Per-mood choices show at once and are saved one after another, in order.
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    if (!dirty.current) setVolume(me?.settings.sound_volume ?? 0.6);
+  }, [me?.settings.sound_volume]);
+  // Leaving Settings straight after moving the slider still saves it.
+  useEffect(
+    () => () => {
+      if (dirty.current) void api.updateSettings({ sound_volume: latest.current }).then(setMe).catch(() => undefined);
+    },
+    [setMe],
+  );
+  useEffect(() => {
+    if (!dirty.current) return;
+    const mine = ++seq.current;
+    const t = window.setTimeout(async () => {
+      try {
+        const updated = await api.updateSettings({ sound_volume: volume });
+        if (mine === seq.current) {
+          dirty.current = false;
+          setMe(updated);
+        }
+      } catch (e) {
+        if (mine === seq.current) setError(errorText(e));
+      }
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [volume, setMe]);
+  if (!me) return null;
+  const s = me.settings;
+  const moods = s.sound_moods ?? {};
+
+  const save = async (patch: Partial<SettingsT>, msg = "Saved.") => {
+    setError(null);
+    setSaved("");
+    try {
+      setMe(await api.updateSettings(patch));
+      setSaved(msg);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  const setMood = (mood: string, presetId: string) => {
+    setChosen((c) => ({ ...c, [mood]: presetId }));
+    setError(null);
+    setSaved("");
+    const value = !presetId || presetId === catalog?.moods[mood] ? null : presetId;
+    saving.current = saving.current.then(async () => {
+      try {
+        setMe(await api.updateSettings({ sound_moods: { [mood]: value } }));
+        setSaved("Saved.");
+      } catch (e) {
+        setError(errorText(e));
+      } finally {
+        setChosen((c) => {
+          if (c[mood] !== presetId) return c; // changed again since: that save will settle it
+          const { [mood]: _done, ...rest } = c;
+          return rest;
+        });
+      }
+    });
+  };
+
+  return (
+    <Section title="Sounds" id="set-sounds">
+      <Switch
+        testid="sound-autoplay-toggle"
+        label="Play the suggested sound when I send a check-in"
+        checked={!!s.sound_autoplay}
+        describedBy="sound-note"
+        stateText={s.sound_autoplay ? "On" : "Off"}
+        onChange={(on) => void save({ sound_autoplay: on }, on ? "Suggested sounds will play by themselves." : "Suggested sounds wait for you to press Play.")}
+      />
+      <p id="sound-note" className="mt-1 text-sm text-muted">
+        Rain, waves, soft noise and steady tones, made on your device. Off means you press Play yourself. Sounds never
+        play during a crisis screen.
+      </p>
+      <div className="mt-3">
+        <Switch
+          testid="exercise-cues-toggle"
+          label="Soft chimes and background sound in exercises"
+          checked={!!s.exercise_sound_cues}
+          stateText={s.exercise_sound_cues ? "On" : "Off"}
+          onChange={(on) => void save({ exercise_sound_cues: on })}
+        />
+      </div>
+
+      <div className="mt-4 grid max-w-xl gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="sound-volume" className="label">
+            Volume: <span data-testid="sound-volume-value">{Math.round(volume * 100)}%</span>
+          </label>
+          <input
+            id="sound-volume"
+            data-testid="sound-volume"
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={volume}
+            aria-valuetext={`${Math.round(volume * 100)}%`}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              dirty.current = true;
+              setVolume(v);
+              engine.setMaster(v);
+            }}
+            className="w-full accent-[var(--accent)]"
+          />
+        </div>
+        <div>
+          <label htmlFor="sound-timer" className="label">
+            Stop sounds after
+          </label>
+          <select
+            id="sound-timer"
+            data-testid="sound-timer"
+            className="field"
+            value={s.sound_timer ?? 0}
+            onChange={(e) => void save({ sound_timer: Number(e.target.value) })}
+          >
+            {TIMERS.map((m) => (
+              <option key={m} value={m}>
+                {m === 0 ? "Don't stop by itself" : `${m} minutes`}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {catalog && (
+        <fieldset className="mt-4">
+          <legend className="label">The sound for each mood</legend>
+          <div className="grid max-w-xl gap-3 sm:grid-cols-2">
+            {MOODS.map((mood) => {
+              const def = catalog.presets.find((p) => p.id === catalog.moods[mood]);
+              return (
+                <div key={mood} className="flex items-center gap-2">
+                  <label htmlFor={`mood-sound-${mood}`} className="w-20 shrink-0 text-sm font-semibold">
+                    {MOOD_LABEL[mood]}
+                  </label>
+                  <select
+                    id={`mood-sound-${mood}`}
+                    data-testid={`mood-sound-${mood}`}
+                    className="field"
+                    value={chosen[mood] ?? moods[mood] ?? ""}
+                    onChange={(e) => setMood(mood, e.target.value)}
+                  >
+                    <option value="">{def ? `Suggested: ${def.label}` : "Suggested"}</option>
+                    {catalog.presets.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            Used when MindGuard suggests a sound after a check-in. How strong it feels (1-5) only picks between a lighter
+            and a deeper sound when you leave a mood on Suggested.
+          </p>
+        </fieldset>
+      )}
+      <p role="status" className="mt-2 min-h-5 text-sm text-muted">
+        {saved}
+      </p>
+      {error && (
+        <p role="alert" className="mt-1 text-sm font-semibold">
           {error}
         </p>
       )}

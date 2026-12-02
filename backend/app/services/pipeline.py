@@ -46,6 +46,7 @@ def message_dict(m: ChatMessage) -> dict:
         "provider": m.reply_provider,
         "kind": m.reply_kind,
         "modalities": m.modalities if m.role == "user" else None,
+        "intensity": m.intensity if m.role == "user" else None,
     }
 
 
@@ -106,7 +107,7 @@ def _assistant(db: Session, user: User, text: str, now: datetime, day, provider:
     return m
 
 
-async def run_turn(db: Session, user: User, text: str, now: datetime, modalities=None) -> dict:
+async def run_turn(db: Session, user: User, text: str, now: datetime, modalities=None, intensity: int | None = None) -> dict:
     """`modalities` (schemas.ModalitiesIn) carries optional face / voice-tone readings. Each is used only
     if the user has that feature switched on; crisis detection never looks at them."""
     day = local_date(now, user.timezone)
@@ -148,7 +149,8 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
         if llm_level in ("concern", "urgent"):
             crisis = escalate(crisis, CrisisResult(level=llm_level, layer="llm", tier="screen"))
 
-    user_msg = ChatMessage(user_id=user.id, role="user", text_enc=encrypt(text), created_at=now, local_date=day)
+    user_msg = ChatMessage(user_id=user.id, role="user", text_enc=encrypt(text), created_at=now, local_date=day,
+                           intensity=intensity)
     db.add(user_msg)
 
     if crisis.tier == "screen":
@@ -237,7 +239,7 @@ async def run_turn(db: Session, user: User, text: str, now: datetime, modalities
     return {
         "message": message_dict(user_msg), "reply": message_dict(reply), "crisis": None,
         "recommendation": rec_dict(rec) if rec else None,
-        "sound": sound_for(emotion.label, signals),
+        "sound": sound_for(emotion.label, signals, intensity, user.sound_moods),
         "comedy_offer": rec_dict(comedy) if comedy else None,
         "counsellor": plan.counsellor, "risk": moodsvc.risk_dict(risk),
     }

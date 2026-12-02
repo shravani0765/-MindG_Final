@@ -17,6 +17,7 @@ from app.services import voice as voicesvc
 from app.services.mood import delete_user_data, user_today
 from app.services.reply.register import DEFAULT_WARMTH
 from app.services.pipeline import message_dict, rec_dict
+from app.services.recommend import valid_sound_moods
 
 router = APIRouter(prefix="/api", tags=["account"])
 NOTICE = Path(__file__).resolve().parent.parent / "data" / "privacy_notice.json"
@@ -50,6 +51,9 @@ def me_dict(db: Session, user: User) -> dict:
             "speak_replies": bool(user.speak_replies),
             "tts_voice": user.tts_voice or "af_heart",
             "comfort_mode": bool(user.comfort_mode),
+            "sound_moods": valid_sound_moods(user.sound_moods),
+            "sound_volume": 0.6 if user.sound_volume is None else user.sound_volume,
+            "sound_timer": user.sound_timer or 0,
             "speech_available": (get_settings().models_dir / "tts" / "Kokoro-82M-v1.0-ONNX" / "onnx" / "model_quantized.onnx").exists(),
         },
         "consents": [
@@ -81,9 +85,22 @@ def update_settings(body: SettingsPatch, user: User = Depends(current_user), db:
     fields = body.model_fields_set
     now = datetime.now(timezone.utc)
     for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay", "exercise_sound_cues", "reply_language", "warmth",
-                 "speak_replies", "tts_voice", "comfort_mode"):
+                 "speak_replies", "tts_voice", "comfort_mode", "sound_volume", "sound_timer"):
         if name in fields and getattr(body, name) is not None:
             setattr(user, name, getattr(body, name))
+    if "sound_moods" in fields:
+        if body.sound_moods is None:
+            user.sound_moods = None
+        else:
+            # One mood at a time, so two quick changes can't overwrite each other; stale entries
+            # (a preset since removed) are dropped on the way.
+            merged = valid_sound_moods(user.sound_moods)
+            for mood, preset in body.sound_moods.items():
+                if preset is None:
+                    merged.pop(mood, None)
+                else:
+                    merged[mood] = preset
+            user.sound_moods = merged or None
     if "sound_mix" in fields:
         user.sound_mix = body.sound_mix.model_dump() if body.sound_mix else None
     if "retention_days" in fields:

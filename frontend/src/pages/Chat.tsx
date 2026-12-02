@@ -4,6 +4,7 @@ import { api, errorText } from "../api";
 import { FaceButton, ReadingChips, useReadings, VoiceButton } from "../components/CheckinExtras";
 import { CrisisScreen } from "../components/CrisisScreen";
 import { MoodSoundCard } from "../components/MoodSoundCard";
+import { IntensityPicker } from "../components/IntensityPicker";
 import { SpeakButton } from "../components/SpeakButton";
 import { speaker } from "../lib/tts";
 import { comfortForTurn, releaseComfort } from "../lib/comfort";
@@ -55,6 +56,7 @@ export function Chat() {
   const [checkFor, setCheckFor] = useState<string | null>(null);
   const [checkAnswered, setCheckAnswered] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [intensity, setIntensity] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -166,8 +168,9 @@ export function Chat() {
     if (speakRef.current.on) speaker.prime();
     if (comfortRef.current.on) engine.prime();
     try {
-      const turn = await api.chat(trimmed, extras.payload());
+      const turn = await api.chat(trimmed, extras.payload(), intensity);
       setText("");
+      setIntensity(null);
       extras.clear();
       applyTurn(turn, true);
     } catch (err) {
@@ -300,7 +303,12 @@ export function Chat() {
         <label htmlFor="chat-input" className="sr-only">
           Your message
         </label>
-        <ReadingChips readings={extras.readings} onRemove={extras.remove} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <ReadingChips readings={extras.readings} onRemove={extras.remove} />
+          <span className="ml-auto pb-1.5">
+            <IntensityPicker value={intensity} onChange={setIntensity} compact />
+          </span>
+        </div>
         <div className="flex items-end gap-2">
           <textarea
             id="chat-input"

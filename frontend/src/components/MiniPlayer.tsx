@@ -66,6 +66,7 @@ export function MiniPlayer() {
             max={1}
             step={0.05}
             value={st.master}
+            aria-valuetext={`${Math.round(st.master * 100)}%`}
             onChange={(e) => engine.setMaster(Number(e.target.value))}
             className="w-24 accent-[var(--accent)]"
           />

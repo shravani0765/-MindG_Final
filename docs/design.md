@@ -58,6 +58,7 @@ were added after user testing as optional, off-by-default inputs (§4.6).
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G17 | Roadmap polish: iPhone video, sound settings in one place, how strong it feels | A QuickTime fallback for Library videos; Settings → Sounds gathers autoplay, exercise cues, default volume and sleep timer and a sound per mood; an optional 1-5 strength on check-ins that only picks a lighter or deeper sound, shown in the Journal, never used for risk | §7.1 |
 | G16 | The paper's comfort layer, burnout index and gentle streaks | Comfort mode with the amber Sanctuary theme and a device-only personal anchor; the paper's 0-100 index and trend beside the rule-based level; one missed day doesn't break a streak | §5.4, §5.5, §7.2 |
 | G15 | The paper's on-device neural speech | Kokoro-82M in the browser, every file served by MindGuard (no third-party request, tested), normal replies only, never safety messages | §3.4 |
 | G14 | The paper's Indian-language reply registers | Seven Latin-script registers × three warmth tiers on normal replies, re-checked by the guard; crisis, check and support text never changes (tested for every register and tier) | §3.3 |
@@ -480,6 +481,22 @@ opens breathing and the sleep wind-down. In the exercises, optional soft chimes 
 and out and each grounding step (`exercise_sound_cues`, remembered on the account), and breathing,
 the sleep story and the body scan can play a background sound that the exercise itself stops when
 it ends (slowly, after a reading) or when the page is left.
+
+**Polish (roadmap V4).** Settings → Sounds gathers every sound setting: autoplay, exercise cues, a
+default volume (`sound_volume`, applied on every device the account signs in on), a default sleep
+timer (`sound_timer`: 0/2/5/10/20 min, started with a fresh sound and kept when switching; choosing
+"No timer" on the mini-player keeps it off until the sound is stopped; exercise backgrounds ignore it
+because the exercise decides when they end), and a sound per mood (`sound_moods`, validated against
+the six labels and the catalogue, changed one mood at a time so quick changes can't overwrite each
+other; a preset later removed from the catalogue is forgotten and the mood's default applies). Home and Chat check-ins take an
+optional "How strong?" from 1 to 5 (`ChatMessage.intensity`, a radio group: one tab stop, arrow keys). It only picks the sound for a heavy
+feeling (sad, angry, anxious, stressed): 1-2 gets the light forest ambience, 4-5 the brown noise
+grounding preset. The order is a sleep signal, then the user's own choice for that mood, then
+strength, then the mood's default. It is shown in the Journal and is not fed into risk or the
+burnout index, because a self-rated strength has not been validated here. Library videos carry
+Wikimedia's 360p QuickTime derivative (`url_mov`, found by `backend/scripts/add_video_fallbacks.py`)
+as a second source after the WebM, for iPhones and iPads that can't decode VP9; `media-src` already
+allows `upload.wikimedia.org`.
 
 ### 7.2 Comfort mode and the Sanctuary theme (as built 2026-12-02, from the team's prototype)
 

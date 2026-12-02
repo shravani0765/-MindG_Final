@@ -120,8 +120,11 @@ export const api = {
   updateSettings: (patch: Partial<Settings> & { display_name?: string }) =>
     request<Me>("/api/me/settings", { method: "PATCH", body: patch }),
 
-  chat: (text: string, modalities?: ChatModalities) =>
-    request<ChatTurn>("/api/chat", { method: "POST", body: modalities ? { text, modalities } : { text } }),
+  chat: (text: string, modalities?: ChatModalities, intensity?: number | null) =>
+    request<ChatTurn>("/api/chat", {
+      method: "POST",
+      body: { text, ...(modalities ? { modalities } : {}), ...(intensity ? { intensity } : {}) },
+    }),
   transcribe: (audio: Blob) => request<Transcription>("/api/voice/transcribe", { method: "POST", body: audio }),
   history: (from: string, to: string) =>
     request<{ messages: Message[] }>(`/api/chat/history?from=${from}&to=${to}`),

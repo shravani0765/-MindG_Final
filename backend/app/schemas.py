@@ -5,7 +5,7 @@ from datetime import date
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 from app.services.emotion import LABELS
 from app.services.fusion import FACE_LABELS, VOICE_LABELS
@@ -123,6 +123,30 @@ class SettingsPatch(BaseModel):
     warmth: int | None = Field(default=None, ge=0, le=100)
     speak_replies: bool | None = None
     comfort_mode: bool | None = None
+    # Merged one mood at a time (a null value goes back to the suggestion); explicit null clears all.
+    sound_moods: dict[str, str | None] | None = None
+    sound_volume: float | None = Field(default=None, ge=0, le=1)
+
+    @field_validator("sound_volume", "warmth", mode="before")
+    @classmethod
+    def _no_bools(cls, v):
+        if isinstance(v, bool):  # JSON true would otherwise be stored as 1
+            raise ValueError("must be a number")
+        return v
+    sound_timer: Literal[0, 2, 5, 10, 20] | None = None
+
+    @field_validator("sound_moods")
+    @classmethod
+    def _sound_moods(cls, v: dict[str, str | None] | None) -> dict[str, str | None] | None:
+        if v is None:
+            return None
+        from app.services.catalog import load_soundscapes
+
+        presets = {p["id"] for p in load_soundscapes()["presets"]}
+        bad = [k for k, p in v.items() if k not in LABELS or (p is not None and p not in presets)]
+        if bad:
+            raise ValueError(f"unknown mood or sound: {', '.join(bad)}")
+        return v
     tts_voice: Literal["af_heart", "af_bella", "bf_emma", "am_michael"] | None = None
 
     @field_validator("reply_language")
@@ -180,6 +204,7 @@ class ModalitiesIn(BaseModel):
 class ChatIn(BaseModel):
     text: str
     modalities: ModalitiesIn | None = None
+    intensity: StrictInt | None = Field(default=None, ge=1, le=5)  # optional "how strong is it", 1-5
 
     @field_validator("text")
     @classmethod

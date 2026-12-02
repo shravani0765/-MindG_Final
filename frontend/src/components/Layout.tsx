@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { engine } from "../lib/audioEngine";
 import { speaker } from "../lib/tts";
 import { useApp } from "../state";
 import { Icon, Mark } from "./Icon";
@@ -21,6 +22,17 @@ const NAV = [
  * 768px up, so every nav test id exists exactly once.
  */
 export function Layout() {
+  const { me } = useApp();
+  // The account's sound defaults follow it to any device. One effect each, so changing the timer
+  // never resets a volume the user has just set on the mini-player.
+  const volume = me?.settings.sound_volume;
+  const timer = me?.settings.sound_timer;
+  useEffect(() => {
+    if (volume != null) engine.setMaster(volume);
+  }, [volume]);
+  useEffect(() => {
+    engine.setDefaultTimer(timer || null);
+  }, [timer]);
   // Speech belongs to a message on the page, and so does its Stop button: leaving the page stops it.
   // (Calming sounds carry on; the mini-player controls them everywhere.)
   const { pathname } = useLocation();

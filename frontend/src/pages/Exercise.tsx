@@ -77,7 +77,7 @@ function useExerciseSound() {
     engine.prime(); // inside the click
     void loadCatalog()
       .then(() => {
-        if (startedHere.current) return engine.play(id);
+        if (startedHere.current) return engine.play(id, { defaultTimer: false });
       })
       .catch(() => undefined);
   };
