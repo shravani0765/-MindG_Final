@@ -1,5 +1,6 @@
 // Typed client for the MindGuard API. Same-origin only: the session is an httpOnly cookie.
 import type {
+  BurnoutIndex,
   ChatModalities,
   ChatTurn,
   ContentItem,
@@ -135,6 +136,7 @@ export const api = {
     request<{ day: MoodDay; risk: Risk }>("/api/mood/checkin", { method: "POST", body }),
   streak: () => request<Streak>("/api/mood/streak"),
   risk: () => request<Risk>("/api/risk"),
+  riskIndex: () => request<BurnoutIndex>("/api/risk/index"),
 
   latestRecommendation: () => request<{ recommendation: Recommendation | null }>("/api/recommendations/latest"),
   setRecStatus: (id: string, status: Exclude<RecStatus, "shown">) =>

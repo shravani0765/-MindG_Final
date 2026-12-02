@@ -49,6 +49,7 @@ def me_dict(db: Session, user: User) -> dict:
             "warmth": DEFAULT_WARMTH if user.warmth is None else user.warmth,
             "speak_replies": bool(user.speak_replies),
             "tts_voice": user.tts_voice or "af_heart",
+            "comfort_mode": bool(user.comfort_mode),
             "speech_available": (get_settings().models_dir / "tts" / "Kokoro-82M-v1.0-ONNX" / "onnx" / "model_quantized.onnx").exists(),
         },
         "consents": [
@@ -80,7 +81,7 @@ def update_settings(body: SettingsPatch, user: User = Depends(current_user), db:
     fields = body.model_fields_set
     now = datetime.now(timezone.utc)
     for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay", "exercise_sound_cues", "reply_language", "warmth",
-                 "speak_replies", "tts_voice"):
+                 "speak_replies", "tts_voice", "comfort_mode"):
         if name in fields and getattr(body, name) is not None:
             setattr(user, name, getattr(body, name))
     if "sound_mix" in fields:

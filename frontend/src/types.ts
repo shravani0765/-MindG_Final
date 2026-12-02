@@ -5,7 +5,7 @@ export type EmotionLabel = (typeof EMOTION_LABELS)[number];
 
 export type RiskLevel = "Low" | "Medium" | "High";
 export type CrisisLevel = "none" | "concern" | "urgent";
-export type Theme = "calm" | "focus" | "night";
+export type Theme = "calm" | "focus" | "night" | "sanctuary";
 
 export interface Emotion {
   label: EmotionLabel;
@@ -121,6 +121,13 @@ export interface RegisterCatalogue {
   default_warmth: number;
 }
 
+export interface BurnoutIndex {
+  index: number | null;
+  band: "Low" | "Moderate" | "High" | null;
+  trend: "rising" | "steady" | "improving" | null;
+  n: number;
+}
+
 export interface SoundMix {
   nature: string | null;
   nature_gain: number;
@@ -163,6 +170,8 @@ export interface Settings {
   tts_voice?: string;
   /** Read-only: the speech model is installed on this server. */
   speech_available?: boolean;
+  /** On a hard check-in: the mood's sound, the amber theme for now, and the personal anchor (default off). */
+  comfort_mode?: boolean;
 }
 
 export interface Consent {

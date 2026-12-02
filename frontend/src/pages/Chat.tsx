@@ -6,6 +6,7 @@ import { CrisisScreen } from "../components/CrisisScreen";
 import { MoodSoundCard } from "../components/MoodSoundCard";
 import { SpeakButton } from "../components/SpeakButton";
 import { speaker } from "../lib/tts";
+import { anchorLine, COMFORT_EMOTIONS, engageComfort, loadAnchor, releaseComfort } from "../lib/comfort";
 import { Disclaimer } from "../components/Disclaimer";
 import { EmotionFeedback } from "../components/EmotionChip";
 import { Icon } from "../components/Icon";
@@ -15,7 +16,7 @@ import { clockTime } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 import { useApp } from "../state";
 import { engine } from "../lib/audioEngine";
-import type { ChatTurn, CrisisPayload, Message, Recommendation, SoundSuggestion, Transcription } from "../types";
+import type { ChatTurn, CrisisPayload, Message, Recommendation, SoundSuggestion, Theme, Transcription } from "../types";
 
 const MAX = 2000;
 
@@ -40,6 +41,9 @@ export function Chat() {
   const [sound, setSound] = useState<{ suggestion: SoundSuggestion; autoplay: boolean; turnId: string } | null>(null);
   const autoplayRef = useRef(false);
   autoplayRef.current = !!me?.settings.sound_autoplay;
+  const comfortRef = useRef<{ on: boolean; theme: Theme }>({ on: false, theme: "calm" });
+  comfortRef.current = { on: !!me?.settings.comfort_mode, theme: me?.settings.theme ?? "calm" };
+  const [comfort, setComfort] = useState<{ line: string | null } | null>(null);
   const speakRef = useRef<{ on: boolean; voice?: string }>({ on: false });
   speakRef.current = { on: !!me?.settings.speak_replies && !!me?.settings.speech_available, voice: me?.settings.tts_voice };
   const [crisis, setCrisis] = useState<CrisisPayload | null>(null);
@@ -66,8 +70,22 @@ export function Chat() {
     if (safetyTurn) {
       engine.stop(800);
       speaker.stop();
+      releaseComfort(comfortRef.current.theme);
+      setComfort(null);
     } else if (fresh && speakRef.current.on && turn.reply.kind === "reply") {
       void speaker.speak(turn.reply.id, turn.reply.text, { emotion: turn.message.emotion?.label, voice: speakRef.current.voice });
+    }
+    // Comfort mode: a hard check-in brings the mood's sound, the amber theme for now and the anchor;
+    // a lighter one gives the usual colours back.
+    const label = turn.message.emotion?.label;
+    if (fresh && !safetyTurn && comfortRef.current.on && label) {
+      if (COMFORT_EMOTIONS.includes(label)) {
+        engageComfort(comfortRef.current.theme, autoplayRef.current ? null : turn.sound?.id);
+        setComfort({ line: anchorLine(loadAnchor()) });
+      } else {
+        releaseComfort(comfortRef.current.theme);
+        setComfort(null);
+      }
     }
     setSound(
       turn.sound && !safetyTurn ? { suggestion: turn.sound, autoplay: fresh && autoplayRef.current, turnId: turn.reply.id } : null,
@@ -150,6 +168,7 @@ export function Chat() {
     setError(null);
     if (autoplayRef.current) engine.prime(); // inside the click, so the browser lets the sound start later
     if (speakRef.current.on) speaker.prime();
+    if (comfortRef.current.on) engine.prime();
     try {
       const turn = await api.chat(trimmed, extras.payload());
       setText("");
@@ -251,12 +270,29 @@ export function Chat() {
           )}
         </ol>
 
-        {!crisis && (rec || counsellor || comedy || sound) && (
+        {!crisis && (rec || counsellor || comedy || sound || comfort) && (
           <div className="mt-2 flex flex-col gap-3">
             {rec && <RecommendationCard rec={rec} onDone={() => setRec(null)} />}
             {counsellor && <CounsellorCard />}
             {comedy && <ComedyOffer rec={comedy} onGone={() => setComedy(null)} />}
             {sound && <MoodSoundCard key={sound.turnId} sound={sound.suggestion} autoplay={sound.autoplay} />}
+            {comfort && (
+              <section data-testid="comfort-card" aria-label="Comfort mode" className="mg-card p-4 md:p-5">
+                <p className="eyebrow">Comfort mode</p>
+                <p className="mt-1">{comfort.line ?? "Take this slowly. The softer colours and the sound are here for a while."}</p>
+                <button
+                  type="button"
+                  data-testid="comfort-release"
+                  className="btn-quiet btn-small mt-3"
+                  onClick={() => {
+                    releaseComfort(comfortRef.current.theme);
+                    setComfort(null);
+                  }}
+                >
+                  Back to my usual colours
+                </button>
+              </section>
+            )}
           </div>
         )}
       </div>

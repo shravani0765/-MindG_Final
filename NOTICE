@@ -7,6 +7,9 @@ with the authors' agreement:
 - Calming sound recipes (rain, ocean, singing bowl) in frontend/src/lib/audioEngine.ts follow
   web/src/services/audioAmbiance.js and meditationEngine.js.
 - Speech conditioning and pacing in frontend/src/lib/prosody.ts follow web/src/services/prosody.js.
+- Comfort mode and the Sanctuary theme (frontend/src/lib/comfort.ts) follow comfortProfile.js and
+  sanctuaryTheme.js; the streak grace day follows streaks.js; the burnout index
+  (backend/app/services/burnout_index.py) implements the paper's §7 formula.
 - The reply registers and their 147 phrases (backend/app/data/registers.yaml,
   backend/app/services/reply/register.py) come from web/src/services/vernacular.js.
 

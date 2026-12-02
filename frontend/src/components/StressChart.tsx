@@ -4,11 +4,12 @@ import { longDate, weekdayShort } from "../lib/dates";
 import type { MoodDay, Theme } from "../types";
 
 // Chart inks per theme, read from the same tokens as index.css (SVG attributes get plain hex).
-// Line contrast against the card: calm 8.0:1, focus 8.7:1, night 6.4:1.
+// Line contrast against the card: calm 8.0:1, focus 8.7:1, night 6.4:1, sanctuary 7.4:1.
 const INK: Record<Theme, { line: string; grid: string; axis: string; surface: string; cursor: string }> = {
   calm: { line: "#24506A", grid: "#E8DDCB", axis: "#3E5868", surface: "#FDF6EC", cursor: "#6F8794" },
   focus: { line: "#2F4A5A", grid: "#E6E0D4", axis: "#46545E", surface: "#FDF6EC", cursor: "#6F7D86" },
   night: { line: "#C3B2E0", grid: "#3A4867", axis: "#C3C9DC", surface: "#26344F", cursor: "#8C97B5" },
+  sanctuary: { line: "#E0A563", grid: "#4A3A2E", axis: "#D6C2AD", surface: "#2A2019", cursor: "#A88E74" },
 };
 
 interface Point {

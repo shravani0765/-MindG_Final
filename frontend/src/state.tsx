@@ -7,10 +7,11 @@ export const FALLBACK_DISCLAIMER =
   "MindGuard is for support, not medical diagnosis. If you feel unsafe, please seek immediate help.";
 
 export function applyTheme(theme: Theme | undefined | null) {
-  const t: Theme = theme === "focus" || theme === "night" ? theme : "calm";
+  const t: Theme = theme === "focus" || theme === "night" || theme === "sanctuary" ? theme : "calm";
   document.documentElement.dataset.theme = t;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", t === "night" ? "#1E2A44" : t === "focus" ? "#F2F3F0" : "#A8D8EA");
+  const colours: Record<Theme, string> = { calm: "#A8D8EA", focus: "#F2F3F0", night: "#1E2A44", sanctuary: "#1A1410" };
+  if (meta) meta.setAttribute("content", colours[t]);
 }
 
 interface AppState {
