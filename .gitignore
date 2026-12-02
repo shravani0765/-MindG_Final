@@ -1,14 +1,14 @@
 # Python
 __pycache__/
 *.pyc
-.venv/
+.venv
 venv/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
 
 # Node
-node_modules/
+node_modules
 dist/
 .vite/
 playwright-report/
@@ -26,6 +26,10 @@ ml/checkpoints/
 ml/.cache/
 backend/app/models/*.onnx
 backend/app/models/*/
+# also when a worktree links the model folders instead of holding them
+backend/app/models/*
+!backend/app/models/__init__.py
+!backend/app/models/README.md
 
 # OS / editors
 .DS_Store

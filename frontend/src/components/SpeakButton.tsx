@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { speaker } from "../lib/tts";
+import { speaker, speechSupported } from "../lib/tts";
 import { useApp } from "../state";
 import type { EmotionLabel } from "../types";
 import { Icon } from "./Icon";
@@ -8,7 +8,7 @@ import { Icon } from "./Icon";
 export function SpeakButton({ id, text, emotion }: { id: string; text: string; emotion?: EmotionLabel | null }) {
   const { me } = useApp();
   const st = useSyncExternalStore(speaker.subscribe, speaker.state, speaker.state);
-  if (!me?.settings.speech_available) return null;
+  if (!me?.settings.speech_available || !speechSupported()) return null;
   const mine = st.speakingId === id;
   const busy = mine && (st.status === "loading" || st.status === "speaking");
   return (
@@ -29,8 +29,8 @@ export function SpeakButton({ id, text, emotion }: { id: string; text: string; e
         </span>
       )}
       {mine && st.status === "error" && (
-        <span role="alert" className="text-xs">
-          The voice couldn't start.
+        <span role="alert" data-testid="speak-error" className="text-xs">
+          The voice couldn't start. Please try again.
         </span>
       )}
     </span>
