@@ -153,6 +153,8 @@ export interface Meta {
   llm_available: boolean;
   emotion_model?: string;
   demo_mode?: boolean;
+  /** What is actually loaded: without `make models` the app runs on fallbacks. */
+  models?: { emotion: "trained" | "keyword"; crisis: "classifier" | "semantic" | "patterns"; speech_to_text: boolean };
 }
 
 export interface PrivacyNotice {

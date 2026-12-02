@@ -3,7 +3,7 @@ PY      := backend/.venv/bin/python
 PYTHON  ?= python3.13
 PORT    ?= 8000
 
-.PHONY: help setup models dev backend frontend test e2e build docker calibrate clean
+.PHONY: help setup models doctor dev backend frontend test e2e build docker calibrate clean
 
 help:
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-11s %s\n", $$1, $$2}'
@@ -26,6 +26,9 @@ e2e/node_modules: e2e/package.json
 
 models: backend/.venv ## Download the emotion, crisis, MiniLM and whisper models into backend/app/models
 	$(PY) backend/scripts/fetch_models.py
+
+doctor: ## Check the local setup: models present, tools signed in (run this first if results look odd)
+	$(PY) backend/scripts/doctor.py
 
 backend: backend/.venv ## Run the API with demo routes on :8000 (development only)
 	cd backend && MINDGUARD_DEMO_MODE=1 .venv/bin/uvicorn app.main:app --reload --port $(PORT)

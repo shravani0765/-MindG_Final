@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { useApp } from "../state";
 import { Icon, Mark } from "./Icon";
 
 const NAV = [
@@ -82,8 +83,35 @@ export function Layout() {
         tabIndex={-1}
         className="min-w-0 flex-1 pb-[calc(var(--nav-h)+env(safe-area-inset-bottom))] outline-none md:pb-0"
       >
+        <ModelsBanner />
         <Outlet />
       </main>
+    </div>
+  );
+}
+
+/**
+ * Development only (demo mode): says plainly when the trained models are missing, because the app
+ * then runs on a keyword list for emotions and on patterns for crisis detection, and testing it in
+ * that state is misleading.
+ */
+function ModelsBanner() {
+  const { meta } = useApp();
+  const m = meta?.models;
+  if (!meta?.demo_mode || !m || (m.emotion === "trained" && m.crisis === "classifier")) return null;
+  const parts = [
+    m.emotion === "keyword" && "emotions are read from a keyword list",
+    m.crisis !== "classifier" && `crisis detection is on its fallback (${m.crisis === "semantic" ? "patterns and similarity" : "patterns only"})`,
+  ].filter(Boolean);
+  const what = parts.join(" and ");
+  return (
+    <div role="status" data-testid="models-banner" className="mx-4 mt-3 rounded-xl border-2 border-dashed border-[var(--line-strong)] bg-soft px-4 py-3 text-sm md:mx-8">
+      <p className="font-semibold">Running without the trained models.</p>
+      <p className="mt-0.5">
+        {what.charAt(0).toUpperCase() + what.slice(1)}, so results here are not what the real app does. Run{" "}
+        <code className="rounded bg-[var(--line)] px-1">make models</code> (needs{" "}
+        <code className="rounded bg-[var(--line)] px-1">gh auth login</code>), then restart. See docs/SETUP.md.
+      </p>
     </div>
   );
 }

@@ -22,7 +22,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
 COPY --from=web /web/dist /app/frontend/dist
 # Model files are not in git; `make models` (or ml/export_onnx.py) puts them in backend/app/models first.
-RUN test -f app/models/minilm/model.onnx || (echo "backend/app/models/minilm missing: run 'make models' before building" && exit 1)
+RUN for m in emotion/model.onnx crisis/model.onnx minilm/model.onnx; do \
+      test -f app/models/$m || (echo "backend/app/models/$m missing: run 'make models' before building" && exit 1); done
 RUN useradd --system --uid 10001 mindguard && mkdir -p /data && chown mindguard /data
 USER mindguard
 EXPOSE 8000
