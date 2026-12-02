@@ -1,0 +1,499 @@
+{
+ "published": {
+  "baseline_mbert_weighted_f1": 0.654,
+  "best_system_weighted_f1": 0.75
+ },
+ "mappings": {
+  "team_lexicon": {
+   "happy": "positive",
+   "calm": "positive",
+   "neutral": "neutral",
+   "sad": "negative",
+   "fatigued": "negative",
+   "anxious": "negative",
+   "stressed": "negative"
+  },
+  "mindguard": {
+   "happy": "positive",
+   "normal": "neutral",
+   "sad": "negative",
+   "angry": "negative",
+   "anxious": "negative",
+   "stressed": "negative"
+  }
+ },
+ "sets": {
+  "sentimix_hinglish": {
+   "set": "SentiMix Hinglish test (pre-registered)",
+   "n": 3000,
+   "gold_share": {
+    "positive": 0.3333,
+    "neutral": 0.3667,
+    "negative": 0.3
+   },
+   "systems": {
+    "team_lexicon": {
+     "n": 3000,
+     "accuracy": 0.4237,
+     "weighted_f1": 0.3467,
+     "weighted_f1_ci95": [
+      0.3267,
+      0.366
+     ],
+     "macro_f1": 0.3314,
+     "per_class": {
+      "positive": {
+       "precision": 0.7839,
+       "recall": 0.243,
+       "f1": 0.371,
+       "support": 1000
+      },
+      "neutral": {
+       "precision": 0.3878,
+       "recall": 0.8955,
+       "f1": 0.5412,
+       "support": 1100
+      },
+      "negative": {
+       "precision": 0.2867,
+       "recall": 0.0478,
+       "f1": 0.0819,
+       "support": 900
+      }
+     },
+     "confusion": [
+      [
+       243,
+       710,
+       47
+      ],
+      [
+       55,
+       985,
+       60
+      ],
+      [
+       12,
+       845,
+       43
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.1033,
+      "neutral": 0.8467,
+      "negative": 0.05
+     },
+     "model": "lexicon (paper §4)"
+    },
+    "mindguard": {
+     "n": 3000,
+     "accuracy": 0.521,
+     "weighted_f1": 0.5127,
+     "weighted_f1_ci95": [
+      0.495,
+      0.5318
+     ],
+     "macro_f1": 0.5067,
+     "per_class": {
+      "positive": {
+       "precision": 0.7213,
+       "recall": 0.585,
+       "f1": 0.6461,
+       "support": 1000
+      },
+      "neutral": {
+       "precision": 0.4354,
+       "recall": 0.6682,
+       "f1": 0.5273,
+       "support": 1100
+      },
+      "negative": {
+       "precision": 0.485,
+       "recall": 0.27,
+       "f1": 0.3469,
+       "support": 900
+      }
+     },
+     "confusion": [
+      [
+       585,
+       353,
+       62
+      ],
+      [
+       169,
+       735,
+       196
+      ],
+      [
+       57,
+       600,
+       243
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.2703,
+      "neutral": 0.5627,
+      "negative": 0.167
+     },
+     "model": "onnx:emotion-2026-11-30-distilroberta-base-int8"
+    }
+   },
+   "pre_registered": true
+  },
+  "dravidian_kannada": {
+   "set": "DravidianCodeMix Kannada test",
+   "n": 588,
+   "gold_share": {
+    "positive": 0.6088,
+    "neutral": 0.1463,
+    "negative": 0.2449
+   },
+   "systems": {
+    "team_lexicon": {
+     "n": 588,
+     "accuracy": 0.1633,
+     "weighted_f1": 0.0878,
+     "weighted_f1_ci95": [
+      0.0635,
+      0.117
+     ],
+     "macro_f1": 0.1318,
+     "per_class": {
+      "positive": {
+       "precision": 0.7273,
+       "recall": 0.0223,
+       "f1": 0.0434,
+       "support": 358
+      },
+      "neutral": {
+       "precision": 0.1458,
+       "recall": 0.9186,
+       "f1": 0.2516,
+       "support": 86
+      },
+      "negative": {
+       "precision": 0.2571,
+       "recall": 0.0625,
+       "f1": 0.1006,
+       "support": 144
+      }
+     },
+     "confusion": [
+      [
+       8,
+       330,
+       20
+      ],
+      [
+       1,
+       79,
+       6
+      ],
+      [
+       2,
+       133,
+       9
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.0187,
+      "neutral": 0.9218,
+      "negative": 0.0595
+     },
+     "model": "lexicon (paper §4)"
+    },
+    "mindguard": {
+     "n": 588,
+     "accuracy": 0.2721,
+     "weighted_f1": 0.2719,
+     "weighted_f1_ci95": [
+      0.2325,
+      0.3126
+     ],
+     "macro_f1": 0.2644,
+     "per_class": {
+      "positive": {
+       "precision": 0.8611,
+       "recall": 0.1732,
+       "f1": 0.2884,
+       "support": 358
+      },
+      "neutral": {
+       "precision": 0.1644,
+       "recall": 0.8605,
+       "f1": 0.2761,
+       "support": 86
+      },
+      "negative": {
+       "precision": 0.3636,
+       "recall": 0.1667,
+       "f1": 0.2286,
+       "support": 144
+      }
+     },
+     "confusion": [
+      [
+       62,
+       262,
+       34
+      ],
+      [
+       4,
+       74,
+       8
+      ],
+      [
+       6,
+       114,
+       24
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.1224,
+      "neutral": 0.7653,
+      "negative": 0.1122
+     },
+     "model": "onnx:emotion-2026-11-30-distilroberta-base-int8"
+    }
+   },
+   "pre_registered": false
+  },
+  "dravidian_tamil": {
+   "set": "DravidianCodeMix Tamil test",
+   "n": 3681,
+   "gold_share": {
+    "positive": 0.68,
+    "neutral": 0.1714,
+    "negative": 0.1486
+   },
+   "systems": {
+    "team_lexicon": {
+     "n": 3681,
+     "accuracy": 0.1828,
+     "weighted_f1": 0.0765,
+     "weighted_f1_ci95": [
+      0.0668,
+      0.0864
+     ],
+     "macro_f1": 0.1182,
+     "per_class": {
+      "positive": {
+       "precision": 0.8542,
+       "recall": 0.0164,
+       "f1": 0.0321,
+       "support": 2503
+      },
+      "neutral": {
+       "precision": 0.1733,
+       "recall": 0.9889,
+       "f1": 0.295,
+       "support": 631
+      },
+      "negative": {
+       "precision": 0.2424,
+       "recall": 0.0146,
+       "f1": 0.0276,
+       "support": 547
+      }
+     },
+     "confusion": [
+      [
+       41,
+       2440,
+       22
+      ],
+      [
+       4,
+       624,
+       3
+      ],
+      [
+       3,
+       536,
+       8
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.013,
+      "neutral": 0.978,
+      "negative": 0.009
+     },
+     "model": "lexicon (paper §4)"
+    },
+    "mindguard": {
+     "n": 3681,
+     "accuracy": 0.2888,
+     "weighted_f1": 0.2866,
+     "weighted_f1_ci95": [
+      0.2701,
+      0.3022
+     ],
+     "macro_f1": 0.2833,
+     "per_class": {
+      "positive": {
+       "precision": 0.8073,
+       "recall": 0.1758,
+       "f1": 0.2887,
+       "support": 2503
+      },
+      "neutral": {
+       "precision": 0.1924,
+       "recall": 0.71,
+       "f1": 0.3028,
+       "support": 631
+      },
+      "negative": {
+       "precision": 0.2166,
+       "recall": 0.3199,
+       "f1": 0.2583,
+       "support": 547
+      }
+     },
+     "confusion": [
+      [
+       440,
+       1553,
+       510
+      ],
+      [
+       60,
+       448,
+       123
+      ],
+      [
+       45,
+       327,
+       175
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.1481,
+      "neutral": 0.6324,
+      "negative": 0.2195
+     },
+     "model": "onnx:emotion-2026-11-30-distilroberta-base-int8"
+    }
+   },
+   "pre_registered": false
+  },
+  "dravidian_malayalam": {
+   "set": "DravidianCodeMix Malayalam test",
+   "n": 1685,
+   "gold_share": {
+    "positive": 0.4481,
+    "neutral": 0.3828,
+    "negative": 0.1691
+   },
+   "systems": {
+    "team_lexicon": {
+     "n": 1685,
+     "accuracy": 0.3887,
+     "weighted_f1": 0.2357,
+     "weighted_f1_ci95": [
+      0.2116,
+      0.2592
+     ],
+     "macro_f1": 0.209,
+     "per_class": {
+      "positive": {
+       "precision": 0.8333,
+       "recall": 0.0199,
+       "f1": 0.0388,
+       "support": 755
+      },
+      "neutral": {
+       "precision": 0.3877,
+       "recall": 0.9845,
+       "f1": 0.5563,
+       "support": 645
+      },
+      "negative": {
+       "precision": 0.1724,
+       "recall": 0.0175,
+       "f1": 0.0318,
+       "support": 285
+      }
+     },
+     "confusion": [
+      [
+       15,
+       724,
+       16
+      ],
+      [
+       2,
+       635,
+       8
+      ],
+      [
+       1,
+       279,
+       5
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.0107,
+      "neutral": 0.9721,
+      "negative": 0.0172
+     },
+     "model": "lexicon (paper §4)"
+    },
+    "mindguard": {
+     "n": 1685,
+     "accuracy": 0.4012,
+     "weighted_f1": 0.3444,
+     "weighted_f1_ci95": [
+      0.3197,
+      0.3706
+     ],
+     "macro_f1": 0.3408,
+     "per_class": {
+      "positive": {
+       "precision": 0.7258,
+       "recall": 0.1192,
+       "f1": 0.2048,
+       "support": 755
+      },
+      "neutral": {
+       "precision": 0.4103,
+       "recall": 0.769,
+       "f1": 0.5351,
+       "support": 645
+      },
+      "negative": {
+       "precision": 0.2557,
+       "recall": 0.3158,
+       "f1": 0.2826,
+       "support": 285
+      }
+     },
+     "confusion": [
+      [
+       90,
+       523,
+       142
+      ],
+      [
+       29,
+       496,
+       120
+      ],
+      [
+       5,
+       190,
+       90
+      ]
+     ],
+     "predicted_share": {
+      "positive": 0.0736,
+      "neutral": 0.7175,
+      "negative": 0.2089
+     },
+     "model": "onnx:emotion-2026-11-30-distilroberta-base-int8"
+    }
+   },
+   "pre_registered": false
+  }
+ }
+}
