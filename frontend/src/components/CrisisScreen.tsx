@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import { engine } from "../lib/audioEngine";
+import { speaker } from "../lib/tts";
 import type { CrisisPayload } from "../types";
 import { ResourceList } from "./ResourceList";
 
@@ -22,7 +23,11 @@ export function CrisisScreen({ crisis, onClose }: { crisis: CrisisPayload; onClo
   // it need full attention.
   useEffect(() => {
     engine.block();
-    return () => engine.unblock();
+    speaker.block();
+    return () => {
+      engine.unblock();
+      speaker.unblock();
+    };
   }, []);
 
   useEffect(() => {

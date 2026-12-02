@@ -24,7 +24,7 @@ e2e/node_modules: e2e/package.json
 	cd e2e && npm install --no-audit --no-fund && npx playwright install chromium
 	@touch e2e/node_modules
 
-models: backend/.venv ## Download the emotion, crisis, MiniLM and whisper models into backend/app/models
+models: backend/.venv ## Download the emotion, crisis, MiniLM, whisper and speech models into backend/app/models
 	$(PY) backend/scripts/fetch_models.py
 
 doctor: ## Check the local setup: models present, tools signed in (run this first if results look odd)
@@ -39,8 +39,9 @@ frontend: frontend/node_modules ## Run the Vite dev server (proxies /api to :800
 dev: ## Run backend and frontend together (Ctrl-C stops both)
 	@trap 'kill 0' INT TERM; $(MAKE) -s backend & $(MAKE) -s frontend & wait
 
-test: backend/.venv ## Backend unit and API tests
+test: backend/.venv frontend/node_modules ## Backend unit and API tests, and frontend unit tests
 	cd backend && .venv/bin/pytest
+	cd frontend && npm test --silent
 
 build: frontend/node_modules ## Production build of the frontend into frontend/dist
 	cd frontend && npm run build

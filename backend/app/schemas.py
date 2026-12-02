@@ -121,6 +121,8 @@ class SettingsPatch(BaseModel):
     exercise_sound_cues: bool | None = None
     reply_language: str | None = None
     warmth: int | None = Field(default=None, ge=0, le=100)
+    speak_replies: bool | None = None
+    tts_voice: Literal["af_heart", "af_bella", "bf_emma", "am_michael"] | None = None
 
     @field_validator("reply_language")
     @classmethod

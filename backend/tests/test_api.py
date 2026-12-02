@@ -360,3 +360,30 @@ def test_crisis_detector_mode_names_the_layer_behind_the_patterns():
 
     assert CrisisDetector(load_patterns()).mode == "patterns"
     assert CrisisDetector(load_patterns(), classifier=object()).mode == "classifier"
+
+
+def test_speech_settings(anon):
+    s = anon.get("/api/me").json()["settings"]
+    assert s["speak_replies"] is False and s["tts_voice"] == "af_heart"
+    assert isinstance(s["speech_available"], bool)
+    me = anon.patch("/api/me/settings", json={"speak_replies": True, "tts_voice": "bf_emma"}).json()["settings"]
+    assert me["speak_replies"] is True and me["tts_voice"] == "bf_emma"
+    assert anon.patch("/api/me/settings", json={"tts_voice": "darth_vader"}).status_code == 422
+
+
+def test_csp_allows_webassembly_from_this_origin_only(client):
+    csp = client.get("/api/health").headers["content-security-policy"]
+    assert "script-src 'self' 'wasm-unsafe-eval'" in csp
+    assert "connect-src 'self'" in csp  # the speech model and voices come from this server, nowhere else
+
+
+def test_tts_files_are_served_when_installed(client):
+    from app.config import get_settings
+
+    model = get_settings().models_dir / "tts" / "Kokoro-82M-v1.0-ONNX" / "config.json"
+    if not model.exists():
+        import pytest
+
+        pytest.skip("speech model not installed")
+    r = client.get("/models/tts/Kokoro-82M-v1.0-ONNX/config.json")
+    assert r.status_code == 200 and r.json()

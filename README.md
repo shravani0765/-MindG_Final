@@ -39,6 +39,7 @@ models, the training and evaluation pipeline, and the acceptance tests.
 |------|--------------------|
 | **Onboarding** | Age gate (18+; under-18s are shown help and no account is created), a plain-language privacy notice with consent, and sign-up with email or anonymously (one-time recovery code, no email needed) |
 | **Chat** | Short, empathetic replies with exactly one follow-up question. Each message shows the estimated emotion and its confidence, with "Did I get this right?" to correct it |
+| **Spoken replies** | "Read aloud" on any reply, or have every reply read out: a neural voice (Kokoro-82M) running in your browser, with nothing sent anywhere. Safety messages are never read out automatically |
 | **Your language** | Replies in Indian English, Hinglish, Kanglish, Tenglish, Tanglish, Manglish or Minglish, from formal to "home comfort" on a warmth slider. Crisis and safety messages always stay exactly as written |
 | **Emotion detection** | Six labels (Happy, Sad, Angry, Anxious, Stressed, Normal) from a model trained for this app's style of message |
 | **Voice and face (optional)** | Off by default. **Voice:** tap the mic, talk, and the words appear in the box to check before sending. **Face (built, but switched off by default: it wasn't accurate enough on unseen faces):** the camera opens for about three seconds and reads your expression on the device. Each needs its own consent, the recording is never stored, no photo or video leaves the device, and your words always count for most. See [Voice and face](#voice-and-face) |
@@ -104,7 +105,7 @@ backend/                 FastAPI app (Python 3.13)
   app/data/              crisis patterns, verified crisis resources, content library, reply templates, privacy notice
   app/models/            ONNX model files (not in git; `make models` downloads them)
   scripts/               fetch_models.py, build_content.py
-  tests/                 526 unit and API tests
+  tests/                 529 unit and API tests
 frontend/                React 18 + TypeScript + Vite + Tailwind + Recharts
   src/pages/             Onboarding, Home, Chat, Dashboard, Journal, Library, Exercise, Counsellor, Settings
   src/components/        CrisisScreen, EmotionChip, RecommendationCard, CheckinExtras (mic, camera), ConsentDialog, ...
@@ -133,7 +134,7 @@ access to this repository so the models can be downloaded.
 
 ```bash
 make setup     # backend venv + frontend and e2e node modules
-make models    # emotion and crisis models (release models-v1), MiniLM, and whisper for voice
+make models    # emotion and crisis models (release models-v1), MiniLM, whisper, and the speech voice
 make dev       # API on :8000 with demo routes, Vite on :5173
 make doctor    # if anything looks off: says which models or tools are missing
 ```
@@ -168,12 +169,12 @@ breathing on day 2, sleep wind-down on day 3, High risk with the counsellor card
 ## Tests
 
 ```bash
-make test      # backend: 526 tests (unit + API; one skips while no tone model ships), about 6 s
+make test      # 529 backend tests (one skips while no tone model ships) and 7 frontend unit tests
 make e2e       # builds the frontend, starts the real backend on a fresh database, runs Playwright
 ```
 
 The **acceptance suite** (`e2e/tests/acceptance.spec.ts`) maps one-to-one to the spec's definition
-of done. All 17 pass against the production build (45 with the files below):
+of done. All 17 pass against the production build (48 with the files below):
 
 | Test | Spec criterion |
 |------|----------------|
@@ -201,6 +202,9 @@ with its timer, breathing and grounding chimes (and that the choice is remembere
 exercise backgrounds stop when the exercise ends or the page is left.
 `e2e/tests/registers.spec.ts` checks a Hinglish register at home warmth shapes a normal reply (one
 question, an opener from that register) and leaves the crisis screen untouched.
+`e2e/tests/speech.spec.ts` runs the real speech model in the browser: "Read aloud" produces audio with
+no third-party request and no CSP error, auto-reading works, and crisis replies get no button.
+`frontend/src/lib/prosody.test.ts` (vitest) covers the speech text conditioning.
 `e2e/tests/setup.spec.ts` checks the "running without the trained models" box appears only when the
 models are missing. `e2e/tests/exercises.spec.ts` adds two more: the "Write it down" exercise has three boxes to write
 in and saves them to the Journal, and crisis wording written there still opens the crisis screen.
@@ -500,6 +504,8 @@ All JSON under `/api` (full contract in `docs/plan.md`, interactive docs at `/ap
 - **Test fixtures**: a NASA portrait (public domain), one RAVDESS frame (CC BY-NC-SA 4.0, same
   licence on the fixture) and a macOS-generated voice clip (`e2e/fixtures/README.md`).
 - **Reply registers**: the 147 phrases come from the team's prototype (`NOTICE`).
+- **Speech**: Kokoro-82M ONNX (Apache-2.0) via kokoro-js and onnxruntime-web (MIT); the speech
+  conditioning follows the team's prototype (`NOTICE`).
 - **Calming sounds**: synthesised in the browser, no audio files. The rain, ocean and bowl recipes
   follow the team's original prototype (`NOTICE`).
 - **Library content**: exercises, affirmations, jokes and the sleep story are original. The Seneca

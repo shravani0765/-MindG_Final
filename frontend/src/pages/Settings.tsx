@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
 import { ConsentDialog, type Feature } from "../components/ConsentDialog";
+import { VOICES } from "../lib/tts";
 import { Icon } from "../components/Icon";
 import { Page } from "../components/Layout";
 import { useDocumentTitle } from "../lib/hooks";
@@ -310,6 +311,40 @@ export function Settings() {
         </Section>
 
         <ReplyLanguage />
+
+        {s.speech_available && (
+          <Section title="Spoken replies" id="set-speech">
+            <Switch
+              testid="speak-replies-toggle"
+              label="Read replies aloud"
+              checked={!!s.speak_replies}
+              describedBy="speech-note"
+              stateText={s.speak_replies ? "On" : "Off"}
+              onChange={(on) => void save({ speak_replies: on }, on ? "Replies will be read aloud." : "Replies won't be read aloud.")}
+            />
+            <label htmlFor="tts-voice" className="label mt-3">
+              Voice
+            </label>
+            <select
+              id="tts-voice"
+              data-testid="tts-voice"
+              className="field max-w-xs"
+              value={s.tts_voice ?? "af_heart"}
+              onChange={(e) => void save({ tts_voice: e.target.value }, "Voice changed.")}
+            >
+              {VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+            <p id="speech-note" className="mt-2 text-sm text-muted">
+              The voice runs on your device; no text or audio is sent anywhere. The first time, it downloads about 90 MB
+              from MindGuard. Every normal reply also has a "Read aloud" button. Safety messages are never read out
+              automatically.
+            </p>
+          </Section>
+        )}
 
         <Section title="Sounds" id="set-sounds">
           <Switch

@@ -158,6 +158,11 @@ export interface Settings {
   reply_language?: string;
   /** 0-100 warmth slider: formal, friendly, home comfort. */
   warmth?: number;
+  /** Read normal replies aloud with the in-browser voice (default off). */
+  speak_replies?: boolean;
+  tts_voice?: string;
+  /** Read-only: the speech model is installed on this server. */
+  speech_available?: boolean;
 }
 
 export interface Consent {

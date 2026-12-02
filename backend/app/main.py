@@ -26,7 +26,9 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()",
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; media-src 'self' https://upload.wikimedia.org; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; "
+        # 'wasm-unsafe-eval': the in-browser speech model (onnxruntime-web) compiles WebAssembly. Every
+        # file it needs is served from this origin (/ort, /models/tts); nothing is fetched elsewhere.
+        "style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self' data:; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     ),
 }
@@ -117,6 +119,12 @@ def create_app() -> FastAPI:
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     async def api_not_found(path: str):
         return JSONResponse({"detail": "Not found"}, status_code=404)
+
+    tts_dir = settings.models_dir / "tts"
+    if tts_dir.is_dir():
+        # Spoken replies: the Kokoro model and voices, served from here so the browser never needs a
+        # third-party fetch (frontend/src/lib/tts.ts).
+        app.mount("/models/tts", StaticFiles(directory=tts_dir), name="tts")
 
     dist = settings.frontend_dist
     if (dist / "index.html").exists():

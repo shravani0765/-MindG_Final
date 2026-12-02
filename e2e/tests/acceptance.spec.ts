@@ -69,12 +69,11 @@ test("AC4 burnout warning appears when stress rises for three days", async ({ pa
 
 test("AC5 Calm Mode palette applied consistently", async ({ page }) => {
   await signUpAnonymous(page);
+  // Polled, not read once: under load a page can be read mid-way through the theme's colour transition.
   const check = async () => {
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("calm");
-    const shell = await page.getByTestId("app-shell").evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(shell).toBe("rgb(168, 216, 234)");
-    const card = await page.locator(".mg-card").first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(card).toBe("rgb(253, 246, 236)");
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe("calm");
+    await expect.poll(() => page.getByTestId("app-shell").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(168, 216, 234)");
+    await expect.poll(() => page.locator(".mg-card").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(253, 246, 236)");
   };
   await check(); // Home
   await openChat(page);

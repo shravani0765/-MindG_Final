@@ -58,6 +58,7 @@ were added after user testing as optional, off-by-default inputs (§4.6).
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G15 | The paper's on-device neural speech | Kokoro-82M in the browser, every file served by MindGuard (no third-party request, tested), normal replies only, never safety messages | §3.4 |
 | G14 | The paper's Indian-language reply registers | Seven Latin-script registers × three warmth tiers on normal replies, re-checked by the guard; crisis, check and support text never changes (tested for every register and tier) | §3.3 |
 | G13 | Roadmap: a more useful Home, and sound in the exercises | Home answers in place (crisis still goes to Chat), one-tap moods, quick calm; optional chimes and backgrounds in breathing, grounding and readings | §7.1 |
 | G12 | Roadmap from user testing: calming sounds matched to the detected mood, playable anywhere | One optional sound per normal reply, synthesised in the browser, played on a tap (autoplay is opt-in), a mini-player on every page, a Library sounds tab with a mixer, silent during crisis and check turns, no health claims | §7.1 |
@@ -134,6 +135,23 @@ text. Tests check, for all seven registers at warmth 0, 50 and 100, that those r
 byte-identical and that the helplines stay Indian, and that every phrase obeys the reply rules
 (no diagnosis words; openers have no question; invites have exactly one). Native-speaker review of
 the Kannada, Telugu, Tamil, Malayalam and Marathi phrases is still to do.
+
+### 3.4 Spoken replies (as built 2026-12-02, from the team's prototype)
+
+Normal replies can be read aloud by Kokoro-82M (Apache-2.0) running in the browser through kokoro-js
+and onnxruntime-web (WebAssembly, 8-bit model, single-threaded because the app is not
+cross-origin-isolated). Everything is served by MindGuard: the model and four English voices from
+`/models/tts` (`make models`), the WebAssembly runtime from `/ort` (copied at build time), and
+kokoro-js's voice cache is filled from there, so no text or audio leaves the device and the CSP
+(`connect-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`) allows no other origin; an end-to-end
+test records every request and fails on any third-party one. Text is conditioned for speech and paced
+by emotion (`frontend/src/lib/prosody.ts`, ported from the team's `prosody.js` without its pitch shift,
+which changed playback speed), split into breath groups and scheduled gaplessly with short ramps.
+Calming sounds duck while it speaks. "Read aloud" appears only on normal replies; "Read replies
+aloud" (`speak_replies`, off by default) reads each new one, and `tts_voice` picks the voice. Crisis,
+check and support messages are never spoken automatically, and the crisis screen stops speech.
+kokoro-js 1.2.1 supports English voices only, so register phrases are read in Latin script by an
+English voice. The first use downloads about 90 MB once.
 
 ## 4. Emotion detection
 

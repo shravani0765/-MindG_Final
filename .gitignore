@@ -31,3 +31,4 @@ backend/app/models/*/
 .DS_Store
 .idea/
 .vscode/
+frontend/public/ort/
