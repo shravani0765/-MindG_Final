@@ -41,6 +41,8 @@ class User(Base):
     sound_autoplay: Mapped[bool | None] = mapped_column(Boolean)  # play the suggested sound on send (default off)
     sound_mix: Mapped[dict | None] = mapped_column(JSON)  # the user's saved mix: one nature layer + one tone
     exercise_sound_cues: Mapped[bool | None] = mapped_column(Boolean)  # chimes in breathing/grounding (default off)
+    reply_language: Mapped[str | None] = mapped_column(String(8))  # register id from data/registers.yaml; None = plain English
+    warmth: Mapped[int | None] = mapped_column(Integer)  # 0-100 register slider; None = 45 (friendly)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 

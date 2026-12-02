@@ -10,6 +10,7 @@ import type {
   Meta,
   MoodDay,
   PrivacyNotice,
+  RegisterCatalogue,
   Recommendation,
   RecStatus,
   Resource,
@@ -144,6 +145,7 @@ export const api = {
 
   content: () => request<{ items: ContentItem[] }>("/api/content"),
   sounds: () => request<SoundCatalog>("/api/sounds"),
+  registers: () => request<RegisterCatalogue>("/api/registers"),
   contentItem: (id: string) => request<ContentItem>(`/api/content/${encodeURIComponent(id)}`),
 
   resources: (country: string) =>

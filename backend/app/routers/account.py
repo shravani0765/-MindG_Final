@@ -15,6 +15,7 @@ from app.orm import BurnoutPrediction, ChatMessage, ConsentRecord, CrisisEvent, 
 from app.schemas import ConfirmIn, SettingsPatch
 from app.services import voice as voicesvc
 from app.services.mood import delete_user_data, user_today
+from app.services.reply.register import DEFAULT_WARMTH
 from app.services.pipeline import message_dict, rec_dict
 
 router = APIRouter(prefix="/api", tags=["account"])
@@ -44,6 +45,8 @@ def me_dict(db: Session, user: User) -> dict:
             "sound_autoplay": bool(user.sound_autoplay),
             "sound_mix": user.sound_mix,
             "exercise_sound_cues": bool(user.exercise_sound_cues),
+            "reply_language": user.reply_language or "en",
+            "warmth": DEFAULT_WARMTH if user.warmth is None else user.warmth,
         },
         "consents": [
             {"version": c.version, "purposes": c.purposes, "granted_at": c.granted_at.isoformat(),
@@ -73,7 +76,7 @@ def session(request: Request, db: Session = Depends(get_db)):
 def update_settings(body: SettingsPatch, user: User = Depends(current_user), db: Session = Depends(get_db)):
     fields = body.model_fields_set
     now = datetime.now(timezone.utc)
-    for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay", "exercise_sound_cues"):
+    for name in ("theme", "country", "timezone", "content_prefs", "display_name", "sound_autoplay", "exercise_sound_cues", "reply_language", "warmth"):
         if name in fields and getattr(body, name) is not None:
             setattr(user, name, getattr(body, name))
     if "sound_mix" in fields:

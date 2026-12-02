@@ -114,6 +114,13 @@ export interface ChatTurn {
   sound?: SoundSuggestion | null;
 }
 
+export interface RegisterCatalogue {
+  languages: { id: string; label: string }[];
+  tiers: { id: "formal" | "friendly" | "home"; max: number }[];
+  examples: Record<string, Record<string, string>>;
+  default_warmth: number;
+}
+
 export interface SoundMix {
   nature: string | null;
   nature_gain: number;
@@ -147,6 +154,10 @@ export interface Settings {
   sound_mix?: SoundMix | null;
   /** Soft chimes in the breathing and grounding exercises (default off). */
   exercise_sound_cues?: boolean;
+  /** Reply register: "en" (as written) or an Indian-language register id (design §3.3). */
+  reply_language?: string;
+  /** 0-100 warmth slider: formal, friendly, home comfort. */
+  warmth?: number;
 }
 
 export interface Consent {

@@ -58,6 +58,7 @@ were added after user testing as optional, off-by-default inputs (§4.6).
 | G8 | Users under 18 (students) need verifiable parental consent under DPDP | 18+ only in the MVP. Under-18 users see support resources and no account is created | §8 |
 | G9 | The LLM provider was unspecified and every demo would need a key | The built-in reply engine is the default and needs no network. The Claude API is an opt-in provider with a post-check that falls back to built-in | §3.2 |
 | G10 | "High stress" (demo day 3) had no definition | Each message gets a stress estimate from 1 to 10, built from emotion probabilities plus burnout signals. The user can override it | §5.1 |
+| G14 | The paper's Indian-language reply registers | Seven Latin-script registers × three warmth tiers on normal replies, re-checked by the guard; crisis, check and support text never changes (tested for every register and tier) | §3.3 |
 | G13 | Roadmap: a more useful Home, and sound in the exercises | Home answers in place (crisis still goes to Chat), one-tap moods, quick calm; optional chimes and backgrounds in breathing, grounding and readings | §7.1 |
 | G12 | Roadmap from user testing: calming sounds matched to the detected mood, playable anywhere | One optional sound per normal reply, synthesised in the browser, played on a tap (autoplay is opt-in), a mini-player on every page, a Library sounds tab with a mixer, silent during crisis and check turns, no health claims | §7.1 |
 | G11 | User testing asked for multimodal input ("voice and face identify") | Optional voice check-ins (speech to text on the server; tone of voice measured and not shipped) and face check-ins (expression read in the browser, raise-only; measured below the bar on fresh actors, so off by default behind `MINDGUARD_FACE_CHECKINS`). Off by default, separate consent each, device opened only on a tap, nothing recorded is stored, words keep at least 70% of the weight, crisis detection stays text-only | §4.6 |
@@ -111,6 +112,28 @@ Vite proxies `/api` to the backend.
   **post-check**: no diagnosis terms, no "I understand exactly", at most one question,
   at most 70 words. If the check fails, the call times out (6 s) or errors, the built-in
   reply is used. When enabled, the LLM also runs as crisis layer 3.
+
+### 3.3 Reply registers (as built 2026-12-02, from the team's prototype)
+
+Replies can carry the user's own register: Indian English, Hinglish, Kanglish, Tenglish, Tanglish,
+Manglish or Minglish, in Latin script as people type them, at a warmth from 0 to 100 (formal 0-33,
+friendly 34-66, home comfort 67-100). The 147 phrases come from the team's prototype
+(`data/registers.yaml`, see `NOTICE`). `services/reply/register.py` puts one opener in front of the
+reply, rotated by the user's total number of check-ins, and, at the home tier, swaps a built-in
+reply's known closing question (matched exactly from its template id) for a rotated invite in that
+register, so the reply still asks exactly one question. Free-form replies (Claude) are never cut:
+they only get the opener. The result is checked by the reply guard again, and the original reply is
+used if it fails. Registers are skipped altogether when the person may be in distress (High risk, a
+hopelessness signal) or the reply points to help (helpline, counsellor, emergency), so casual warmth
+never softens those. Settings: `reply_language` (default "en", replies
+as written) and `warmth` (default 45).
+
+**Safety interlock.** The register is applied in `pipeline.py` only on the normal reply path; the
+crisis, check and support replies return before it, so they are always the fixed, reviewed English
+text. Tests check, for all seven registers at warmth 0, 50 and 100, that those replies are
+byte-identical and that the helplines stay Indian, and that every phrase obeys the reply rules
+(no diagnosis words; openers have no question; invites have exactly one). Native-speaker review of
+the Kannada, Telugu, Tamil, Malayalam and Marathi phrases is still to do.
 
 ## 4. Emotion detection
 

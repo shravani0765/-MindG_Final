@@ -38,13 +38,23 @@ test("a crisis check-in from Home still opens the crisis screen straight away", 
 
 test("a check-in question from Home goes to Chat's check card", async ({ page }) => {
   await signUpAnonymous(page);
+  // Stubbed: the real classifier's choice of tier isn't the subject here. The stored message is a
+  // normal reply, so today's history (which Chat loads) is patched the same way.
+  let checkId = "";
   await page.route("**/api/chat", async (route) => {
     const res = await route.fetch();
     const turn = await res.json();
     turn.reply.kind = "check";
+    checkId = turn.reply.id;
     turn.crisis = { level: "concern", tier: "check", country: "IN", resources: [] };
     turn.sound = null;
     await route.fulfill({ response: res, json: turn });
+  });
+  await page.route("**/api/chat/history**", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    for (const m of body.messages) if (m.id === checkId) m.kind = "check";
+    await route.fulfill({ response: res, json: body });
   });
   await page.getByTestId("home-checkin-input").fill("sometimes I just want to vanish");
   await page.getByTestId("home-checkin-send").click();

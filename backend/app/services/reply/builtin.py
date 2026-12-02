@@ -77,6 +77,20 @@ def builtin_reply(
     return f"{opener} {question}", f"{o_id}|{q_id}"
 
 
+def template_question(template_id: str | None) -> str | None:
+    """The exact closing question of a built-in reply, from its template id ("<opener id>|q.<key>:<i>")."""
+    if not template_id or "|" not in template_id:
+        return None
+    q_id = template_id.split("|", 1)[1]
+    if not q_id.startswith("q.") or ":" not in q_id:
+        return None
+    key, _, idx = q_id[2:].rpartition(":")
+    try:
+        return templates()["questions"][key][int(idx)]
+    except (KeyError, IndexError, ValueError):
+        return None
+
+
 def support_reply(helpline: str | None) -> str:
     """Post-crisis mode: supportive check-in with resources, no coaching."""
     reach = f"please reach out to {helpline} or someone you trust" if helpline else "please reach out to someone you trust"
